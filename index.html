@@ -16513,7 +16513,9 @@ function seBuildDocAssign() {
         r => seDocsLoose(seTransferDocs, r, x => x.order_no_before).filter(x => seDocOk(r, x) && seTraIsSale(x)),
         x => [x.order_no_before, x.order_no_after]);
     _seRecAssign = seAssignDocs(seDisplayData,
-        r => seDocsLoose(seRecoveryDocs, r, x => x.order_no).filter(x => seDocOk(r, x)),
+        // 전시 중인 행은 수주번호가 꼭 맞는 보고서만 — 화면에도 그것만 보이니 남의 몫을 미리 집어 가지 않게
+        r => seDocsLoose(seRecoveryDocs, r, x => x.order_no)
+            .filter(x => seDocOk(r, x) && (r.sold || seOrdRank(x.order_no, r.sales_order_no) === 1)),
         x => [x.order_no]);
 }
 let seGapNotes = {};   // sku -> {note, updated_by} — 제품 향방에 대한 매장 설명
@@ -20352,8 +20354,9 @@ const seStoreGroup = id => [id, ...(SE_PAIR_BOTH[id] || [])].filter(Boolean);
 function seDocOk(row, x) {
     if (!x.store_id || x.store_id === row.store_id) return true;
     if ((seMoves[row.id] || []).some(m => m.from_store === x.store_id)) return true;
+    // 날짜만 같은 건 남의 것이다 — 같은 날 수원 0433·평택 0430 이 나가 수원 행이 평택 거변을 집었다
     return [x.order_no, x.order_no_before, x.order_no_after]
-        .some(y => seOrdSame(y, row.sales_order_no));
+        .some(y => { const k = seOrdRank(y, row.sales_order_no); return k === 1 || k === 2; });
 }
 
 // ── 악세서리 (관리 필요 없음) ────────────────────────────────────────
@@ -20629,7 +20632,7 @@ const seSearchField = id => document.getElementById(id)?.value || 'all';
 let _seTraDisp = null;
 async function seLoadTraDisp() {
     const [d, m] = await Promise.all([
-        sbAll(() => _sb.from('store_displays').select('id,store_id,sku,sold,exit_type,purpose,location,sales_order_no,sales_link,memo').order('id')),
+        sbAll(() => _sb.from('store_displays').select('id,store_id,sku,quantity,sold,exit_type,purpose,location,sales_order_no,sales_link,memo').order('id')),
         sbAll(() => _sb.from('display_moves').select('id,display_id,from_store,to_store,reason,moved_at').order('id')),
         seEnsureReqIndex(),
     ]);
@@ -20674,11 +20677,11 @@ function seTraBuildAlloc() {
     (_recItems || []).forEach(x => (byRep[x.report_id] = byRep[x.report_id] || []).push(x));
     groups.push(...Object.values(byRep));
     groups.forEach(items => {
-        const used = new Set();
+        const used = new Map();   // 행 id -> 쓴 줄 수. 수량 2대인 행은 두 줄까지 받는다 (대전 TOT7A)
         items.forEach(it => {
             const rows = (seTraRowsFor(it) || []).slice().sort((a, b) => (b.sold ? 1 : 0) - (a.sold ? 1 : 0));
-            const pick = rows.find(r => !used.has(r.id)) || rows[0] || null;
-            if (pick) used.add(pick.id);
+            const pick = rows.find(r => (used.get(r.id) || 0) < (r.quantity || 1)) || rows[0] || null;
+            if (pick) used.set(pick.id, (used.get(pick.id) || 0) + 1);
             _seTraAlloc.set(it, pick);
         });
     });
