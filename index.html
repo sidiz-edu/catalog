@@ -20785,7 +20785,7 @@ function seRenderTransfer() {
         note.style.display = scoped ? '' : 'none';
         const mates = seDocStores().map(s => SE_STORE_PAIR[s]).filter(m => m && !seDocStores().includes(m));
         note.innerHTML = scoped ? `<b>${seDocNames()}</b> 기준으로 좁혀 보고 있습니다.`
-            + (mates.length ? ` 옮겨서 판 건은 <b>${mates.map(seStoreNameOf).join(', ')}</b> 이름으로 거변되므로 같이 보여줍니다.` : '')
+            + (mates.length ? ` 옮겨서 판 건은 <b>${mates.map(m => String(seStoreNameOf(m)).replace(/^시디즈 더 프로그레시브 /, '')).join(', ')}</b> 이름으로 거변되므로 같이 보여줍니다.` : '')
             + ` 매장 칩에서 <b>전체</b>를 누르면 모두 나옵니다.` : '';
     }
     if (!docs.length) { body.innerHTML = '<p style="color:var(--se-muted);font-size:0.83rem;padding:12px 0;">해당 협조전이 없습니다.</p>'; return; }
