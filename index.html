@@ -18585,7 +18585,17 @@ function seSumBars(list) {
         h.replace(re, (m, v, k, mid, c) => { sum[k] = (sum[k] || 0) + Number(c); n++; return m; });
         if (n > best) { best = n; tpl = h; }
     });
-    return tpl.replace(re, (m, v, k, mid) => `${v}='${k}'${mid}(${sum[k]})</button>`);
+    const box = document.createElement('div');
+    box.innerHTML = tpl.replace(re, (m, v, k, mid) => `${v}='${k}'${mid}(${sum[k]})</button>`);
+    // 다 더해도 0인 칩은 지운다 — 대분류가 0이면 묶음째, 남은 칩이 없는 줄도 지운다
+    box.querySelectorAll('button').forEach(b => {
+        if (!/\(0\)\s*$/.test(b.textContent) || /Filter='all'/.test(b.getAttribute('onclick') || '')) return;
+        const g = b.parentElement;
+        if (g && g !== box && g.querySelector('button') === b && g.parentElement !== box) g.remove(); else b.remove();
+    });
+    box.querySelectorAll(':scope > div').forEach(d => { if (!d.querySelector('button')) d.remove(); });
+    box.querySelectorAll('span').forEach(sp => { if (/│/.test(sp.textContent) && !sp.nextElementSibling) sp.remove(); });
+    return box.innerHTML;
 }
 function seRenderMulti() {
     const tbody = document.getElementById('seDisplayList');
@@ -18860,7 +18870,7 @@ function seRenderTable(storeId) {
         : k === 'lost' ? seDisplayData.filter(seIsLost).length
         : k === 'in' ? seDisplayData.filter(r => !r.sold && !seIsLost(r)).length
         : k === 'out' ? seDisplayData.filter(r =>  r.sold).length : kc[k];
-    if (seKindFilter !== 'all' && !kindAvail(seKindFilter)) seKindFilter = 'all';
+    if (seKindFilter !== 'all' && !kindAvail(seKindFilter) && !_seMultiInner) seKindFilter = 'all';
     seComputeNeedRecovery();
     const alertBox = document.getElementById('seRecoveryAlert');
     if (alertBox) {
@@ -18894,7 +18904,8 @@ function seRenderTable(storeId) {
         const lostN = seDisplayData.filter(seIsLost).length;
         const srcN = { store: 0, hq: 0 };
         seDisplayData.forEach(r => { const s = seSourceOf(r); if (s) srcN[s]++; });
-        const avail = k => k === 'all' ? 1 : k === 'in' ? inN : k === 'out' ? outN : k === 'lost' ? lostN : k === 'sendplan' ? sendCount
+        // 모아 보기는 매장마다 칩을 더하므로 0건 칩도 그려 두고, 다 더한 뒤 0인 것을 지운다
+        const avail = k => (k === 'all' || _seMultiInner) ? 1 : k === 'in' ? inN : k === 'out' ? outN : k === 'lost' ? lostN : k === 'sendplan' ? sendCount
             : k === 'demo' ? demoCount : k === 'as' ? asCount : k === 'needrec' ? recCount
             : k === 'src_store' ? srcN.store : k === 'src_hq' ? srcN.hq : kc[k];
 
@@ -18961,7 +18972,7 @@ function seRenderTable(storeId) {
                 ])}
                 ${group('lost', `위치 확인 불가 (${lostN})`, SE_MAJOR.lost[1], [])}
             </div>
-            ${(srcN.store || srcN.hq) ? `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            ${(srcN.store || srcN.hq || _seMultiInner) ? `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
                 <span style="font-size:0.68rem;color:var(--se-muted);font-weight:700;">조달</span>
                 ${[['src_store', `${SE_SOURCE.store[0]} (${srcN.store})`, SE_SOURCE.store[1]],
                    ['src_hq',    `${SE_SOURCE.hq[0]} (${srcN.hq})`,    SE_SOURCE.hq[1]]]
@@ -19043,7 +19054,7 @@ function seRenderTable(storeId) {
     const lc = { linked: 0, qty: 0, moved: 0, direct: 0, unlinked: 0 };
     seDisplayData.filter(kindPass).forEach(r => lc[linkOf(r)]++);
     // 구분을 바꿔 해당 연결 상태가 0건이 되면 빈 표에 갇히므로 푼다
-    if (seLinkFilter !== 'all' && !lc[seLinkFilter]) seLinkFilter = 'all';
+    if (seLinkFilter !== 'all' && !lc[seLinkFilter] && !_seMultiInner) seLinkFilter = 'all';
     const lbar = document.getElementById('seLinkBar');
     const ldesc = document.getElementById('seLinkDesc');
     // 연결 여부는 용어만으로 뜻이 안 잡혀서 선택한 상태의 설명을 바로 아래 붙인다
@@ -19064,7 +19075,7 @@ function seRenderTable(storeId) {
             ['moved', `🔀 다른 매장 출고 건 (${lc.moved})`, '#1d4ed8'],
             ['direct', `🏪 대리점 구매 (${lc.direct})`, '#0f766e'],
             ['unlinked', `❌ 연결X (${lc.unlinked})`, '#ef4444'],
-        ].filter(([k]) => k === 'all' || lc[k]).map(([k, label, fg]) => {
+        ].filter(([k]) => k === 'all' || lc[k] || _seMultiInner).map(([k, label, fg]) => {
             const on = k === seLinkFilter;
             // 설명은 줄로 깔면 두 줄을 먹는다 — 칩에 달아 둔다
             const tip = (LINK_DESC[k] || '').replace(/<[^>]+>/g, '').replace(/"/g, '&quot;');
