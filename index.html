@@ -19051,7 +19051,7 @@ function seRenderTable(storeId) {
         moved: '다른 매장에서 옮겨온 제품 — 매출외출고 문서는 <b>원래 매장 앞으로</b> 나가 있습니다. 🔀 버튼을 누르면 매출외수주번호로 그 요청서를 찾아 보여줍니다. 거래처 변경은 판매한 뒤에 하므로 이 상태가 정상입니다',
         unlinked: '매출외출고 요청서(시디즈 본사 담당자 작성)에는 기록되어 있지 않지만 매장에서 갖고 있는 제품',
     };
-    const _lcShow = lc.unlinked || lc.qty || lc.moved || lc.direct;
+    const _lcShow = lc.unlinked || lc.qty || lc.moved || lc.direct || _seMultiInner;   // 모아 보기는 매장마다 더해야 해서 늘 그린다
     if (lbar) {
         lbar.innerHTML = !_lcShow ? '' :
             `<span style="font-size:0.72rem;color:var(--se-muted);margin-right:2px;">매출외출고 연결</span>` + [
