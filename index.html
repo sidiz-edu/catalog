@@ -17402,6 +17402,7 @@ function seRenderFlat() {
         : `${rows.length}개${scoped ? ` / 고른 매장 ${inScope.length}개` : ''} · 전체 ${_seFlatRows.length}개`;
 
     if (!rows.length) { body.innerHTML = '<p style="color:var(--se-muted);font-size:0.83rem;padding:12px 0;">해당 품목이 없습니다.</p>'; return; }
+    seFlatDocsEnsure();
 
     const badge = x => {
         if (x.status === 'unmatched') return `<span style="color:#94a3b8;">⚪ 매장 미매칭</span>`;
@@ -17442,6 +17443,8 @@ function seRenderFlat() {
             ${seFlatTh('ord', '수주번호', 'left')}
             <th style="padding:7px 9px;text-align:left;white-space:nowrap;">전시 현황</th>
             <th style="padding:7px 9px;text-align:left;white-space:nowrap;">요청서</th>
+            <th style="padding:7px 9px;text-align:left;white-space:nowrap;">거래처 변경</th>
+            <th style="padding:7px 9px;text-align:left;white-space:nowrap;">회수보고서</th>
         </tr></thead>
         <tbody>${rows.map((x, i) => {
             // 다 팔린 품목은 흐리게 — 매장에 남은 것과 한눈에 갈린다
@@ -17461,9 +17464,61 @@ function seRenderFlat() {
                 <td style="padding:6px 9px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748b;" title="${(x.r.title||'').replace(/"/g,'&quot;')}">${x.status === 'orphan'
                     ? '<span style="color:#1d4ed8;">연결된 요청서 없음</span>'
                     : (x.r.ep_url ? `<a href="${x.r.ep_url}" target="_blank" style="color:#003EFF;text-decoration:none;">${x.r.title || '-'}</a>` : (x.r.title || '-'))}</td>
+                <td style="padding:6px 9px;font-size:0.72rem;white-space:nowrap;">${seFlatDocCell(x, 'tra')}</td>
+                <td style="padding:6px 9px;font-size:0.72rem;white-space:nowrap;">${seFlatDocCell(x, 'rec')}</td>
             </tr>`;
         }).join('')}</tbody>
     </table></div>`;
+}
+
+// 품목 전체보기의 거래처 변경·회수보고서 칸 — 거변·회수보고서 탭과 같은 배정(seTraBuildAlloc)을
+// 뒤집어 전시품 행 → 문서로 본다. 요청서 품목에 붙은 전시품 행들의 문서를 모은다.
+let _seFlatDocs = null, _seFlatDocsSrc = null, _seFlatDocsP = null;
+function seFlatDocsEnsure() {
+    if ((_seTraDocs && _recItems && _seTraDisp) || _seFlatDocsP) return;
+    _seFlatDocsP = (async () => {
+        try {
+            await Promise.all([_seTraDocs ? null : seLoadTransfer(), _recItems ? null : seLoadRecoveryReports()]);
+            if (!_seTraDisp) await seLoadTraDisp();
+        } finally { _seFlatDocsP = null; }
+        if (_seTraDocs && _recItems && _seTraDisp && _seReqView === 'flat') seRenderFlat();
+    })();
+}
+function seFlatDocMap() {
+    if (!_seTraDocs || !_recItems || !_seTraDisp) return null;
+    if (!_seTraAlloc) seTraBuildAlloc();
+    if (_seFlatDocs && _seFlatDocsSrc === _seTraAlloc) return _seFlatDocs;
+    const m = new Map(), docOf = new Map(), rep = {};
+    _seTraDocs.forEach(d => d.items.forEach(it => docOf.set(it, d)));
+    (_recReports || []).forEach(r => rep[r.id] = r);
+    const add = (id, k, d) => {
+        const e = m.get(id) || { tra: [], rec: [] };
+        if (!e[k].some(x => x.doc_no === d.doc_no)) e[k].push(d);
+        m.set(id, e);
+    };
+    _seTraAlloc.forEach((row, it) => {
+        if (!row) return;
+        const d = docOf.get(it);
+        if (d) { if (seTraFromSample(d)) add(row.id, 'tra', d); }   // 코드만 바꾸는 협조전은 판매 거변이 아니다
+        else if (rep[it.report_id]) add(row.id, 'rec', rep[it.report_id]);
+    });
+    _seFlatDocs = m; _seFlatDocsSrc = _seTraAlloc;
+    return m;
+}
+function seFlatDocCell(x, k) {
+    const map = seFlatDocMap();
+    if (!map) return '<span style="color:#cbd5e1;">…</span>';
+    const docs = [];
+    (x.ds || []).forEach(d => ((map.get(d.id) || {})[k] || []).forEach(doc => { if (!docs.includes(doc)) docs.push(doc); }));
+    if (!docs.length) return x.sold > 0
+        ? '<span style="color:#ef4444;font-weight:700;" title="팔렸는데 이 문서가 아직 없습니다">❌ 없음</span>'
+        : '<span style="color:#cbd5e1;">-</span>';
+    return docs.map(d => {
+        const no = String(d.doc_no || '(번호 없음)').replace(/^시디즈-/, '');
+        const tip = String(d.title || '').replace(/"/g, '&quot;');
+        return d.ep_url ? `<a href="${d.ep_url}" target="_blank" title="${tip}" style="color:#003EFF;text-decoration:none;">${no}</a>`
+                        : `<span title="${tip}">${no}</span>`;
+    }).join('<br>');
 }
 
 // 품목 전체보기 열 정렬 — 같은 열을 다시 누르면 오름↔내림, 세 번째에 원래 순서
