@@ -17463,7 +17463,7 @@ function seRenderFlat() {
                 <td style="padding:6px 9px;font-size:0.72rem;">${badge(x)}</td>
                 <td style="padding:6px 9px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748b;" title="${(x.r.title||'').replace(/"/g,'&quot;')}">${x.status === 'orphan'
                     ? '<span style="color:#1d4ed8;">연결된 요청서 없음</span>'
-                    : (x.r.ep_url ? `<a href="${x.r.ep_url}" target="_blank" style="color:#003EFF;text-decoration:none;">${x.r.title || '-'}</a>` : (x.r.title || '-'))}</td>
+                    : (x.r.id ? `<a href="javascript:void 0" onclick="seShowDocView('req','${x.r.id}','${seFlatSku(x)}','${x.it.store_id || ''}')" style="color:#003EFF;text-decoration:none;">${x.r.title || '-'}</a>` : (x.r.title || '-'))}</td>
                 <td style="padding:6px 9px;font-size:0.72rem;white-space:nowrap;">${seFlatDocCell(x, 'tra')}</td>
                 <td style="padding:6px 9px;font-size:0.72rem;white-space:nowrap;">${seFlatDocCell(x, 'rec')}</td>
             </tr>`;
@@ -17505,6 +17505,7 @@ function seFlatDocMap() {
     _seFlatDocs = m; _seFlatDocsSrc = _seTraAlloc;
     return m;
 }
+const seFlatSku = x => [x.it.item_code, x.it.color_code].filter(Boolean).join('-').replace(/'/g, '');
 function seFlatDocCell(x, k) {
     const map = seFlatDocMap();
     if (!map) return '<span style="color:#cbd5e1;">…</span>';
@@ -17516,7 +17517,7 @@ function seFlatDocCell(x, k) {
     return docs.map(d => {
         const no = String(d.doc_no || '(번호 없음)').replace(/^시디즈-/, '');
         const tip = String(d.title || '').replace(/"/g, '&quot;');
-        return d.ep_url ? `<a href="${d.ep_url}" target="_blank" title="${tip}" style="color:#003EFF;text-decoration:none;">${no}</a>`
+        return d.doc_no ? `<a href="javascript:void 0" onclick="seShowDocView('${k}','${String(d.doc_no).replace(/'/g, '')}','${seFlatSku(x)}','${x.it.store_id || ''}')" title="${tip}" style="color:#003EFF;text-decoration:none;">${no}</a>`
                         : `<span title="${tip}">${no}</span>`;
     }).join('<br>');
 }
@@ -22138,6 +22139,28 @@ const SE_DOCV_CSS = {
 };
 const seWon = v => (v == null || v === '') ? '-' : Number(v).toLocaleString();
 const SE_DOC_VIEW = {
+    req: {
+        kind: '매출외출고 요청서',
+        head: 'outgoing_requests', items: 'outgoing_request_items', fk: 'request_id',
+        by: 'id', order: 'created_at',   // 문서번호가 아직 없는 요청서도 있어 id 로 찾는다
+        meta: r => [r.request_date && '작성일 ' + r.request_date, r.delivery_date && '납기 ' + r.delivery_date,
+                    r.order_no && '수주 ' + r.order_no].filter(Boolean).join(' · '),
+        foot: list => {
+            const amt = list.reduce((s, x) => s + (x.amount || 0), 0);
+            return `품목 ${list.length}행 · 수량 ${list.reduce((s, x) => s + (x.qty || 0), 0)}` + (amt ? ` · 금액 ${amt.toLocaleString()}원` : '');
+        },
+        jump: r => `document.getElementById('seReqLookupModal').style.display='none';seJumpToRequest('${r.id}','${String(r.doc_no || '')}')`,
+        jumpLabel: '📄 요청서 탭에서 열기',
+        cols: [
+            ['제품명',   it => it.product_name || '-', 'name'],
+            ['품목코드', it => it.item_code || '-', 'mono'],
+            ['색상',     it => it.color_code || '-', 'mono'],
+            ['수량',     it => it.qty == null ? '-' : it.qty, 'num'],
+            ['단가',     it => seWon(it.unit_price), 'num'],
+            ['매장',     it => seStoreNameOf(it.store_id) || it.store_name_raw || '-', 'store'],
+            ['비고',     it => it.memo || '', 'txt'],
+        ],
+    },
     rec: {
         kind: '회수 및 처리결과 보고서',
         head: 'recovery_reports', items: 'recovery_report_items', fk: 'report_id',
@@ -22195,11 +22218,12 @@ async function seShowDocView(kind, docNo, curSku, curStore) {
     document.getElementById('seReqLookupModal').style.display = 'flex';
     body.innerHTML = '<p style="color:#94a3b8;">불러오는 중...</p>';
 
-    const { data: hs, error } = await _sb.from(C.head).select('*').eq('doc_no', docNo).limit(1);
+    const { data: hs, error } = await _sb.from(C.head).select('*').eq(C.by || 'doc_no', docNo).limit(1);
     const r = (hs || [])[0];
-    if (error || !r) { body.innerHTML = `<p style="color:#f87171;">${docNo} 문서를 불러오지 못했습니다.</p>`; return; }
+    if (error || !r) { body.innerHTML = `<p style="color:#f87171;">문서를 불러오지 못했습니다.</p>`; return; }
+    if (C.by) document.getElementById('seReqLookupSku').textContent = r.doc_no || '(문서번호 없음)';
     const [{ data: list }] = await Promise.all([
-        _sb.from(C.items).select('*').eq(C.fk, r.id).order('seq'), seEnsureCodeNames()]);
+        _sb.from(C.items).select('*').eq(C.fk, r.id).order(C.order || 'seq'), seEnsureCodeNames()]);
     const items = list || [];
 
     // 지금 보는 전시품 줄(🎯·파란 바탕) · 같은 제품 코드(제품명 노란 글씨) · 지금 보는 매장(매장명 초록 알약)
