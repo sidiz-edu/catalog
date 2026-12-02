@@ -22229,10 +22229,16 @@ async function seShowDocView(kind, docNo, curSku, curStore) {
     // 지금 보는 전시품 줄(🎯·파란 바탕) · 같은 제품 코드(제품명 노란 글씨) · 지금 보는 매장(매장명 초록 알약)
     const want = (curSku || '').toUpperCase(), wantStore = curStore || '';
     const wantCode = want.split('-')[0];
+    // 짝 매장(고양↔합정)은 문서가 출고 매장 이름으로 올라간다 — 합정에서 판 고양 GC PRO 는 문서에 「고양」으로 적힌다
+    const group = wantStore ? seStoreGroup(wantStore) : [];
+    const isMine = it => !!want && [it.item_code, it.color_code].filter(Boolean).join('-').toUpperCase() === want
+        && (!wantStore || !it.store_id || group.includes(it.store_id));
+    const anyMine = items.some(isMine);
     const trs = items.map(it => {
         const s = [it.item_code, it.color_code].filter(Boolean).join('-').toUpperCase();
-        const sameStore = !!wantStore && it.store_id === wantStore;
-        const mine = !!want && s === want && (!wantStore || !it.store_id || sameStore);
+        // 내 줄을 찾았으면 같은 매장의 다른 줄은 칠하지 않는다 — 그 줄이 연결된 것처럼 보인다
+        const sameStore = !anyMine && !!wantStore && it.store_id === wantStore;
+        const mine = isMine(it);
         const sameCode = !!wantCode && (it.item_code || '').toUpperCase() === wantCode;
         const cell = (cls, v) => cls === 'store' && sameStore
             ? `<span style="background:#065f46;color:#d1fae5;border-radius:999px;padding:1px 8px;font-weight:700;">${v}</span>`
