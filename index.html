@@ -3801,6 +3801,13 @@
     body.se-readonly #seMgmtPanel .se-edit-only,
     body.se-readonly #seMgmtPanel [onclick^="seOpenMoveModal"],
     body.se-readonly #seMgmtPanel #seDisplayList input[type="checkbox"] { display: none !important; }
+    /* 여러 매장 모아 보기 — 보기 전용. 편집은 매장 하나만 열어서 한다 */
+    body.se-multi #seDisplayList .se-act,
+    body.se-multi #seDisplayList [draggable],
+    body.se-multi #seDisplayList input[type="checkbox"],
+    body.se-multi #seSelectAll, body.se-multi #seBatchBar, body.se-multi #seDragHint,
+    body.se-multi #seStoreContent .se-edit-only,
+    body.se-multi #seRecoveryAlert, body.se-multi #seUnmatchedRef { display: none !important; }
 </style>
 </head>
 <body>
@@ -14619,6 +14626,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 </div>
                 </div>
             </div>
+            <div id="seDispDocPick" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"></div>
             <div id="seStoreContent" style="display:none;">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
                     <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--se-muted);">전시품 목록</div>
@@ -16651,13 +16659,14 @@ function seDocTogglePick(id) {
     if (tab === 'request') { seSetReqView(_seReqView); seRenderScopeNote(); }
     else if (tab === 'recovery') { seRenderRecovery(); seRenderScopeNote(); }
     else if (tab === 'transfer' && _seTraDocs) seRenderTransfer();
+    else if (tab === 'store') seLoadStore();
 }
 function seRenderDocPick() {
     const chip = (id, label, on) => `<button onclick="seDocTogglePick('${id}')" style="padding:3px 10px;border-radius:14px;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;background:${on ? '#003EFF' : 'var(--se-surface)'};color:${on ? '#fff' : 'var(--se-text)'};border:1px solid ${on ? '#003EFF' : 'var(--se-border)'};">${label}</button>`;
     const html = `<span style="font-size:0.72rem;font-weight:700;color:var(--se-muted);margin-right:2px;">매장 골라 보기</span>`
         + chip('*', '전체', !_seDocPick.size)
         + seStores().map(s => chip(s.id, String(s.name || s.id).replace(/^시디즈 더 프로그레시브 /, ''), _seDocPick.has(s.id))).join('');
-    ['seReqDocPick', 'recDocPick', 'traDocPick'].forEach(id => {
+    ['seReqDocPick', 'recDocPick', 'traDocPick', 'seDispDocPick'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = html;
     });
@@ -18520,7 +18529,12 @@ async function seLoadQuestions() {
 }
 
 async function seLoadStore() {
-    const storeId = document.getElementById('seStoreSelect').value;
+    seRenderDocPick();
+    const picks = [..._seDocPick];
+    if (picks.length >= 2) return seLoadMulti(picks);
+    _seMulti = null;
+    document.body.classList.remove('se-multi');
+    const storeId = picks[0] || document.getElementById('seStoreSelect').value;
     if (!storeId) {
         document.getElementById('seStoreContent').style.display = 'none';
         document.getElementById('seStorePlaceholder').style.display = '';
@@ -18530,6 +18544,80 @@ async function seLoadStore() {
     document.getElementById('seStoreContent').style.display = '';
     document.getElementById('seStorePlaceholder').style.display = 'none';
     await seRenderList(storeId);
+}
+
+// ── 여러 매장 모아 보기 ──
+// 표 계산(요청서 몫 나누기·문서 배정)이 매장 하나 기준이라, 매장마다 따로 불러 그 매장
+// 상태를 떠 두고, 그릴 때마다 상태를 되돌려 기존 표를 매장별로 그려 이어 붙인다.
+let _seMulti = null, _seMultiInner = false;
+const seSnap = () => ({ seCurrentStore, seDisplayData, seStoreAllRows, seMoves, seMovedOut, seStoreZones,
+    seReqItems, seGapNotes, seRecoveryDocs, seTransferDocs, seIssues, seReqSkuSet, seDemoSku, seReqQty,
+    _seTraAssign, _seRecAssign, sePendingDeletes });
+function seSnapRestore(x) {
+    ({ seCurrentStore, seDisplayData, seStoreAllRows, seMoves, seMovedOut, seStoreZones,
+       seReqItems, seGapNotes, seRecoveryDocs, seTransferDocs, seIssues, seReqSkuSet, seDemoSku, seReqQty,
+       _seTraAssign, _seRecAssign, sePendingDeletes } = x);
+}
+async function seLoadMulti(picks) {
+    document.getElementById('seStoreContent').style.display = '';
+    document.getElementById('seStorePlaceholder').style.display = 'none';
+    document.body.classList.add('se-multi');
+    seClearSelection();
+    _seMultiInner = true;
+    const snap = {};
+    try {
+        for (const id of picks) { await seRenderList(id); snap[id] = seSnap(); }
+    } finally { _seMultiInner = false; }
+    if (String([..._seDocPick]) !== String(picks)) return;   // 불러오는 사이 칩을 바꿨다
+    _seMulti = { stores: picks, snap };
+    seRenderMulti();
+}
+// 매장별 필터 칩의 (숫자)를 더해 한 줄로 만든다
+function seSumBars(list) {
+    const re = /(seKindFilter|seLinkFilter)='(\w+)'([\s\S]*?)\((\d+)\)<\/button>/g;
+    const sum = {};
+    let tpl = '', best = -1;
+    list.forEach(h => {
+        let n = 0;
+        h.replace(re, (m, v, k, mid, c) => { sum[k] = (sum[k] || 0) + Number(c); n++; return m; });
+        if (n > best) { best = n; tpl = h; }
+    });
+    return tpl.replace(re, (m, v, k, mid) => `${v}='${k}'${mid}(${sum[k]})</button>`);
+}
+function seRenderMulti() {
+    const tbody = document.getElementById('seDisplayList');
+    const kf = seKindFilter, lf = seLinkFilter;
+    const parts = [], kinds = [], links = [], exp = [];
+    _seMultiInner = true;
+    try {
+        _seMulti.stores.forEach(id => {
+            seKindFilter = kf; seLinkFilter = lf;   // 한 매장에 그 구분이 없다고 풀리면 안 된다
+            seSnapRestore(_seMulti.snap[id]);
+            seRenderTable(id);
+            const n = tbody.querySelectorAll('tr[data-id]').length;
+            kinds.push(document.getElementById('seKindBar').innerHTML);
+            links.push(document.getElementById('seLinkBar').innerHTML);
+            exp.push(...seExportRows);
+            const nm = String(seStoreNameOf(id)).replace(/^시디즈 더 프로그레시브 /, '');
+            parts.push(`<tr><td colspan="18" style="background:#eef2ff;border-top:2px solid #003EFF;padding:7px 10px;">
+                <b style="color:#003EFF;font-size:0.86rem;">📍 ${nm}</b>
+                <span style="color:var(--se-muted);font-size:0.74rem;margin-left:6px;">${n}행 · 전체 ${seDisplayData.length}</span>
+                <button onclick="seOpenOneStore('${id}')" style="margin-left:10px;padding:2px 10px;border-radius:6px;border:1px solid #003EFF;background:#fff;color:#003EFF;font-size:0.72rem;font-weight:700;cursor:pointer;">이 매장만 열어 수정</button>
+            </td></tr>` + (n ? tbody.innerHTML : ''));
+        });
+    } finally { _seMultiInner = false; seKindFilter = kf; seLinkFilter = lf; }
+    tbody.innerHTML = parts.join('');
+    document.getElementById('seKindBar').innerHTML = seSumBars(kinds);
+    document.getElementById('seLinkBar').innerHTML = seSumBars(links);
+    seExportRows = exp;
+}
+function seOpenOneStore(id) {
+    _seDocPick.clear();
+    try { localStorage.setItem('seDocPick', '[]'); } catch (e) {}
+    const sel = document.getElementById('seStoreSelect');
+    if (sel) sel.value = id;
+    try { localStorage.setItem('seLastStore', id); } catch (e) {}
+    seLoadStore();
 }
 
 let _seEditPhotos = [];
@@ -18731,6 +18819,7 @@ function seToggleSort(col) {
 }
 
 function seRenderTable(storeId) {
+    if (_seMulti && !_seMultiInner) { seRenderMulti(); return; }
     // 매장 계정은 다른 매장을 볼 수만 있다 — 수정 버튼을 감춘다 (실제 차단은 DB 규칙)
     const ro = false;   // 매장 공용 계정이라 매장별 보기 전용은 두지 않는다
     document.body.classList.toggle('se-readonly', ro);
