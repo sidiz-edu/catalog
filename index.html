@@ -14652,6 +14652,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                         style="flex:1;min-width:220px;box-sizing:border-box;padding:6px 12px;border:1px solid var(--se-border);border-radius:6px;font-size:0.82rem;background:var(--se-raised);color:var(--se-text);font-family:'Outfit',sans-serif;">
                     <button id="seExportBtn" onclick="seExportExcel()" title="지금 표에 보이는 전시품(검색·필터 적용)을 엑셀로 내려받습니다"
                         style="padding:6px 13px;border-radius:6px;border:1.5px solid #16a34a;background:transparent;color:#16a34a;cursor:pointer;font-size:0.8rem;font-weight:700;white-space:nowrap;font-family:'Outfit',sans-serif;">📥 엑셀</button>
+                    <button onclick="sePrintDisplayList()" title="지금 표에 보이는 전시품(모아 보기·필터·검색 적용)을 인쇄합니다"
+                        style="padding:6px 13px;border-radius:6px;border:1.5px solid #0f172a;background:transparent;color:#0f172a;cursor:pointer;font-size:0.8rem;font-weight:700;white-space:nowrap;font-family:'Outfit',sans-serif;">🖨 인쇄</button>
                 </div>
                 <div id="seLinkDesc" style="display:none;margin-bottom:8px;font-size:0.72rem;line-height:1.6;color:var(--se-muted);"></div>
                 <!-- 표가 상단 고정이라 아래에 두면 스크롤할 때 표 위를 지나가며 행을 잘라 보인다 -->
@@ -18639,6 +18641,66 @@ async function seLoadStoreNow() {
     await seRenderList(storeId);
 }
 
+// 전시품 표 인쇄 — 화면 표를 복사해 체크박스·관리 버튼을 걷어내고 새 창에서 인쇄한다
+function sePrintDisplayList() {
+    const tbl = document.querySelector('#seStoreContent .se-table');
+    if (!tbl || !tbl.querySelector('tbody tr[data-id]')) { alert('인쇄할 전시품이 없습니다.'); return; }
+    const c = tbl.cloneNode(true);
+    const heads = [...c.querySelector('thead tr').children];
+    const drop = new Set();
+    heads.forEach((th, i) => { if (i === 0 || th.textContent.trim() === '관리' || th.style.display === 'none') drop.add(i); });
+    const ncol = heads.length - drop.size;
+    c.querySelectorAll('tr').forEach(tr => {
+        const cells = [...tr.children];
+        if (cells.length === 1) { cells[0].colSpan = ncol; cells[0].querySelectorAll('button').forEach(b => b.remove()); return; }
+        cells.forEach((td, i) => { if (drop.has(i)) td.remove(); });
+    });
+    c.querySelectorAll('input, [draggable], script').forEach(e => e.remove());
+    c.querySelectorAll('a').forEach(a => { if (/🔗/.test(a.textContent)) a.remove(); });
+    c.querySelectorAll('button').forEach(b => {
+        const t = b.textContent.trim();
+        if (!t || /^[📄🔀🏪]$/u.test(t)) { b.remove(); return; }
+        const sp = document.createElement('span'); sp.className = 'chip'; sp.textContent = t; b.replaceWith(sp);
+    });
+    c.querySelectorAll('thead span').forEach(sp => { if (/[↕▲▼]/.test(sp.textContent)) sp.remove(); });
+    c.querySelectorAll('[onclick]').forEach(e => e.removeAttribute('onclick'));
+    c.querySelectorAll('img').forEach(img => { img.removeAttribute('loading'); img.style.cssText = 'width:34px;height:34px;object-fit:cover;border-radius:3px;'; });
+
+    const who = _seMulti ? seDocNames() : String(seStoreNameOf(seCurrentStore) || '').replace(/^시디즈 더 프로그레시브 /, '');
+    const q = (seSearchQuery || '').trim();
+    const n = c.querySelectorAll('tbody tr[data-id]').length;
+    const esc = v => String(v).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+    const w = window.open('', '_blank');
+    if (!w) { alert('팝업이 막혀 있습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>전시품 목록 - ${esc(who)}</title>
+<style>
+@page { size: A4 landscape; margin: 8mm; }
+body { font-family: 'Pretendard','Noto Sans KR',sans-serif; color:#0f172a; margin:0; font-size:9px; }
+h1 { font-size:14px; margin:0 0 2px; } .sub { color:#64748b; font-size:9px; margin-bottom:6px; }
+table { width:100%; border-collapse:collapse; }
+th, td { border:1px solid #cbd5e1; padding:3px 4px; vertical-align:middle; text-align:left; }
+thead th { background:#f1f5f9; font-size:8.5px; white-space:nowrap; }
+thead { display: table-header-group; } tr { page-break-inside: avoid; }
+td[colspan] { background:#e0e7ff !important; font-weight:700; font-size:10px; }
+.se-tag, .chip { display:inline-block; border-radius:9px; padding:1px 6px; font-size:8px; font-weight:700; white-space:nowrap; }
+.se-tag { background:#e2e8f0; } .chip { border:1px solid #94a3b8; }
+.se-row-needrec td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+</style></head><body>
+<h1>전시품 목록 · ${esc(who)}</h1>
+<div class="sub">${new Date().toLocaleString('ko-KR')} 기준 · ${n}행${q ? ' · 검색 「' + esc(q) + '」' : ''}</div>
+${c.outerHTML}
+</body></html>`);
+    w.document.close();
+    const imgs = [...w.document.images];
+    let left = imgs.length;
+    const go = () => { w.focus(); w.print(); };
+    if (!left) { setTimeout(go, 200); return; }
+    const done = () => { if (--left <= 0) setTimeout(go, 200); };
+    imgs.forEach(im => { if (im.complete) done(); else { im.onload = im.onerror = done; } });
+    setTimeout(() => { if (left > 0) { left = 0; go(); } }, 5000);
+}
+
 // ── 여러 매장 모아 보기 ──
 // 표 계산(요청서 몫 나누기·문서 배정)이 매장 하나 기준이라, 매장마다 따로 불러 그 매장
 // 상태를 떠 두고, 그릴 때마다 상태를 되돌려 기존 표를 매장별로 그려 이어 붙인다.
@@ -22253,6 +22315,7 @@ async function seShowDocView(kind, docNo, curSku, curStore) {
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
             <button onclick="${C.jump(r)}" style="background:rgba(255,255,255,0.1);border:none;border-radius:7px;padding:5px 11px;color:#93c5fd;font-size:0.74rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;">${C.jumpLabel}</button>
             ${r.ep_url ? `<a href="${r.ep_url}" target="_blank" style="background:rgba(255,255,255,0.1);border-radius:7px;padding:5px 11px;color:#93c5fd;font-size:0.74rem;font-weight:700;text-decoration:none;">🔗 EP 원문</a>` : ''}
+            <button onclick="sePrintDocView()" style="background:rgba(255,255,255,0.1);border:none;border-radius:7px;padding:5px 11px;color:#93c5fd;font-size:0.74rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;">🖨 인쇄</button>
         </div>
         <div style="border:1px solid #334155;border-radius:10px;padding:12px 14px;background:#0f172a;">
             <div style="font-weight:700;color:#f1f5f9;margin-bottom:4px;">${r.title || '(제목 없음)'}</div>
@@ -22269,6 +22332,33 @@ async function seShowDocView(kind, docNo, curSku, curStore) {
             </table>
         </div>` : '<p style="color:#64748b;font-size:0.78rem;margin-top:10px;">품목 내역이 없습니다.</p>'}`;
     body.scrollTop = 0;
+}
+
+// 문서 팝업 인쇄 — 어두운 팝업 색은 걷어내고 흰 종이에 맞춘다. 버튼 줄은 뺀다.
+function sePrintDocView() {
+    const body = document.getElementById('seReqLookupBody');
+    if (!body) return;
+    const c = body.cloneNode(true);
+    c.firstElementChild?.remove();   // 탭에서 열기·EP 원문·인쇄 버튼 줄
+    c.querySelectorAll('button, a[href^="javascript"]').forEach(b => b.replaceWith(document.createTextNode(b.textContent)));
+    const kind = document.getElementById('seReqLookupKind')?.textContent || '문서';
+    const no = document.getElementById('seReqLookupSku')?.textContent || '';
+    const esc = v => String(v).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+    const w = window.open('', '_blank');
+    if (!w) { alert('팝업이 막혀 있습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(kind)} ${esc(no)}</title>
+<style>
+@page { size: A4; margin: 10mm; }
+body { font-family: 'Pretendard','Noto Sans KR',sans-serif; margin:0; font-size:10px; }
+* { color:#0f172a !important; background:transparent !important; border-color:#cbd5e1 !important; }
+h1 { font-size:14px; margin:0 0 8px; }
+table { width:100%; border-collapse:collapse; margin-top:6px; }
+th, td { border:1px solid #cbd5e1; padding:3px 5px; }
+thead th { background:#f1f5f9 !important; }
+tr { page-break-inside: avoid; } thead { display: table-header-group; }
+</style></head><body><h1>${esc(kind)}</h1>${c.innerHTML}</body></html>`);
+    w.document.close();
+    setTimeout(() => { w.focus(); w.print(); }, 250);
 }
 
 // 거래처 변경 탭을 열고 그 문서를 찾아 둔다
