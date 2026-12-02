@@ -14841,6 +14841,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 <button id="seReqView-flat" onclick="seSetReqView('flat')" style="padding:4px 11px;border-radius:6px;font-size:0.75rem;cursor:pointer;background:#003EFF;color:#fff;border:1px solid #003EFF;">📄 품목 전체보기</button>
                 <button id="seReqView-list" onclick="seSetReqView('list')" style="padding:4px 11px;border-radius:6px;font-size:0.75rem;cursor:pointer;background:#fff;color:#003EFF;border:1px solid #e2e8f0;">📋 요청서별</button>
             </div>
+            <div id="seReqDocPick" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"></div>
             <!-- 전시 현황 · 매장 필터 — 품목 전체보기에서만 뜬다 -->
             <div id="seReqStatusBar" style="display:none;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center;"></div>
             <div id="seReqFlatBody"></div>
@@ -14872,6 +14873,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 style="flex:1;min-width:280px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--se-border);border-radius:8px;font-size:0.8rem;background:#fff;color:#0f172a;font-family:'Outfit',sans-serif;">
             <span id="recSearchCount" style="font-size:0.75rem;color:#64748b;white-space:nowrap;"></span>
         </div>
+        <div id="recDocPick" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"></div>
         <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
             <button id="recView-report" onclick="seSetRecView('report')" style="padding:4px 11px;border-radius:6px;font-size:0.75rem;cursor:pointer;background:#0f766e;color:#fff;border:1px solid #0f766e;font-family:'Outfit',sans-serif;">📋 보고서별</button>
             <button id="recView-flat" onclick="seSetRecView('flat')" style="padding:4px 11px;border-radius:6px;font-size:0.75rem;cursor:pointer;background:#fff;color:#0f766e;border:1px solid var(--se-border);font-family:'Outfit',sans-serif;">📄 명세 전체보기</button>
@@ -14901,6 +14903,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 style="flex:1;min-width:280px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--se-border);border-radius:8px;font-size:0.8rem;background:#fff;color:#0f172a;font-family:'Outfit',sans-serif;">
             <span id="traSearchCount" style="font-size:0.75rem;color:#64748b;white-space:nowrap;"></span>
         </div>
+        <div id="traDocPick" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"></div>
         <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
             <button id="traView-doc" onclick="seSetTraView('doc')" style="padding:4px 11px;border-radius:6px;font-size:0.75rem;cursor:pointer;background:#1d4ed8;color:#fff;border:1px solid #1d4ed8;font-family:'Outfit',sans-serif;">📋 문서별</button>
             <button id="traView-flat" onclick="seSetTraView('flat')" style="padding:4px 11px;border-radius:6px;font-size:0.75rem;cursor:pointer;background:#fff;color:#1d4ed8;border:1px solid var(--se-border);font-family:'Outfit',sans-serif;">📄 명세 전체보기</button>
@@ -15967,8 +15970,7 @@ function seRenderRecoveryFlat() {
     // 매장 필터 바 — 검색 결과 안에서 집계. 순서는 SE 드롭다운과 같게 맞춘다
     const sc = {};
     base.forEach(x => { const s = x.store_id || '(미지정)'; sc[s] = (sc[s] || 0) + 1; });
-    const scoped = seScopedStore();
-    const rows = base.filter(x => !scoped || x.store_id === scoped);
+    const rows = base.filter(x => seDocExact(x.store_id));
     const total = rows.reduce((s, x) => s + (Number(x.unrecovered_amount) || 0), 0);
 
     const cnt = document.getElementById('recSearchCount');
@@ -16212,6 +16214,7 @@ async function seSaveGapNote(input) {
 }
 
 function seRenderRecovery() {
+    seRenderDocPick();
     if (_recView === 'flat') { seRenderRecoveryFlat(); return; }
     const body = document.getElementById('recoveryBody');
     if (!_recReports) return;
@@ -16223,10 +16226,11 @@ function seRenderRecovery() {
     // 명세는 고른 항목만 본다. 보고서 머리(번호·제목·사유)는 '전체'·'회수보고서'일 때만 걸린다.
     const hitIt = x => hit(field === 'all' ? x._hay : seHayOf(x._hayF, field));
     const searching = raw.trim() !== '';
-    const scoped = seScopedStore();
+    seRenderDocPick();
+    const scoped = seDocKey();
     _seRecScoped = scoped;
     // 회수보고서는 출고 매장 이름으로 올라간다 — 짝 매장도 내 것으로 본다
-    const isMine = x => !scoped || seStoreGroup(scoped).includes(x.store_id);
+    const isMine = x => seDocMine(x.store_id);
 
     // 문서 자체가 걸리면 전체 명세를, 아니면 걸린 명세만 보여준다
     const view = _recReports.map(r => {
@@ -16291,7 +16295,7 @@ function seRenderRecovery() {
                             // 품의 원문의 오기를 요청서 기준으로 정정한 행은 원문 값을 함께 보여준다
                             const raw = (was, now) => (was && was !== now)
                                 ? `<div style="font-size:0.66rem;color:#b45309;margin-top:1px;" title="${(x.correction_note||'').replace(/"/g,'&quot;')}">원문 ${was}</div>` : '';
-                            const mine = !_seRecScoped || seStoreGroup(_seRecScoped).includes(x.store_id);
+                            const mine = seDocMine(x.store_id);
                             return `
                             <tr style="background:${mine ? (i%2?'#f8fafc':'transparent') : '#f8fafc'};${mine ? '' : 'color:#94a3b8;'}border-top:1px solid var(--se-border);">
                                 <td style="padding:5px 8px;text-align:center;color:#94a3b8;">${x.seq}</td>
@@ -16624,6 +16628,40 @@ function closeSEPanel() {
 function seScopedStore() {
     return document.getElementById('seStoreSelect')?.value || '';
 }
+// 요청서·거래처 변경·회수보고서 탭은 칩으로 여러 매장을 골라 본다. 고른 게 없으면 위 드롭다운 기준.
+let _seDocPick = new Set();
+try { _seDocPick = new Set(JSON.parse(localStorage.getItem('seDocPick') || '[]')); } catch (e) {}
+function seDocStores() {
+    if (_seDocPick.size) return [..._seDocPick];
+    const s = seScopedStore();
+    return s ? [s] : [];
+}
+const seDocKey = () => seDocStores().join(',');
+const seDocExact = id => { const s = seDocStores(); return !s.length || s.includes(id); };
+// 짝 매장(고양↔합정 등)은 문서가 엇갈려 올라가므로 같이 본다
+const seDocMine = id => { const s = seDocStores(); return !s.length || s.some(x => seStoreGroup(x).includes(id)); };
+const seDocNames = () => seDocStores().map(id => String(seStoreNameOf(id)).replace(/^시디즈 더 프로그레시브 /, '')).join(', ');
+function seDocTogglePick(id) {
+    if (id === '*') _seDocPick.clear();
+    else if (_seDocPick.has(id)) _seDocPick.delete(id);
+    else _seDocPick.add(id);
+    try { localStorage.setItem('seDocPick', JSON.stringify([..._seDocPick])); } catch (e) {}
+    seRenderDocPick();
+    const tab = document.querySelector('.se-tab.active')?.dataset.tab;
+    if (tab === 'request') { seSetReqView(_seReqView); seRenderScopeNote(); }
+    else if (tab === 'recovery') { seRenderRecovery(); seRenderScopeNote(); }
+    else if (tab === 'transfer' && _seTraDocs) seRenderTransfer();
+}
+function seRenderDocPick() {
+    const chip = (id, label, on) => `<button onclick="seDocTogglePick('${id}')" style="padding:3px 10px;border-radius:14px;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;background:${on ? '#003EFF' : 'var(--se-surface)'};color:${on ? '#fff' : 'var(--se-text)'};border:1px solid ${on ? '#003EFF' : 'var(--se-border)'};">${label}</button>`;
+    const html = `<span style="font-size:0.72rem;font-weight:700;color:var(--se-muted);margin-right:2px;">매장 골라 보기</span>`
+        + chip('*', '전체', !_seDocPick.size)
+        + seStores().map(s => chip(s.id, String(s.name || s.id).replace(/^시디즈 더 프로그레시브 /, ''), _seDocPick.has(s.id))).join('');
+    ['seReqDocPick', 'recDocPick', 'traDocPick'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+    });
+}
 function seOnStoreChange() {
     try { localStorage.setItem('seLastStore', seScopedStore()); } catch (e) {}
     if (document.querySelector('.se-tab.active')?.dataset.tab === 'audit' && _seAudit) seRenderAudit();
@@ -16640,13 +16678,13 @@ function seOnStoreChange() {
 
 // 매장을 좁혀 놓은 상태를 요청서·회수 보고서 화면 위에 알려준다
 function seRenderScopeNote() {
-    const st = seScopedStore();
-    const name = st ? (seStores().find(s => s.id === st)?.name || st) : '';
+    seRenderDocPick();
+    const st = seDocKey();
     ['seReqScopeNote', 'recScopeNote'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.innerHTML = st
-            ? `<b style="color:#003EFF;">${name}</b> 기준으로 좁혀 보고 있습니다. 위 드롭다운에서 <b>전체 매장</b>을 고르면 모두 나옵니다.`
+            ? `<b style="color:#003EFF;">${seDocNames()}</b> 기준으로 좁혀 보고 있습니다. 매장 칩에서 <b>전체</b>를 누르면 모두 나옵니다.`
             : '';
         el.style.display = st ? 'block' : 'none';
     });
@@ -17104,7 +17142,7 @@ function seSetReqView(v) {
     if (v === 'flat') { seLoadFlatRows(); return; }
     if (_seReqCounts) seRenderKindBar(_seReqCounts.total, _seReqCounts.counts, '건');
     // 카드의 '이 매장 N품목' 배지는 렌더 시점의 매장을 담고 있어 다시 그려야 한다
-    if (_seReqStoreScope !== seScopedStore()) { seLoadRequestList(); return; }
+    if (_seReqStoreScope !== seDocKey()) { seLoadRequestList(); return; }
     seApplyReqFilters();
 }
 
@@ -17322,8 +17360,8 @@ function seRenderFlat() {
     if (!body || !_seFlatRows) return;
     // 매장을 좁혔으면 구분 숫자도 그 매장 안에서 센다 — 25건만 보이는데
     // 버튼에 81건이 적혀 있으면 어긋나 보인다
-    const scoped = seScopedStore();
-    const inScope = _seFlatRows.filter(x => !scoped || x.it.store_id === scoped);
+    const scoped = seDocKey();
+    const inScope = _seFlatRows.filter(x => seDocExact(x.it.store_id));
     const flatCounts = {};
     Object.keys(SE_CLASS_STYLE).forEach(k => flatCounts[k] = inScope.filter(x => x.kind === k).length);
     seRenderKindBar(inScope.length, flatCounts, '개');
@@ -17342,7 +17380,7 @@ function seRenderFlat() {
     const cnt = document.getElementById('seReqSearchCount');
     if (cnt) cnt.textContent = (_seReqStatus === 'all' && _seReqSale === 'all' && !scoped)
         ? `${rows.length} / ${_seFlatRows.length}개 품목`
-        : `${rows.length}개${scoped ? ` / 이 매장 ${inScope.length}개` : ''} · 전체 ${_seFlatRows.length}개`;
+        : `${rows.length}개${scoped ? ` / 고른 매장 ${inScope.length}개` : ''} · 전체 ${_seFlatRows.length}개`;
 
     if (!rows.length) { body.innerHTML = '<p style="color:var(--se-muted);font-size:0.83rem;padding:12px 0;">해당 품목이 없습니다.</p>'; return; }
 
@@ -17453,11 +17491,11 @@ function seApplyReqFilters() {
     const q = (document.getElementById('seReqSearch')?.value || '').trim();
     const match = seSearchMatcher(q);
     const cards = document.querySelectorAll('#seReqListBody > div[data-kind]');
-    const st = seScopedStore();
+    const st = seDocKey(), picked = seDocStores();
     let shown = 0;
     cards.forEach(c => {
         const kindOk = _seReqKind === 'all' || (c.dataset.kind || '').split(' ').includes(_seReqKind);
-        const storeOk = !st || (c.dataset.stores || '').split(' ').includes(st);
+        const storeOk = !st || (c.dataset.stores || '').split(' ').some(s => picked.includes(s));
         const field = seSearchField('seReqSearchField');
         const hay = field === 'all' ? (c.dataset.search || '') : (c.dataset['f' + field[0].toUpperCase() + field.slice(1)] || '');
         const on = kindOk && storeOk && match(hay);
@@ -17512,20 +17550,21 @@ async function seLoadRequestList() {
     // 요청서별 매장 구성 — 81건 중 29건이 여러 매장에 걸쳐 있어서,
     // 매장을 좁히면 "그 매장 품목이 몇 개인지"를 같이 보여줘야 한다
     _seReqStoreMix = {};
-    _seReqStoreScope = seScopedStore();
+    _seReqStoreScope = seDocKey();
     (itemsRes.data || []).forEach(it => {
         if (!it.store_id) return;
         const m = _seReqStoreMix[it.request_id] || (_seReqStoreMix[it.request_id] = {});
         m[it.store_id] = (m[it.store_id] || 0) + 1;
     });
     const storeBadge = id => {
-        const st = seScopedStore();
         const m = _seReqStoreMix[id];
-        if (!st || !m || !m[st]) return '';
+        if (!m) return '';
         const total = Object.values(m).reduce((a, b) => a + b, 0);
-        const name = seStores().find(s => s.id === st)?.name || st;
-        return `<span style="font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:5px;background:#eff6ff;color:#1d4ed8;white-space:nowrap;">📍 ${name} ${m[st]}품목${
-            total > m[st] ? ` <span style="font-weight:500;opacity:.7;">/ 전체 ${total}</span>` : ''}</span>`;
+        return seDocStores().filter(st => m[st]).map(st => {
+            const name = String(seStores().find(s => s.id === st)?.name || st).replace(/^시디즈 더 프로그레시브 /, '');
+            return `<span style="font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:5px;background:#eff6ff;color:#1d4ed8;white-space:nowrap;">📍 ${name} ${m[st]}품목${
+                total > m[st] ? ` <span style="font-weight:500;opacity:.7;">/ 전체 ${total}</span>` : ''}</span>`;
+        }).join(' ');
     };
     const kindBadge = id => {
         const m = mix[id];
@@ -17690,8 +17729,7 @@ async function seToggleReqItems(id) {
             body.innerHTML = '<span style="color:#94a3b8;">항목이 없습니다.</span>'; return;
         }
         // 선택한 분류(의자·부속품)와 선택한 매장 것만 목록에 보여준다
-        const scoped = seScopedStore();
-        const allItems = scoped ? itemsRes.data.filter(it => it.store_id === scoped) : itemsRes.data;
+        const allItems = itemsRes.data.filter(it => seDocExact(it.store_id));
         const items = _seReqKind === 'all'
             ? allItems
             : allItems.filter(it => seItemClass(it.item_code, it.product_name, it.memo) === _seReqKind);
@@ -18441,7 +18479,7 @@ async function seJumpToRequest(reqId, docNo) {
     // 탭·뷰 전환이 각자 목록을 다시 불러오면 나중에 끝난 로드가 펼쳐둔 카드를 지운다.
     // 미리 상태를 맞춰 그 경로를 막고, 로드는 아래에서 한 번만 한다.
     _seReqView = 'list';
-    _seReqStoreScope = seScopedStore();
+    _seReqStoreScope = seDocKey();
     seSwitchTab('request');
     const box = document.getElementById('seReqSearch');
     if (box) box.value = docNo || '';
@@ -20723,7 +20761,8 @@ function seRenderTransfer() {
     const body = document.getElementById('traBody');
     const note = document.getElementById('traScopeNote');
     if (!body || !_seTraDocs) return;
-    const scoped = seScopedStore();
+    seRenderDocPick();
+    const scoped = seDocKey();
     _seTraScoped = scoped;
     const hit = seSearchMatcher(document.getElementById('traSearch')?.value);
     const field = document.getElementById('traSearchField')?.value || 'all';
@@ -20734,7 +20773,7 @@ function seRenderTransfer() {
     // 여러 매장을 한 장에 묶어 올리므로 옆 매장이 뭘 넘겼는지 같이 봐야 할 때가 있다.
     const docs = _seTraDocs.map(d => {
         const all = d.items.filter(it => hit(seTraHay(d, it, field)));
-        const mine = scoped ? all.filter(it => seStoreGroup(scoped).includes(it.store_id)) : all;
+        const mine = scoped ? all.filter(it => seDocMine(it.store_id)) : all;
         return { ...d, items: _seTraAll.has(d.id) ? all : mine, _mine: mine.length, _other: all.length - mine.length };
     }).filter(d => d._mine || (!scoped && (field === 'all' || field === 'doc') && hit(seTraHay(d, null, field))));
 
@@ -20744,10 +20783,10 @@ function seRenderTransfer() {
     if (cnt) cnt.textContent = `문서 ${docs.length}건 · 품목 ${nItem}개` + (nItem !== total ? ` / 전체 ${total}개` : '');
     if (note) {
         note.style.display = scoped ? '' : 'none';
-        const mate = SE_STORE_PAIR[scoped];
-        note.innerHTML = scoped ? `<b>${seStoreNameOf(scoped)}</b> 기준으로 좁혀 보고 있습니다.`
-            + (mate ? ` 옮겨서 판 건은 <b>${seStoreNameOf(mate)}</b> 이름으로 거변되므로 같이 보여줍니다.` : '')
-            + ` 위 드롭다운에서 <b>전체 매장</b>을 고르면 모두 나옵니다.` : '';
+        const mates = seDocStores().map(s => SE_STORE_PAIR[s]).filter(m => m && !seDocStores().includes(m));
+        note.innerHTML = scoped ? `<b>${seDocNames()}</b> 기준으로 좁혀 보고 있습니다.`
+            + (mates.length ? ` 옮겨서 판 건은 <b>${mates.map(seStoreNameOf).join(', ')}</b> 이름으로 거변되므로 같이 보여줍니다.` : '')
+            + ` 매장 칩에서 <b>전체</b>를 누르면 모두 나옵니다.` : '';
     }
     if (!docs.length) { body.innerHTML = '<p style="color:var(--se-muted);font-size:0.83rem;padding:12px 0;">해당 협조전이 없습니다.</p>'; return; }
 
@@ -20890,7 +20929,7 @@ function seTraTable(items, inner) {
                 .map(h => `<th style="padding:6px 9px;text-align:left;">${h}</th>`).join('')}
         </tr></thead>
         <tbody>${items.map((it, i) => {
-            const mine = !_seTraScoped || seStoreGroup(_seTraScoped).includes(it.store_id);
+            const mine = seDocMine(it.store_id);
             return `
             <tr style="border-top:1px solid var(--se-border);${mine ? '' : 'background:#f8fafc;color:#94a3b8;'}">
                 <td style="padding:5px 9px;${mine ? '' : 'color:#64748b;'}">${seStoreNameOf(it.store_id)}</td>
