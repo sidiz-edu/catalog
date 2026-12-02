@@ -18528,7 +18528,10 @@ async function seLoadQuestions() {
     `).join('');
 }
 
-async function seLoadStore() {
+// 불러오기가 겹치면 매장 상태(전역)가 뒤섞인다 — 한 번에 하나씩 차례로 돈다
+let _seLoadQ = Promise.resolve();
+function seLoadStore() { return (_seLoadQ = _seLoadQ.then(seLoadStoreNow, seLoadStoreNow)); }
+async function seLoadStoreNow() {
     seRenderDocPick();
     const picks = [..._seDocPick];
     if (picks.length >= 2) return seLoadMulti(picks);
