@@ -17050,6 +17050,9 @@ const SE_CHAIR_CODES = new Set([  // 품목명에 부품 단어가 섞였지만 
 // 판촉물은 따로 세지 않고 부속품에 포함한다 — FHXZ 접두는 콜라보 의자에도 쓰이므로 코드를 명시한다
 const SE_PROMO_CODES = new Set([
     'FHXZ2503001',   // 토트넘 포토카드
+    'PACBAG2507',    // 더 프로그레시브 백 — 굿즈·소모품은 전시품으로 관리하지 않는다
+    'PACSPRAY',      // 패브릭 스프레이
+    'T00V1KG',       // 싯브레이크
 ]);
 const SE_REPAIR_RE = /(커버|등판|좌판|팔걸이|패드|바퀴|글라이드|헤드레스트|받침대)/;
 
@@ -20725,6 +20728,7 @@ const SE_PART_RE = /팔걸이|헤드레스트|머리받침|좌판|캐스터|바�
 function seAccSkipReq(store, it) {
     const code = it && it.item_code;
     if (seAccIsCode(code)) return true;
+    if (SE_PROMO_CODES.has((code || '').replace(/\s/g, '').toUpperCase())) return true;
     if (SE_PART_RE.test((it && (it.product_name || it.raw_product_name)) || '')) return true;
     // 분해도 전시용(「*분해도 전시용 / 현장 조립 X」)은 의자 한 대로 세지 않는다.
     // 전시품 쪽에서 'T50 전시분해' 로 빼 둔 것과 같은 물건이다.
