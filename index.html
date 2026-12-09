@@ -3838,6 +3838,7 @@
         <button class="admin-bar-btn" onclick="openReportPanel()" id="adminReportBtn">🚩 신고<span class="report-badge" id="adminBadge" style="display:none"></span></button>
         <button class="admin-bar-btn" onclick="openQuotePanel()">📋 견적 이력</button>
         <button class="admin-bar-btn" onclick="openAdminQuestions()">💬 질문함</button>
+        <button class="admin-bar-btn" onclick="catMoodOpen()">😊 오늘의 기분<span class="report-badge" id="catMoodBadge" style="display:none"></span></button>
         <button class="admin-bar-btn" onclick="openSELogs()">📊 SE 학습 기록</button>
         <!-- 매출외 요청서·회수 보고서는 SE MANAGEMENT 탭으로 옮겼다 -->
 
@@ -15764,7 +15765,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
             <div class="se-tab-sec se-tab-sec-hq">
                 <span class="se-tab-sec-l">본사</span>
                 <button class="se-tab" data-tab="register" onclick="seSwitchTab('register')">🔒 본사 담당자 업무</button>
-                <button class="se-tab" onclick="catMoodOpen()" title="접속 팝업에서 모인 '오늘의 기분' — 주 1회 확인 후 지우기">😊 오늘의 기분 <span id="catMoodBadge" style="background:#ef4444;color:#fff;border-radius:9px;padding:0 6px;font-size:.72rem;margin-left:2px;display:none"></span></button>
             <!-- 전시품 문서 세 장 — 순서대로 붙는다 -->
             <div class="se-tab-group" title="전시품 문서 순서: 요청서 → 거래처 변경 → 회수 보고서">
                 <button class="se-tab" data-tab="request" onclick="seSwitchTab('request')">📄 매출외출고 요청서</button>
