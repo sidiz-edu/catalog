@@ -24166,5 +24166,88 @@ function closeQrModal() {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal(); });
 </script>
 
+
+<!-- ══ 접속 팝업: 공지 + 오늘의 기분 ══ -->
+<style>
+#catDaily{position:fixed;inset:0;background:rgba(10,15,30,.55);display:none;align-items:center;justify-content:center;z-index:9500;padding:20px}
+#catDaily.open{display:flex}
+#catDaily .cd-box{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:26px 24px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center;font-family:inherit}
+#catDaily .cd-notice{background:#f0f4ff;border-radius:12px;padding:14px 16px;text-align:left;margin-bottom:20px}
+#catDaily .cd-notice b{display:block;color:#0D3BFF;font-size:1rem;margin-bottom:6px}
+#catDaily .cd-notice p{margin:0;font-size:.88rem;color:#374151;line-height:1.55}
+#catDaily .cd-notice button{margin-top:10px;background:#0D3BFF;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.85rem;font-weight:700;cursor:pointer}
+#catDaily h3{margin:0 0 4px;font-size:1.1rem;color:#111827}
+#catDaily .cd-sub{margin:0 0 14px;font-size:.85rem;color:#6b7280}
+#catDaily .cd-moods{display:flex;justify-content:space-between;gap:6px;margin-bottom:14px}
+#catDaily .cd-moods button{flex:1;background:#f9fafb;border:2px solid #e5e7eb;border-radius:12px;padding:8px 2px;cursor:pointer;font-size:.72rem;color:#374151;line-height:1.3}
+#catDaily .cd-moods button span{display:block;font-size:1.7rem;margin-bottom:2px}
+#catDaily .cd-moods button.on{border-color:#0D3BFF;background:#eef2ff}
+#catDaily select,#catDaily input{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:9px 10px;font-size:.88rem;margin-bottom:8px;font-family:inherit}
+#catDaily .cd-btns{display:flex;gap:8px;margin-top:6px}
+#catDaily .cd-btns button{flex:1;border:none;border-radius:10px;padding:11px;font-size:.92rem;font-weight:700;cursor:pointer}
+#catDaily .cd-skip{background:#f3f4f6;color:#6b7280}
+#catDaily .cd-send{background:#0D3BFF;color:#fff}
+#catDaily .cd-send:disabled{opacity:.4;cursor:default}
+#catDaily .cd-done{font-size:1rem;color:#111827;padding:18px 0 8px}
+</style>
+<div id="catDaily"><div class="cd-box" id="catDailyBox"></div></div>
+<script>
+// 공지 문구는 여기만 바꾸면 된다. until이 지나면 공지는 빠지고 기분 체크만 뜬다.
+const CAT_NOTICE = {
+    until: '2026-12-23',
+    title: '📋 자료실 FAQ가 새로워졌어요',
+    body: '응대회고노트에서 나온 70개 질문의 답변을 더 자세하게 다듬었어요. 상황 설명, 이렇게 해 보세요, 고객에게 쓰는 예시 멘트까지 담았으니 한번 둘러봐 주세요!'
+};
+const CAT_MOODS = [['😄','아주 좋아요'],['🙂','좋아요'],['😐','그저 그래요'],['😔','조금 지쳐요'],['😫','힘들어요']];
+let _cdMood = 0;
+const _cdToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+function catDailyInit() {
+    const q = new URLSearchParams(location.search);
+    if (['s','p','detail','st','stores','cart','se'].some(k => q.has(k)) || document.body.classList.contains('guest-mode')) return;
+    try { if (localStorage.getItem('catDailyDone') === _cdToday()) return; } catch (e) {}
+    const notice = _cdToday() <= CAT_NOTICE.until ? `<div class="cd-notice"><b>${CAT_NOTICE.title}</b><p>${CAT_NOTICE.body}</p><button onclick="catDailyGoFaq()">FAQ 보러 가기 →</button></div>` : '';
+    let stores = [];
+    try { stores = seStores(); } catch (e) {}
+    let last = ''; try { last = localStorage.getItem('catDailyStore') || ''; } catch (e) {}
+    document.getElementById('catDailyBox').innerHTML = notice + `
+        <h3>오늘 기분은 어떠세요?</h3>
+        <p class="cd-sub">하나만 골라 주세요. 이름은 남지 않아요.</p>
+        <div class="cd-moods">${CAT_MOODS.map((m, i) => `<button data-v="${5 - i}" onclick="catDailyPick(this)"><span>${m[0]}</span>${m[1]}</button>`).join('')}</div>
+        <select id="catDailyStore"><option value="">매장 선택 (선택)</option>${stores.map(s => `<option value="${s.id}"${s.id === last ? ' selected' : ''}>${s.name}</option>`).join('')}</select>
+        <input id="catDailyNote" maxlength="100" placeholder="한마디 남기기 (선택)">
+        <div class="cd-btns"><button class="cd-skip" onclick="catDailyClose()">다음에</button><button class="cd-send" id="catDailySend" disabled onclick="catDailySend()">체크하기</button></div>`;
+    document.getElementById('catDaily').classList.add('open');
+}
+function catDailyPick(btn) {
+    document.querySelectorAll('#catDaily .cd-moods button').forEach(b => b.classList.toggle('on', b === btn));
+    _cdMood = +btn.dataset.v;
+    document.getElementById('catDailySend').disabled = false;
+}
+function catDailyClose() {
+    try { localStorage.setItem('catDailyDone', _cdToday()); } catch (e) {}
+    document.getElementById('catDaily').classList.remove('open');
+}
+function catDailyGoFaq() {
+    catDailyClose();
+    if (typeof openJaryo === 'function') openJaryo(null);
+}
+async function catDailySend() {
+    if (!_cdMood) return;
+    const btn = document.getElementById('catDailySend');
+    btn.disabled = true; btn.textContent = '저장 중…';
+    const store = document.getElementById('catDailyStore').value;
+    const note = document.getElementById('catDailyNote').value.trim();
+    try { if (store) localStorage.setItem('catDailyStore', store); } catch (e) {}
+    const { error } = await _sb.from('se_moods').insert({ mood: _cdMood, store_id: store || null, note: note || null });
+    if (error) { btn.disabled = false; btn.textContent = '다시 시도'; console.warn('mood', error); return; }
+    const m = CAT_MOODS[5 - _cdMood];
+    document.getElementById('catDailyBox').innerHTML = `<div class="cd-done"><div style="font-size:2.4rem">${m[0]}</div>체크 완료! 오늘도 좋은 하루 보내세요 🙌</div>`;
+    try { localStorage.setItem('catDailyDone', _cdToday()); } catch (e) {}
+    setTimeout(() => document.getElementById('catDaily').classList.remove('open'), 1500);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(catDailyInit, 700));
+else setTimeout(catDailyInit, 700);
+</script>
+
 </body>
 </html>
