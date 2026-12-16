@@ -24439,8 +24439,8 @@ const _actStore = id => { try { return (seStores().find(s => s.id === id) || {})
 const _actWho = a => a ? a.split('@')[0] : '비로그인';
 const _actTime = t => { const x = new Date(t); return (x.getMonth() + 1) + '/' + x.getDate() + ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
 const _actDay = t => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
-const CAT_ACT_LABEL = { visit: '접속', detail: '제품 보기', search: '검색', jaryo: '자료실', insert: '등록', update: '수정', delete: '삭제' };
-const CAT_TBL_LABEL = { store_displays: '전시품', display_moves: '전시품 이동', store_zones: '매장 구역', display_gap_notes: '향방 메모', quotes: '견적서', error_reports: '오류 신고', se_questions: '질문' };
+const CAT_ACT_LABEL = { pw_reset: '비밀번호 초기화', visit: '접속', detail: '제품 보기', search: '검색', jaryo: '자료실', insert: '등록', update: '수정', delete: '삭제' };
+const CAT_TBL_LABEL = { accounts: '계정', store_displays: '전시품', display_moves: '전시품 이동', store_zones: '매장 구역', display_gap_notes: '향방 메모', quotes: '견적서', error_reports: '오류 신고', se_questions: '질문' };
 let _actRows = [];
 
 async function catActOpen() {
@@ -24501,6 +24501,7 @@ function catActRender() {
         <div style="margin:6px 0 16px;font-size:.85rem">${regionHtml}</div>
         <b>계정별 활동</b> <span style="color:#9ca3af;font-size:.75rem">(최근 14일 · 누르면 상세)</span>
         <table style="width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:.85rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">아이디</th><th>접속일</th><th>수정</th><th>조회·검색</th><th style="text-align:left;padding:6px 8px">마지막 활동</th></tr></thead><tbody>${acctRows || '<tr><td colspan="5" style="padding:14px;text-align:center;color:#9ca3af">기록 없음</td></tr>'}</tbody></table>
+        <div style="margin:4px 0 14px"><button onclick="catAcctOpen()" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font-family:inherit">🔑 매장 계정 관리 · 비밀번호 초기화</button></div>
         <div style="color:#9ca3af;font-size:.72rem">기록은 ${CAT_ACT_KEEP_DAYS}일 보관 후 자동 삭제 · 구매자 이름·연락처·견적서 고객 정보는 기록하지 않음</div>`;
 }
 
@@ -24520,6 +24521,28 @@ function _actLine(r) {
     return `${st}${what} ${CAT_ACT_LABEL[r.action] || r.action}${d.sku ? ' ' + _actEsc(d.sku) : ''}${ch}`;
 }
 
+async function catAcctOpen() {
+    const body = document.getElementById('catActBody');
+    body.textContent = '불러오는 중…';
+    const { data, error } = await _sb.rpc('cat_accounts');
+    if (error) { body.textContent = '불러오기 실패: ' + error.message; return; }
+    const rows = (data || []).map(a => {
+        const nm = a.store_id === '*' ? '사업부' : (_actStore(a.store_id).name || a.store_id);
+        const st = a.pw_temp ? '<span style="color:#b45309">초기 비밀번호</span>' : '<span style="color:#16a34a">변경함</span>';
+        return `<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(a.email))}</td><td style="padding:6px 8px">${_actEsc(nm)}</td><td style="text-align:center">${st}</td><td style="padding:6px 8px;color:#6b7280">${a.last_sign_in_at ? _actTime(a.last_sign_in_at) : '-'}</td><td style="text-align:right;padding:6px 8px"><button onclick="catAcctReset('${_actEsc(a.email)}')" style="border:1px solid #fca5a5;color:#b91c1c;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:.8rem">초기화</button></td></tr>`;
+    }).join('');
+    body.innerHTML = `<button onclick="catActRender()" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;margin-bottom:10px">← 전체</button>
+        <b style="margin-left:8px">🔑 매장 계정 관리</b>
+        <div style="color:#6b7280;font-size:.8rem;margin:6px 0 10px">초기화하면 공용(staff) 계정과 같은 비밀번호로 돌아가고, 다음 로그인 때 비밀번호 변경 안내가 다시 뜹니다.</div>
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">아이디</th><th style="text-align:left;padding:6px 8px">매장</th><th>비밀번호</th><th style="text-align:left;padding:6px 8px">마지막 로그인</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+async function catAcctReset(em) {
+    if (!confirm(`${_actWho(em)} 계정 비밀번호를 초기 비밀번호(공용 비밀번호)로 되돌릴까요?`)) return;
+    const { error } = await _sb.rpc('cat_reset_pw', { target: em });
+    if (error) { alert('초기화 실패: ' + error.message); return; }
+    alert(`${_actWho(em)} 초기화 완료. 공용 비밀번호로 로그인한 뒤 새 비밀번호로 바꾸게 안내해 주세요.`);
+    catAcctOpen();
+}
 function catActAccount(em) {
     const list = _actRows.filter(r => r.actor === em);
     const body = document.getElementById('catActBody');
