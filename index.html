@@ -6420,7 +6420,7 @@ async function catDoPw() {
     if (!cur || !nw) return bad('비밀번호를 입력하세요.');
     if (nw.length < 6) return bad('새 비밀번호는 6자 이상이어야 합니다.');
     if (nw !== nw2) return bad('새 비밀번호가 서로 다릅니다.');
-    if (nw === cur || nw === 'SIDIZ2026') return bad('지금과 다른 비밀번호로 정해 주세요.');
+    if (nw === cur) return bad('지금과 다른 비밀번호로 정해 주세요.');
     btn.disabled = true; msg.style.color = '#64748b'; msg.textContent = '바꾸는 중...';
     const email = `${_catUser.id}@${CAT_DOMAIN}`;
     const chk = await _sb.auth.signInWithPassword({ email, password: cur });
