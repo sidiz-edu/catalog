@@ -3838,6 +3838,7 @@
         <button class="admin-bar-btn" onclick="openReportPanel()" id="adminReportBtn">🚩 신고<span class="report-badge" id="adminBadge" style="display:none"></span></button>
         <button class="admin-bar-btn" onclick="openQuotePanel()">📋 견적 이력</button>
         <button class="admin-bar-btn" onclick="openAdminQuestions()">💬 질문함</button>
+        <button class="admin-bar-btn" onclick="catActOpen()">👥 접속·활동<span class="report-badge" id="catActBadge" style="display:none"></span></button>
         <button class="admin-bar-btn" onclick="catMoodOpen()">😊 오늘의 기분<span class="report-badge" id="catMoodBadge" style="display:none"></span></button>
         <button class="admin-bar-btn" onclick="openSELogs()">📊 SE 학습 기록</button>
         <!-- 매출외 요청서·회수 보고서는 SE MANAGEMENT 탭으로 옮겼다 -->
@@ -6309,7 +6310,16 @@ const catIsHq = () => !!_catUser && _catUser.role === 'hq';
 const catIdOf = email => String(email || '').split('@')[0].toLowerCase();
 const _catSet = session => {
     const id = session && session.user ? catIdOf(session.user.email) : '';
-    _catUser = id ? { id, role: id === 'hq' ? 'hq' : 'staff' } : null;
+    _catUser = id ? { id, role: id === 'hq' ? 'hq' : 'staff', store: null } : null;
+    if (_catUser && id !== 'hq' && id !== 'staff') {
+        _sb.from('catalog_staff').select('store_id').maybeSingle().then(({ data }) => {
+            if (_catUser && _catUser.id === id && data && data.store_id && data.store_id !== '*') {
+                _catUser.store = data.store_id;
+                const t = document.getElementById('catWhoTag');
+                if (t) { try { t.textContent = (seStores().find(s => s.id === data.store_id) || {}).name || '매장 로그인'; } catch (e) {} }
+            }
+        });
+    }
     document.body.classList.toggle('cat-logged-in', !!_catUser);
     const tag = document.getElementById('catWhoTag');
     if (tag) tag.textContent = _catUser ? (_catUser.role === 'hq' ? '본사 로그인' : '매장 로그인') : '';
@@ -6336,7 +6346,8 @@ function catOpenLogin(note) {
     const inp = 'width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.92rem;font-family:inherit;background:#fff;color:#0f172a;';
     m.innerHTML = `<div style="background:#fff;color:#0f172a;border-radius:14px;width:min(360px,100%);padding:22px 22px 18px;box-shadow:0 12px 40px rgba(0,0,0,0.3);">
         <div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">시디즈 카탈로그</div>
-        <div style="font-size:0.78rem;color:#64748b;margin-bottom:14px;">${note || '비밀번호를 입력하세요.'}</div>
+        <div style="font-size:0.78rem;color:#64748b;margin-bottom:14px;">${note || '매장 아이디와 비밀번호를 입력하세요.'}</div>
+        <input id="catLoginId" type="text" placeholder="아이디 (예: sidiz_nh)" autocapitalize="off" autocomplete="username" style="${inp}margin-bottom:8px;" onkeydown="if(event.key==='Enter')document.getElementById('catLoginPw').focus()">
         <input id="catLoginPw" type="password" placeholder="비밀번호" style="${inp}" onkeydown="if(event.key==='Enter')catDoLogin()">
         <div id="catLoginMsg" style="font-size:0.78rem;color:#dc2626;min-height:1.2em;margin:8px 0 6px;"></div>
         <div style="display:flex;gap:6px;justify-content:flex-end;">
@@ -6345,7 +6356,7 @@ function catOpenLogin(note) {
         </div>
     </div>`;
     m.style.display = 'flex';
-    setTimeout(() => document.getElementById('catLoginPw')?.focus(), 80);
+    setTimeout(() => { try { const s = localStorage.getItem('catLastId'); if (s) document.getElementById('catLoginId').value = s; } catch (e) {} document.getElementById(document.getElementById('catLoginId').value ? 'catLoginPw' : 'catLoginId')?.focus(); }, 80);
 }
 function catCloseLogin() {
     const m = document.getElementById('catLoginModal');
@@ -6359,12 +6370,14 @@ async function catDoLogin() {
     if (!pw) { msg.textContent = '비밀번호를 입력하세요.'; return; }
     btn.disabled = true; msg.style.color = '#64748b'; msg.textContent = '확인 중...';
     let res = null;
-    for (const id of ['staff', 'hq']) {
+    const loginId = (document.getElementById('catLoginId')?.value || '').trim().toLowerCase().replace(/@.*$/, '');
+    for (const id of (loginId ? [loginId] : ['staff', 'hq'])) {
         res = await _sb.auth.signInWithPassword({ email: `${id}@${CAT_DOMAIN}`, password: pw });
         if (!res.error && res.data.session) break;
     }
     btn.disabled = false;
-    if (!res || res.error || !res.data.session) { msg.style.color = '#dc2626'; msg.textContent = '비밀번호가 올바르지 않습니다.'; return; }
+    if (!res || res.error || !res.data.session) { msg.style.color = '#dc2626'; msg.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.'; return; }
+    try { if (loginId) localStorage.setItem('catLastId', loginId); } catch (e) {}
     _catSet(res.data.session);
     if (_catNeedHq && !catIsHq()) { msg.style.color = '#dc2626'; msg.textContent = '이 화면은 본사 계정만 열 수 있습니다.'; return; }
     const cb = _catAfter;
@@ -10572,6 +10585,7 @@ const SEARCH_ALIASES = {
 };
 
 function heroSearch(query) {
+    if (typeof catTrackSearch === 'function') catTrackSearch(query);
     const rawQ = query.trim().toLowerCase();
     const clearBtn = document.getElementById('heroSearchClear');
     if (clearBtn) clearBtn.classList.toggle('visible', rawQ.length > 0);
@@ -11331,6 +11345,7 @@ function renderDetailSpecs(productId, specGroupName) {
 function showDetail(productId) {
     const p = products[productId];
     if (!p) return;
+    if (typeof catTrack === 'function') catTrack('detail', { product: productId });
     _currentDetailPrice = null;
     // 신고 컨텍스트용 현재 제품 ID 추적
     const detailWrapper = document.getElementById('productDetail');
@@ -13497,6 +13512,7 @@ function checkJaryoPw() {
 function closeJaryo() { document.getElementById('jaryoOverlay').classList.remove('open'); }
 function pickJaryo(type) {
     closeJaryo();
+    if (typeof catTrack === 'function') catTrack('jaryo', { type });
     if (type === 'faq') _doNavigateFAQ(_pendingJaryoNavEl);
     else navigate('reference', _pendingJaryoNavEl);
     _pendingJaryoNavEl = null;
@@ -24323,6 +24339,155 @@ async function catMoodClear() {
     await catMoodOpen();
 }
 document.addEventListener('DOMContentLoaded', () => catReady.then(() => { if (catIsHq()) catMoodLoad().catch(() => {}); }));
+</script>
+
+
+<!-- ══ 접속·활동 기록 (기록은 자동, 조회는 본사만) ══ -->
+<div id="catActModal" style="display:none;position:fixed;inset:0;z-index:3100;background:rgba(0,0,0,.55);align-items:flex-start;justify-content:center;padding-top:40px" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff;color:#111827;border-radius:14px;width:min(880px,95vw);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.25);overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid #e5e7eb">
+      <b style="font-size:1rem">👥 접속·활동</b>
+      <button onclick="document.getElementById('catActModal').style.display='none'" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#6b7280">✕</button>
+    </div>
+    <div id="catActBody" style="flex:1;overflow-y:auto;padding:16px 22px;font-size:.88rem"></div>
+  </div>
+</div>
+<script>
+// ── 기록 ──
+const _catDevice = (() => { try { let d = localStorage.getItem('catDevice'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('catDevice', d); } return d; } catch (e) { return 'x'; } })();
+const _catToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function _catGuessStore() {
+    if (_catUser && _catUser.store) return _catUser.store;
+    try { return localStorage.getItem('seLastStore') || localStorage.getItem('catDailyStore') || null; } catch (e) { return null; }
+}
+async function catTrack(action, detail) {
+    try {
+        await catReady;
+        await _sb.from('cat_activity').insert({ source: 'client', action, device: _catDevice, store_id: _catGuessStore(),
+            detail: Object.assign({ role: _catUser ? (_catUser.role === 'hq' ? 'hq' : 'staff') : 'guest' }, detail || {}) });
+    } catch (e) {}
+}
+let _catSearchT = null;
+function catTrackSearch(q) {
+    clearTimeout(_catSearchT);
+    q = String(q || '').trim();
+    if (q.length < 2) return;
+    _catSearchT = setTimeout(() => catTrack('search', { q: q.slice(0, 40) }), 1500);
+}
+// 접속: 기기·계정별 하루 한 번 (로그인하면 그 계정으로 한 번 더)
+async function catTrackVisit() {
+    await catReady;
+    const key = 'catVisit:' + (_catUser ? _catUser.id : 'guest');
+    try { if (localStorage.getItem(key) === _catToday()) return; localStorage.setItem(key, _catToday()); } catch (e) {}
+    catTrack('visit', { path: location.search.slice(0, 60) });
+}
+setTimeout(catTrackVisit, 1500);
+_sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN') setTimeout(catTrackVisit, 1500); });
+
+// ── 조회 (본사) ──
+const CAT_ACT_KEEP_DAYS = 180;
+const _actEsc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const _actStore = id => { try { return (seStores().find(s => s.id === id) || {}); } catch (e) { return {}; } };
+const _actWho = a => a ? a.split('@')[0] : '비로그인';
+const _actTime = t => { const x = new Date(t); return (x.getMonth() + 1) + '/' + x.getDate() + ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+const _actDay = t => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const CAT_ACT_LABEL = { visit: '접속', detail: '제품 보기', search: '검색', jaryo: '자료실', insert: '등록', update: '수정', delete: '삭제' };
+const CAT_TBL_LABEL = { store_displays: '전시품', display_moves: '전시품 이동', store_zones: '매장 구역', display_gap_notes: '향방 메모', quotes: '견적서', error_reports: '오류 신고', se_questions: '질문' };
+let _actRows = [];
+
+async function catActOpen() {
+    if (!catIsHq()) { catRequireLogin(catActOpen, 'hq'); return; }
+    const body = document.getElementById('catActBody');
+    document.getElementById('catActModal').style.display = 'flex';
+    body.textContent = '불러오는 중…';
+    try {
+        const cut = new Date(Date.now() - CAT_ACT_KEEP_DAYS * 864e5).toISOString();
+        _sb.from('cat_activity').delete().lt('at', cut).then(() => {});
+        const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 13);
+        const { data, error } = await sbAll(() => _sb.from('cat_activity').select('*').gte('at', since.toISOString()).order('at', { ascending: false }).order('id', { ascending: false }));
+        if (error) throw error;
+        _actRows = data || [];
+    } catch (e) { body.textContent = '불러오기 실패: ' + e.message; return; }
+    catActRender();
+}
+
+function catActRender() {
+    const rows = _actRows, today = _catToday();
+    const body = document.getElementById('catActBody');
+    const visits = rows.filter(r => r.action === 'visit');
+    const roleOf = r => (r.detail && r.detail.role) || (r.actor ? 'staff' : 'guest');
+    // 오늘 접속 (기기 기준 중복 제거)
+    const tv = visits.filter(r => _actDay(r.at) === today);
+    const uniq = (arr, f) => new Set(arr.map(f)).size;
+    const cnt = role => uniq(tv.filter(r => roleOf(r) === role), r => r.device || r.id);
+    const tile = (n, l, c) => `<div style="flex:1;background:${c};border-radius:10px;padding:10px 6px;text-align:center"><div style="font-size:1.5rem;font-weight:800">${n}</div><div style="font-size:.75rem;color:#4b5563">${l}</div></div>`;
+    // 최근 14일 막대
+    const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return _actDay(d); });
+    const perDay = days.map(d => uniq(visits.filter(r => _actDay(r.at) === d), r => r.device || r.id));
+    const mx = Math.max(1, ...perDay);
+    const bars = days.map((d, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:.68rem;color:#6b7280">${perDay[i] || ''}</div><div style="width:70%;height:${Math.round(perDay[i] / mx * 70) + 2}px;background:${d === today ? '#0D3BFF' : '#c7d2fe'};border-radius:3px 3px 0 0"></div><div style="font-size:.62rem;color:#9ca3af">${d.slice(8)}</div></div>`).join('');
+    // 지역 → 매장 (오늘, 직원·본사 기기)
+    const staffToday = tv.filter(r => roleOf(r) !== 'guest');
+    const byStore = {};
+    staffToday.forEach(r => { const k = r.store_id || ''; (byStore[k] = byStore[k] || new Set()).add(r.device || r.id); });
+    const regions = {};
+    Object.entries(byStore).forEach(([k, set]) => { const s = _actStore(k); const rg = k ? (s.region || '기타') : '미지정'; (regions[rg] = regions[rg] || []).push([k ? (s.name || k) : '매장 미지정', set.size]); });
+    const regionHtml = Object.keys(regions).length ? Object.entries(regions).sort((a, b) => b[1].reduce((x, y) => x + y[1], 0) - a[1].reduce((x, y) => x + y[1], 0)).map(([rg, list]) =>
+        `<div style="margin-bottom:6px"><b>${_actEsc(rg)}</b> <span style="color:#6b7280">${list.reduce((x, y) => x + y[1], 0)}명</span> — ${list.sort((a, b) => b[1] - a[1]).map(([n, c]) => `${_actEsc(n)} ${c}`).join(' · ')}</div>`).join('') : '<div style="color:#9ca3af">오늘 직원 접속 없음</div>';
+    // 계정별 요약 (최근 14일)
+    const accts = {};
+    rows.filter(r => r.actor).forEach(r => {
+        const a = accts[r.actor] = accts[r.actor] || { last: r.at, days: new Set(), edits: 0, views: 0 };
+        if (r.at > a.last) a.last = r.at;
+        if (r.action === 'visit') a.days.add(_actDay(r.at));
+        if (r.source === 'db') a.edits++; else if (r.action !== 'visit') a.views++;
+    });
+    const acctRows = Object.entries(accts).sort((a, b) => b[1].last.localeCompare(a[1].last)).map(([em, a]) =>
+        `<tr style="cursor:pointer;border-bottom:1px solid #f3f4f6" onclick="catActAccount('${_actEsc(em)}')"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(em))}</td><td style="text-align:center">${a.days.size}일</td><td style="text-align:center">${a.edits}</td><td style="text-align:center">${a.views}</td><td style="padding:6px 8px;color:#6b7280">${_actTime(a.last)}</td></tr>`).join('');
+    body.innerHTML = `
+        <div style="color:#6b7280;margin-bottom:8px">오늘 접속 <span style="font-size:.75rem">(기기 기준 · 같은 기기 여러 번은 1명)</span></div>
+        <div style="display:flex;gap:6px;margin-bottom:16px">${tile(uniq(tv, r => r.device || r.id), '전체', '#eef2ff')}${tile(cnt('staff'), '매장 직원', '#f0fdf4')}${tile(cnt('guest'), '고객(비로그인)', '#fefce8')}${tile(cnt('hq'), '본사', '#f3f4f6')}</div>
+        <b>최근 14일 접속</b>
+        <div style="display:flex;align-items:flex-end;height:100px;margin:6px 0 16px;border-bottom:1px solid #e5e7eb">${bars}</div>
+        <b>오늘 지역·매장별</b> <span style="color:#9ca3af;font-size:.75rem">(직원·본사 기기)</span>
+        <div style="margin:6px 0 16px;font-size:.85rem">${regionHtml}</div>
+        <b>계정별 활동</b> <span style="color:#9ca3af;font-size:.75rem">(최근 14일 · 누르면 상세)</span>
+        <table style="width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:.85rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">아이디</th><th>접속일</th><th>수정</th><th>조회·검색</th><th style="text-align:left;padding:6px 8px">마지막 활동</th></tr></thead><tbody>${acctRows || '<tr><td colspan="5" style="padding:14px;text-align:center;color:#9ca3af">기록 없음</td></tr>'}</tbody></table>
+        <div style="color:#9ca3af;font-size:.72rem">기록은 ${CAT_ACT_KEEP_DAYS}일 보관 후 자동 삭제 · 구매자 이름·연락처·견적서 고객 정보는 기록하지 않음</div>`;
+}
+
+function _actLine(r) {
+    const d = r.detail || {};
+    if (r.source === 'client') {
+        const extra = r.action === 'detail' ? (products[d.product]?.name || d.product)
+            : r.action === 'search' ? `"${d.q}"` : r.action === 'jaryo' ? (d.type === 'faq' ? 'FAQ' : '응대 참고 자료') : '';
+        return `${CAT_ACT_LABEL[r.action] || r.action}${extra ? ' — ' + _actEsc(extra) : ''}`;
+    }
+    const what = CAT_TBL_LABEL[r.tbl] || r.tbl;
+    const st = r.store_id ? `[${_actEsc(_actStore(r.store_id).name || r.store_id)}] ` : '';
+    let ch = '';
+    if (r.action === 'update' && d.changes) ch = ' — ' + Object.entries(d.changes).slice(0, 4).map(([k, v]) =>
+        Array.isArray(v) ? `${_actEsc(k)}: ${_actEsc(JSON.stringify(v[0]))} → ${_actEsc(JSON.stringify(v[1]))}` : `${_actEsc(k)} ${_actEsc(v)}`).join(', ')
+        + (Object.keys(d.changes).length > 4 ? ` 외 ${Object.keys(d.changes).length - 4}개` : '');
+    return `${st}${what} ${CAT_ACT_LABEL[r.action] || r.action}${d.sku ? ' ' + _actEsc(d.sku) : ''}${ch}`;
+}
+
+function catActAccount(em) {
+    const list = _actRows.filter(r => r.actor === em);
+    const body = document.getElementById('catActBody');
+    body.innerHTML = `<button onclick="catActRender()" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;margin-bottom:10px">← 전체</button>
+        <b style="margin-left:8px">${_actEsc(_actWho(em))}</b> <span style="color:#6b7280">최근 14일 ${list.length}건</span>
+        <div style="margin-top:8px">${list.slice(0, 500).map(r => `<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #f3f4f6"><span style="color:#9ca3af;min-width:78px">${_actTime(r.at)}</span><span style="min-width:0;word-break:break-all">${r.source === 'db' ? '✏️ ' : ''}${_actLine(r)}</span></div>`).join('')}</div>`;
+}
+
+// 관리자 바 배지: 오늘 접속 기기 수
+catReady.then(async () => {
+    if (!catIsHq()) return;
+    const since = new Date(); since.setHours(0, 0, 0, 0);
+    const { data } = await _sb.from('cat_activity').select('device').eq('action', 'visit').gte('at', since.toISOString()).limit(1000);
+    const b = document.getElementById('catActBadge');
+    if (b && data) { const n = new Set(data.map(r => r.device)).size; b.textContent = n; b.style.display = n ? '' : 'none'; }
+}).catch(() => {});
 </script>
 
 </body>
