@@ -6313,7 +6313,9 @@ const _catSet = session => {
     _catUser = id ? { id, role: id === 'hq' ? 'hq' : 'staff', store: null } : null;
     if (_catUser && id !== 'hq' && id !== 'staff') {
         _sb.from('catalog_staff').select('store_id').maybeSingle().then(({ data }) => {
-            if (_catUser && _catUser.id === id && data && data.store_id && data.store_id !== '*') {
+            if (_catUser && _catUser.id === id && data && data.store_id === '*') {
+                const t = document.getElementById('catWhoTag'); if (t) t.textContent = '사업부 로그인';
+            } else if (_catUser && _catUser.id === id && data && data.store_id) {
                 _catUser.store = data.store_id;
                 const t = document.getElementById('catWhoTag');
                 if (t) { try { t.textContent = (seStores().find(s => s.id === data.store_id) || {}).name || '매장 로그인'; } catch (e) {} }
