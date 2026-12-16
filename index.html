@@ -6328,7 +6328,7 @@ const _catSet = session => {
     const pb = document.getElementById('catPwBtn');
     if (pb) pb.style.display = _catUser && id !== 'staff' ? '' : 'none';
     // 초기 비밀번호(pw_temp)면 바꿀 때까지 변경 창을 띄운다
-    if (_catUser && session.user.user_metadata && session.user.user_metadata.pw_temp) setTimeout(() => catOpenPw(true), 300);
+    if (_catUser && session.user.user_metadata && session.user.user_metadata.pw_temp && sessionStorage.getItem('catPwLater') !== id) setTimeout(() => catOpenPw(true), 300);
 };
 const catReady = _sb.auth.getSession().then(({ data }) => _catSet(data && data.session)).catch(() => {});
 _sb.auth.onAuthStateChange((_e, session) => _catSet(session));
@@ -6399,13 +6399,13 @@ function catOpenPw(forced) {
     const inp = 'width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.92rem;font-family:inherit;background:#fff;color:#0f172a;margin-bottom:8px;';
     m.innerHTML = `<div style="background:#fff;color:#0f172a;border-radius:14px;width:min(360px,100%);padding:22px 22px 18px;box-shadow:0 12px 40px rgba(0,0,0,0.3);">
         <div style="font-weight:800;font-size:1.05rem;margin-bottom:4px;">비밀번호 변경 <span style="font-weight:500;color:#64748b;font-size:.85rem">${_catUser.id}</span></div>
-        <div style="font-size:0.78rem;color:#64748b;margin-bottom:14px;">${forced ? '처음 받은 비밀번호입니다. 매장에서 쓸 새 비밀번호로 바꿔 주세요.' : '새 비밀번호는 6자 이상으로 정해 주세요.'}</div>
+        <div style="font-size:0.78rem;color:#64748b;margin-bottom:14px;">${forced ? '처음 받은 비밀번호입니다. 매장에서 쓸 새 비밀번호로 바꿔 주세요. (나중에 바꾸려면 SE Management 위쪽 「비밀번호 변경」)' : '새 비밀번호는 6자 이상으로 정해 주세요.'}</div>
         <input id="catPwCur" type="password" placeholder="지금 비밀번호" autocomplete="current-password" style="${inp}">
         <input id="catPwNew" type="password" placeholder="새 비밀번호 (6자 이상)" autocomplete="new-password" style="${inp}">
         <input id="catPwNew2" type="password" placeholder="새 비밀번호 한 번 더" autocomplete="new-password" style="${inp}" onkeydown="if(event.key==='Enter')catDoPw()">
         <div id="catPwMsg" style="font-size:0.78rem;color:#dc2626;min-height:1.2em;margin:2px 0 6px;"></div>
         <div style="display:flex;gap:6px;justify-content:flex-end;">
-            ${forced ? `<button onclick="catLogout()" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;font-family:inherit;">로그아웃</button>`
+            ${forced ? `<button onclick="try{sessionStorage.setItem('catPwLater',_catUser.id)}catch(e){};document.getElementById('catPwModal').style.display='none'" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;font-family:inherit;">나중에 바꾸기</button>`
                      : `<button onclick="document.getElementById('catPwModal').style.display='none'" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;font-family:inherit;">취소</button>`}
             <button id="catPwBtnOk" onclick="catDoPw()" style="padding:8px 18px;border-radius:8px;border:none;background:#003EFF;color:#fff;font-weight:700;cursor:pointer;font-family:inherit;">변경</button>
         </div>
