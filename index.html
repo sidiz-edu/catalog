@@ -6307,7 +6307,7 @@ const CAT_DOMAIN = 'sidiz-catalog.kr';
 let _catUser = null;   // { id, role: 'hq'|'staff' }
 const catUser = () => _catUser;
 const catIsHq = () => !!_catUser && _catUser.role === 'hq';
-const CAT_TEAMS = { sidiz_hq: '사업부', sidiz_cs: '컨택센터', sidiz_qa: '품질', sidiz_fi: '재경' };
+const CAT_TEAMS = { sidiz_hq: '사업부', sidiz_contact: '컨택센터', sidiz_qa: '품질', sidiz_fi: '재경' };
 const catIdOf = email => String(email || '').split('@')[0].toLowerCase();
 const _catSet = session => {
     const id = session && session.user ? catIdOf(session.user.email) : '';
