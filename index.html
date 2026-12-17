@@ -6308,6 +6308,7 @@ let _catUser = null;   // { id, role: 'hq'|'staff' }
 const catUser = () => _catUser;
 const catIsHq = () => !!_catUser && _catUser.role === 'hq';
 const CAT_TEAMS = { sidiz_hq: '사업부', sidiz_contact: '컨택센터', sidiz_qa: '품질', sidiz_fi: '재경' };
+const CAT_VIEWERS = ['sidiz_contact', 'sidiz_qa', 'sidiz_fi'];   // DB role=viewer: 보기만
 const catIdOf = email => String(email || '').split('@')[0].toLowerCase();
 const _catSet = session => {
     const id = session && session.user ? catIdOf(session.user.email) : '';
@@ -6315,7 +6316,7 @@ const _catSet = session => {
     if (_catUser && id !== 'hq' && id !== 'staff') {
         _sb.from('catalog_staff').select('store_id').maybeSingle().then(({ data }) => {
             if (_catUser && _catUser.id === id && data && data.store_id === '*') {
-                const t = document.getElementById('catWhoTag'); if (t) t.textContent = (CAT_TEAMS[id] || '팀') + ' 로그인';
+                const t = document.getElementById('catWhoTag'); if (t) t.textContent = (CAT_TEAMS[id] || '팀') + (CAT_VIEWERS.includes(id) ? ' 로그인 · 보기 전용' : ' 로그인');
             } else if (_catUser && _catUser.id === id && data && data.store_id) {
                 _catUser.store = data.store_id;
                 const t = document.getElementById('catWhoTag');
@@ -24528,7 +24529,7 @@ async function catAcctOpen() {
     const { data, error } = await _sb.rpc('cat_accounts');
     if (error) { body.textContent = '불러오기 실패: ' + error.message; return; }
     const rows = (data || []).map(a => {
-        const nm = a.store_id === '*' ? (CAT_TEAMS[_actWho(a.email)] || '팀') : (_actStore(a.store_id).name || a.store_id);
+        const nm = a.store_id === '*' ? (CAT_TEAMS[_actWho(a.email)] || '팀') + (CAT_VIEWERS.includes(_actWho(a.email)) ? ' (보기 전용)' : '') : (_actStore(a.store_id).name || a.store_id);
         const st = a.pw_temp ? '<span style="color:#b45309">초기 비밀번호</span>' : '<span style="color:#16a34a">변경함</span>';
         return `<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(a.email))}</td><td style="padding:6px 8px">${_actEsc(nm)}</td><td style="text-align:center">${st}</td><td style="padding:6px 8px;color:#6b7280">${a.last_sign_in_at ? _actTime(a.last_sign_in_at) : '-'}</td><td style="text-align:right;padding:6px 8px"><button onclick="catAcctReset('${_actEsc(a.email)}')" style="border:1px solid #fca5a5;color:#b91c1c;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:.8rem">초기화</button></td></tr>`;
     }).join('');
