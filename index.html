@@ -12647,26 +12647,26 @@ async function loadQuotes() {
     if (error) { listEl.innerHTML = '<div class="quote-empty">❌ 불러오기 실패</div>'; return; }
     if (!data.length) { listEl.innerHTML = '<div class="quote-empty">저장된 견적이 없습니다</div>'; return; }
 
-    const f = n => (n || 0).toLocaleString('ko-KR') + '원';
+    const f = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
     listEl.innerHTML = data.map(q => {
         const date = new Date(q.created_at).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
-        const itemsPreview = (q.items || []).map(i => `${i.name} ${i.variantName} ×${i.qty}`).join(' / ');
+        const itemsPreview = _h((Array.isArray(q.items) ? q.items : []).map(i => `${i.name} ${i.variantName} ×${i.qty}`).join(' / '));
         return `
-        <div class="quote-item" id="qi-${q.id}">
+        <div class="quote-item" id="qi-${_hid(q.id)}">
             <div class="quote-item-header">
-                <span class="quote-no">${q.quote_no}</span>
+                <span class="quote-no">${_h(q.quote_no)}</span>
                 <span class="quote-date">${date}</span>
             </div>
             <div class="quote-meta">
-                <span>👤 ${q.customer_name || '—'}</span>
-                <span>🏪 ${q.store_name || '—'}</span>
-                <span>👨‍💼 ${q.staff_name || '—'}</span>
+                <span>👤 ${_h(q.customer_name || '—')}</span>
+                <span>🏪 ${_h(q.store_name || '—')}</span>
+                <span>👨‍💼 ${_h(q.staff_name || '—')}</span>
             </div>
             <div class="quote-items-preview">${itemsPreview}</div>
-            ${q.discount_amt ? `<div style="font-size:0.75rem;color:#6b7280;text-align:right;">할인: −${f(q.discount_amt)} (${q.discount_label || ''})</div>` : ''}
+            ${q.discount_amt ? `<div style="font-size:0.75rem;color:#6b7280;text-align:right;">할인: −${f(q.discount_amt)} (${_h(q.discount_label || '')})</div>` : ''}
             <div class="quote-total">합계 ${f(q.total_amt)}</div>
             <div class="quote-actions">
-                <button class="quote-action-btn danger" onclick="deleteQuote('${q.id}')">🗑 삭제</button>
+                <button class="quote-action-btn danger" onclick="deleteQuote('${_hid(q.id)}')">🗑 삭제</button>
             </div>
         </div>`;
     }).join('');
@@ -12699,6 +12699,9 @@ function switchReportTab(tab) {
     loadReports();
 }
 
+// 고객이 로그인 없이 저장하는 글(오류 신고·견적·질문)은 화면에 글자로만 넣는다
+const _h = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const _hid = v => String(v ?? '').replace(/[^\w-]/g, '');
 async function loadReports() {
     const listEl = document.getElementById('reportList');
     listEl.innerHTML = '<div class="report-empty">불러오는 중...</div>';
@@ -12730,17 +12733,17 @@ async function loadReports() {
         const date = new Date(r.created_at).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
         const resolved = r.status === 'resolved';
         return `
-        <div class="report-item${resolved ? ' resolved' : ''}" id="ri-${r.id}">
+        <div class="report-item${resolved ? ' resolved' : ''}" id="ri-${_hid(r.id)}">
             <div class="report-item-header">
-                <span class="report-item-cat">${r.category}</span>
+                <span class="report-item-cat">${_h(r.category)}</span>
                 <span class="report-item-date">${date}</span>
             </div>
-            ${r.product_name ? `<div class="report-item-product">📦 ${r.product_name}</div>` : ''}
-            <div class="report-item-desc">${r.description}</div>
-            ${r.page_context ? `<div class="report-item-context">📄 ${r.page_context}</div>` : ''}
+            ${r.product_name ? `<div class="report-item-product">📦 ${_h(r.product_name)}</div>` : ''}
+            <div class="report-item-desc">${_h(r.description)}</div>
+            ${r.page_context ? `<div class="report-item-context">📄 ${_h(r.page_context)}</div>` : ''}
             <div class="report-item-actions">
-                ${!resolved ? `<button class="report-action-btn resolve" onclick="resolveReport('${r.id}')">✅ 처리 완료</button>` : ''}
-                <button class="report-action-btn" onclick="deleteReport('${r.id}')">🗑 삭제</button>
+                ${!resolved ? `<button class="report-action-btn resolve" onclick="resolveReport('${_hid(r.id)}')">✅ 처리 완료</button>` : ''}
+                <button class="report-action-btn" onclick="deleteReport('${_hid(r.id)}')">🗑 삭제</button>
             </div>
         </div>`;
     }).join('');
@@ -12899,14 +12902,14 @@ async function openAdminQuestions() {
                 const dt = new Date(q.created_at).toLocaleString('ko-KR', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
                 return `<div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:10px;">
                     <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                        <strong style="font-size:0.88rem;">${q.se_name}</strong>
+                        <strong style="font-size:0.88rem;">${_h(q.se_name)}</strong>
                         <span style="font-size:0.76rem;color:#9ca3af;">${dt}</span>
                     </div>
-                    <p style="margin:0;font-size:0.88rem;white-space:pre-wrap;">${q.question}</p>
+                    <p style="margin:0;font-size:0.88rem;white-space:pre-wrap;">${_h(q.question)}</p>
                 </div>`;
             }).join('');
     } catch(e) {
-        body.innerHTML = `<p style="color:#f87171;text-align:center;">오류: ${e.message}</p>`;
+        body.innerHTML = `<p style="color:#f87171;text-align:center;">오류: ${_h(e.message)}</p>`;
     }
 }
 function closeAdminQuestions() {
@@ -18684,10 +18687,10 @@ async function seLoadQuestions() {
     body.innerHTML = data.map(q => `
         <div style="border:1px solid var(--se-border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--se-surface);">
             <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                <span style="font-weight:700;font-size:0.88rem;">${q.se_name}</span>
+                <span style="font-weight:700;font-size:0.88rem;">${_h(q.se_name)}</span>
                 <span style="font-size:0.76rem;color:var(--se-muted);">${new Date(q.created_at).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>
             </div>
-            <p style="font-size:0.88rem;margin:0;white-space:pre-wrap;">${q.question}</p>
+            <p style="font-size:0.88rem;margin:0;white-space:pre-wrap;">${_h(q.question)}</p>
         </div>
     `).join('');
 }
