@@ -3838,6 +3838,7 @@
         <button class="admin-bar-btn" onclick="openReportPanel()" id="adminReportBtn">🚩 신고<span class="report-badge" id="adminBadge" style="display:none"></span></button>
         <button class="admin-bar-btn" onclick="openQuotePanel()">📋 견적 이력</button>
         <button class="admin-bar-btn" onclick="openAdminQuestions()">💬 질문함</button>
+        <button class="admin-bar-btn" onclick="catAcctDirect()">🔑 계정 관리</button>
         <button class="admin-bar-btn" onclick="catActOpen()">👥 접속·활동<span class="report-badge" id="catActBadge" style="display:none"></span></button>
         <button class="admin-bar-btn" onclick="catMoodOpen()">😊 오늘의 기분<span class="report-badge" id="catMoodBadge" style="display:none"></span></button>
         <button class="admin-bar-btn" onclick="openSELogs()">📊 SE 학습 기록</button>
@@ -24606,6 +24607,11 @@ function _actLine(r) {
     return `${st}${what} ${CAT_ACT_LABEL[r.action] || r.action}${d.sku ? ' ' + _actEsc(d.sku) : ''}${ch}`;
 }
 
+function catAcctDirect() {
+    if (!catIsHq()) { catRequireLogin(catAcctDirect, 'hq'); return; }
+    document.getElementById('catActModal').style.display = 'flex';
+    if (!_actRows.length) catActOpen().then(catAcctOpen); else catAcctOpen();
+}
 async function catAcctOpen() {
     const body = document.getElementById('catActBody');
     body.textContent = '불러오는 중…';
