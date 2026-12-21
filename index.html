@@ -3809,6 +3809,9 @@
     body.se-multi #seStoreContent .se-edit-only,
     body.se-multi #seRecoveryAlert, body.se-multi #seUnmatchedRef { display: none !important; }
 </style>
+<style>
+#seTabLayout.se-layout-big { position:fixed !important; inset:0 !important; margin:0 !important; z-index:10050; height:auto !important; background:var(--se-surface, #fff); padding:12px 14px !important; }
+</style>
 </head>
 <body>
 
@@ -14860,6 +14863,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                         <span id="seZoomLabel" style="min-width:38px;text-align:center;font-size:0.72rem;color:var(--se-muted);pointer-events:none;">100%</span>
                         <button onclick="seZoomStep(1.25)" title="확대 (스크롤 업)" style="padding:2px 7px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">＋</button>
                     </div>
+                    <button id="sePhotoBtn" onclick="seTogglePhoto()" title="전시품을 사진 카드로 보기"
+                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">🔤 글자로 보기</button>
+                    <button id="seBigBtn" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)"
+                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">⛶ 크게 보기</button>
                     <button onclick="seShowSpaceOverview()" title="공간 한 눈에 보기"
                         style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">🗺 한눈에</button>
                     <button class="se-save-btn" onclick="seLayoutSave()">저장</button>
@@ -23007,9 +23014,15 @@ const _lHR = 8; // handle radius
 // 렌더링과 동일한 clamp를 적용한 칩의 실제 시각적 위치 반환
 function seChipVisualPos(d) {
     const sc = d.chip_scale || 1;
-    const chipW = Math.round(70 * sc), chipH = Math.round(24 * sc);
+    let chipW = Math.round((_lPhoto ? 64 : 70) * sc), chipH = Math.round((_lPhoto ? 72 : 24) * sc);
     let cx = d.pos_x, cy = d.pos_y;
     const zone = _layoutZones.find(z => z.id === d.zone_id);
+    if (_lPhoto && zone) {
+        // 축소해도 화면에서 사진이 너무 작아지지 않게 — 칸 너비 안에서 키운다
+        const cw = zone.w / (zone.grid_cols || 3);
+        const want = Math.min(60 / _lScale, cw * 0.9, (zone.h - 46) * 0.85 / 1.125);
+        if (want > chipW) { chipW = Math.round(want); chipH = Math.round(want * 1.125); }
+    }
     if (zone) {
         cx = Math.max(zone.x + chipW/2+1, Math.min(zone.x + zone.w - chipW/2-1, cx));
         const _topPad = Math.min(zone.w, zone.h) < 54 ? chipH/2+1 : 40 + chipH/2;
@@ -23027,7 +23040,18 @@ function seChipVisualPos(d) {
         });
         const sibIdx = siblings.findIndex(s => s._vid === d._vid);
         const sibCount = siblings.length;
-        if (sibCount > 1 && sibIdx >= 0) {
+        if (sibCount > 1 && sibIdx >= 0 && _lPhoto) {
+            const gap = 4;
+            let per = Math.max(1, Math.round(Math.sqrt(sibCount * (cellW / (cellH * 0.9)))));
+            per = Math.min(sibCount, per);
+            const rows = Math.ceil(sibCount / per);
+            const fit = Math.min((cellW - gap * (per - 1) - 4) / per, ((cellH - gap * (rows - 1) - 4) / rows) / 1.125);
+            if (fit < chipW) { chipW = Math.max(18, Math.round(fit)); chipH = Math.round(chipW * 1.125); }
+            const r = Math.floor(sibIdx / per), c = sibIdx % per, nInRow = Math.min(per, sibCount - r * per);
+            const cellCX = zone.x + (col + 0.5) * cellW, cellCY = zone.y + GH + (row + 0.5) * cellH;
+            cx = cellCX - (nInRow * (chipW + gap) - gap) / 2 + chipW / 2 + c * (chipW + gap);
+            cy = cellCY - (rows * (chipH + gap) - gap) / 2 + chipH / 2 + r * (chipH + gap);
+        } else if (sibCount > 1 && sibIdx >= 0) {
             const gap = 3;
             const totalH = sibCount * chipH + (sibCount-1) * gap;
             const cellCenterY = zone.y + GH + (row + 0.5) * cellH;
@@ -23061,8 +23085,41 @@ function seLayoutInit() {
     // palette
     seLayoutRefreshPalette();
     seLayoutSetupCanvas();
+    const pb = document.getElementById('sePhotoBtn'); if (pb) pb.textContent = _lPhoto ? '🔤 글자로 보기' : '🖼 사진으로 보기';
 }
 
+let _lPhoto = localStorage.getItem('seLayoutPhoto') !== '0';
+const _lImgs = {};
+function _lImg(url) {
+    if (!url) return null;
+    let im = _lImgs[url];
+    if (!im) { im = _lImgs[url] = new Image(); im.onload = () => seLayoutDraw(); im.src = url; }
+    return im.complete && im.naturalWidth ? im : null;
+}
+const ZONE_ICONS = { focus:'⭐', checkin:'🧥', fitting:'🪑', panorama:'🖥️', repair:'🔧', sitting:'🛋️', community:'👥', consulting:'💬', info:'🛎️', storage:'📦', entrance:'🚪', custom:'📍' };
+function seTogglePhoto() {
+    _lPhoto = !_lPhoto; localStorage.setItem('seLayoutPhoto', _lPhoto ? '1' : '0');
+    const b = document.getElementById('sePhotoBtn'); if (b) b.textContent = _lPhoto ? '🔤 글자로 보기' : '🖼 사진으로 보기';
+    seLayoutDraw();
+}
+function seLayoutResize() {
+    const c = _lCanvas; if (!c || !c.parentElement) return;
+    const r = c.parentElement.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const w = Math.round(r.width), h = Math.round(r.height);
+    if (Math.round(c.width / _lDpr) === w && Math.round(c.height / _lDpr) === h && _lDpr === (window.devicePixelRatio || 1)) return;
+    _lDpr = window.devicePixelRatio || 1;
+    c.width = w * _lDpr; c.height = h * _lDpr; c.style.width = w + 'px'; c.style.height = h + 'px';
+    _lCtx.setTransform(_lDpr, 0, 0, _lDpr, 0, 0);
+    if (_layoutZones.length) seZoomToFit(); else seLayoutDraw();
+}
+function seLayoutBig() {
+    const t = document.getElementById('seTabLayout'), b = document.getElementById('seBigBtn');
+    const on = !t.classList.contains('se-layout-big');
+    t.classList.toggle('se-layout-big', on);
+    if (b) b.textContent = on ? '✕ 닫기' : '⛶ 크게 보기';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const t = document.getElementById('seTabLayout'); if (t && t.classList.contains('se-layout-big')) seLayoutBig(); } });
 function seLayoutSetupCanvas() {
     const c = document.getElementById('seLayoutCanvas');
     if (!c) return;
@@ -23074,6 +23131,7 @@ function seLayoutSetupCanvas() {
     c.style.width = w + 'px'; c.style.height = h + 'px';
     _lCtx.scale(_lDpr, _lDpr);
     seLayoutDraw();
+    if (!c._ro && window.ResizeObserver) { c._ro = new ResizeObserver(() => seLayoutResize()); c._ro.observe(c.parentElement); }
     c.onmousedown = seLayoutMouseDown;
     c.onmousemove = seLayoutMouseMove;
     c.onmouseup   = seLayoutMouseUp;
@@ -23670,7 +23728,7 @@ function seLayoutDraw() {
         const zCount = _layoutDisplays.filter(d => d.zone_id === z.id && d._idx === 0).reduce((s,d) => s + (d.quantity||1), 0);
 
         // 배경: 투명 + 해당 구역 색 연하게
-        _lCtx.globalAlpha = isSel ? 0.13 : 0.07;
+        _lCtx.globalAlpha = isSel ? 0.26 : 0.16;
         _lCtx.fillStyle = z.color;
         _lCtx.beginPath(); _lCtx.roundRect(z.x, z.y, z.w, z.h, rr); _lCtx.fill();
         _lCtx.globalAlpha = 1;
@@ -23678,8 +23736,8 @@ function seLayoutDraw() {
         // 테두리: 구역 색으로
         _lCtx.shadowColor = isSel ? z.color + '66' : 'transparent';
         _lCtx.shadowBlur = isSel ? 14 : 0;
-        _lCtx.strokeStyle = isSel ? z.color : z.color + 'aa';
-        _lCtx.lineWidth = isSel ? 2.5 : 1.5;
+        _lCtx.strokeStyle = z.color;
+        _lCtx.lineWidth = Math.max(isSel ? 3 : 2, (isSel ? 3 : 2) / _lScale);
         _lCtx.beginPath(); _lCtx.roundRect(z.x, z.y, z.w, z.h, rr); _lCtx.stroke();
         _lCtx.shadowColor = 'transparent'; _lCtx.shadowBlur = 0;
 
@@ -23723,12 +23781,18 @@ function seLayoutDraw() {
             }
         } else {
             // 큰 구역: 배지 배경 없이 컬러 텍스트 크게
-            const lblFontSz = Math.max(12, Math.min(16, z.w / 9));
+            const lblFontSz = Math.max(12, Math.min(16, z.w / 9), 13 / _lScale);
             _lCtx.font = `900 ${lblFontSz}px 'Outfit', sans-serif`;
             const maxLblW = z.w - tagMargin * 2;
-            let lbl = z.label;
-            while (lbl.length > 1 && _lCtx.measureText(lbl + '…').width + sfxW > maxLblW) lbl = lbl.slice(0, -1);
-            if (lbl !== z.label) lbl += '…';
+            const ico = (ZONE_ICONS[z.type] || '') + ' ';
+            const full = ico + z.label;
+            let lbl = full;
+            while (lbl.length > 2 && _lCtx.measureText(lbl + '…').width + sfxW > maxLblW) lbl = lbl.slice(0, -1);
+            if (lbl !== full) lbl += '…';
+            const tw = _lCtx.measureText(lbl + suffix).width + lblFontSz, th = lblFontSz * 1.6;
+            _lCtx.fillStyle = '#fff'; _lCtx.globalAlpha = 0.92;
+            _lCtx.beginPath(); _lCtx.roundRect(z.x + z.w / 2 - tw / 2, z.y + 20 - th / 2, tw, th, th / 2); _lCtx.fill();
+            _lCtx.globalAlpha = 1;
             _lCtx.fillStyle = z.color;
             _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
             _lCtx.fillText(lbl + suffix, z.x + z.w / 2, z.y + 20);
@@ -23846,6 +23910,39 @@ function seLayoutDraw() {
         const hasSel = !!_lPlaceSelected;
 
         const drawRR = (x,y,w,h,r) => { _lCtx.beginPath(); _lCtx.roundRect(x,y,w,h,r); };
+        if (_lPhoto) {
+            const x0 = cx - chipW/2, y0 = cy - chipH/2, nameH = Math.round(chipH * 0.21);
+            _lCtx.save();
+            _lCtx.globalAlpha = hasSel && !sel ? 0.3 : 1;
+            if (sel) { _lCtx.shadowColor = '#AAFF00'; _lCtx.shadowBlur = 18; }
+            else { _lCtx.shadowColor = 'rgba(15,23,42,0.18)'; _lCtx.shadowBlur = 6; _lCtx.shadowOffsetY = 2; }
+            _lCtx.fillStyle = '#fff'; drawRR(x0, y0, chipW, chipH, 6); _lCtx.fill();
+            _lCtx.shadowColor = 'transparent'; _lCtx.shadowBlur = 0; _lCtx.shadowOffsetY = 0;
+            const prod = SE_PRODUCTS.find(p => p.id === d.product_id);
+            const im = _lImg(prod && prod.img);
+            const pa = { x: x0 + 3, y: y0 + 3, w: chipW - 6, h: chipH - nameH - 5 };
+            if (im) {
+                const k = Math.min(pa.w / im.naturalWidth, pa.h / im.naturalHeight);
+                const iw = im.naturalWidth * k, ih = im.naturalHeight * k;
+                _lCtx.drawImage(im, pa.x + (pa.w - iw) / 2, pa.y + (pa.h - ih) / 2, iw, ih);
+            } else {
+                _lCtx.fillStyle = '#cbd5e1'; _lCtx.font = `${Math.round(chipW * 0.4)}px sans-serif`;
+                _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
+                _lCtx.fillText('🪑', cx, pa.y + pa.h / 2);
+            }
+            _lCtx.fillStyle = sel ? '#AAFF00' : color;
+            _lCtx.beginPath(); _lCtx.roundRect(x0, y0 + chipH - nameH, chipW, nameH, [0, 0, 6, 6]); _lCtx.fill();
+            _lCtx.strokeStyle = sel ? '#AAFF00' : color; _lCtx.lineWidth = sel ? 3 : 1.5;
+            drawRR(x0, y0, chipW, chipH, 6); _lCtx.stroke();
+            _lCtx.fillStyle = sel ? '#000' : '#fff';
+            _lCtx.font = `bold ${Math.round(nameH * 0.62)}px sans-serif`;
+            _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
+            let nm = chipLabel;
+            while (nm.length > 1 && _lCtx.measureText(nm).width > chipW - 6) nm = nm.slice(0, -1);
+            _lCtx.fillText(nm === chipLabel ? nm : nm.slice(0, -1) + '…', cx, y0 + chipH - nameH / 2);
+            _lCtx.restore();
+            return;
+        }
 
         if (sel) {
             // 형광 글로우
