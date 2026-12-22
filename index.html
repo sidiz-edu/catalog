@@ -23158,6 +23158,9 @@ function seProdImg(pid) {
     if (url && url.includes('/cdn/shop/')) url += (url.includes('?') ? '&' : '?') + 'width=240';
     return (_seImgCache[pid] = url);
 }
+const ZONE_KEY = { focus: 1, fitting: 1 };
+const zoneInk = z => ZONE_KEY[z && z.type] ? '#003EFF' : '#374151';
+const zoneDot = z => ZONE_KEY[z && z.type] ? '#003EFF' : (z && z.type === 'storage' ? '#6B7280' : '#9CA3AF');
 const ZONE_ICONS = { focus:'⭐', checkin:'🧥', fitting:'🪑', panorama:'🖥️', repair:'🔧', sitting:'🛋️', community:'👥', consulting:'💬', info:'🛎️', storage:'📦', entrance:'🚪', custom:'📍' };
 function seTogglePhoto() {
     _lPhoto = !_lPhoto; localStorage.setItem('seLayoutPhoto', _lPhoto ? '1' : '0');
@@ -23772,37 +23775,70 @@ function seLayoutDraw() {
     if (!_lCtx) return;
     _layoutZones.forEach(z => { z._pg = null; }); _lPhotoSize = null;
     const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr;
-    _lCtx.fillStyle = '#f8f9fb';
+    _lCtx.fillStyle = '#ffffff';
     _lCtx.fillRect(0, 0, W, H);
     _lCtx.save(); // pan + zoom
     _lCtx.translate(_lPanX, _lPanY);
     _lCtx.scale(_lScale, _lScale);
+    // 도면 외벽: 전체 구역을 감싸는 두꺼운 선
+    if (_layoutZones.length) {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        _layoutZones.forEach(z => { x0 = Math.min(x0, z.x); y0 = Math.min(y0, z.y); x1 = Math.max(x1, z.x + z.w); y1 = Math.max(y1, z.y + z.h); });
+        const pad = 14;
+        _lCtx.strokeStyle = '#1F2937'; _lCtx.lineWidth = Math.max(4, 3 / _lScale);
+        _lCtx.strokeRect(x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2);
+    }
     // dot grid
-    _lCtx.fillStyle = 'rgba(99,115,150,0.18)';
+    _lCtx.fillStyle = 'rgba(99,115,150,0.10)';
     for (let x=20; x<W; x+=24) for (let y=20; y<H; y+=24) {
         _lCtx.beginPath(); _lCtx.arc(x, y, 1, 0, Math.PI*2); _lCtx.fill();
     }
 
     // zones — pass 1: backgrounds + borders + badges
-    const rr = 14;
+    const rr = 2;
     _layoutZones.forEach(z => {
         _lCtx.save();
         const isSel = z === _lSelected;
         const zCount = _layoutDisplays.filter(d => d.zone_id === z.id && d._idx === 0).reduce((s,d) => s + (d.quantity||1), 0);
+        const wall = Math.max(1.5, 1.5 / _lScale);
 
-        // 배경: 투명 + 해당 구역 색 연하게
-        _lCtx.globalAlpha = isSel ? 0.26 : 0.16;
-        _lCtx.fillStyle = z.color;
-        _lCtx.beginPath(); _lCtx.roundRect(z.x, z.y, z.w, z.h, rr); _lCtx.fill();
-        _lCtx.globalAlpha = 1;
-
-        // 테두리: 구역 색으로
-        _lCtx.shadowColor = isSel ? z.color + '66' : 'transparent';
-        _lCtx.shadowBlur = isSel ? 14 : 0;
-        _lCtx.strokeStyle = z.color;
-        _lCtx.lineWidth = Math.max(isSel ? 3 : 2, (isSel ? 3 : 2) / _lScale);
-        _lCtx.beginPath(); _lCtx.roundRect(z.x, z.y, z.w, z.h, rr); _lCtx.stroke();
-        _lCtx.shadowColor = 'transparent'; _lCtx.shadowBlur = 0;
+        // 도면 스타일: 흰 바닥 + 진한 벽선
+        _lCtx.fillStyle = isSel ? '#F1F5FF' : '#ffffff';
+        _lCtx.fillRect(z.x, z.y, z.w, z.h);
+        if (z.type === 'storage') {
+            // 창고: 빗금
+            _lCtx.save(); _lCtx.beginPath(); _lCtx.rect(z.x, z.y, z.w, z.h); _lCtx.clip();
+            _lCtx.strokeStyle = '#E5E7EB'; _lCtx.lineWidth = Math.max(1, 1 / _lScale);
+            for (let k = -z.h; k < z.w; k += 12) { _lCtx.beginPath(); _lCtx.moveTo(z.x + k, z.y + z.h); _lCtx.lineTo(z.x + k + z.h, z.y); _lCtx.stroke(); }
+            _lCtx.restore();
+        }
+        if (z.type === 'entrance') {
+            // 출입문: 점선 경계 + 문 열림 호
+            _lCtx.setLineDash([4, 3]);
+            _lCtx.strokeStyle = '#9CA3AF'; _lCtx.lineWidth = wall;
+            _lCtx.strokeRect(z.x, z.y, z.w, z.h);
+            _lCtx.setLineDash([]);
+            // 문 방향: 외벽 중 가장 가까운 벽 쪽에 경첩
+            let X0 = Infinity, Y0 = Infinity, X1 = -Infinity, Y1 = -Infinity;
+            _layoutZones.forEach(q => { X0 = Math.min(X0, q.x); Y0 = Math.min(Y0, q.y); X1 = Math.max(X1, q.x + q.w); Y1 = Math.max(Y1, q.y + q.h); });
+            const dist = { b: Y1 - (z.y + z.h), t: z.y - Y0, l: z.x - X0, r: X1 - (z.x + z.w) };
+            const side = Object.keys(dist).sort((a, b) => dist[a] - dist[b])[0];
+            const horiz = side === 'b' || side === 't';
+            const r = Math.min(horiz ? z.w : z.h, horiz ? z.h * 1.6 : z.w * 1.6) * 0.75;
+            let hx, hy, a0;
+            if (side === 'b') { hx = z.x + (z.w - r) / 2; hy = z.y + z.h; a0 = -Math.PI / 2; }
+            else if (side === 't') { hx = z.x + (z.w - r) / 2; hy = z.y; a0 = 0; }
+            else if (side === 'l') { hx = z.x; hy = z.y + (z.h - r) / 2; a0 = 0; }
+            else { hx = z.x + z.w; hy = z.y + (z.h - r) / 2; a0 = Math.PI / 2; }
+            const a1 = a0 + Math.PI / 2;
+            _lCtx.strokeStyle = '#6B7280'; _lCtx.lineWidth = wall;
+            _lCtx.beginPath(); _lCtx.moveTo(hx, hy); _lCtx.lineTo(hx + r * Math.cos(a0), hy + r * Math.sin(a0)); _lCtx.stroke();
+            _lCtx.beginPath(); _lCtx.arc(hx, hy, r, a0, a1); _lCtx.stroke();
+        } else {
+            _lCtx.strokeStyle = isSel ? '#003EFF' : '#1F2937';
+            _lCtx.lineWidth = isSel ? wall * 1.8 : wall;
+            _lCtx.strokeRect(z.x, z.y, z.w, z.h);
+        }
 
         // 겹침 경고 오버레이 (이동/리사이즈 중 다른 구역과 겹칠 때)
         const _isMoving = _lMove && _lMove.zone === z;
@@ -23828,8 +23864,7 @@ function seLayoutDraw() {
         _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
 
         if (isSmall) {
-            // 작은 구역: 컬러 테두리 안에 컬러 텍스트
-            _lCtx.fillStyle = z.color;
+            _lCtx.fillStyle = zoneInk(z);
             if (z.h > z.w * 1.5) {
                 const chars = z.label.split('');
                 const lineH = tagFontSz + 3;
@@ -23844,21 +23879,20 @@ function seLayoutDraw() {
             }
         } else {
             // 큰 구역: 배지 배경 없이 컬러 텍스트 크게
-            const lblFontSz = Math.max(12, Math.min(16, z.w / 9), 13 / _lScale);
+            const lblFontSz = Math.max(11, Math.min(15, z.w / 10), 11 / _lScale);
             _lCtx.font = `900 ${lblFontSz}px 'Outfit', sans-serif`;
             const maxLblW = z.w - tagMargin * 2;
-            const ico = (ZONE_ICONS[z.type] || '') + ' ';
-            const full = ico + z.label;
+            const full = z.label, dotR = lblFontSz * 0.32, lx = z.x + 10 + dotR * 2 + 6, ly = z.y + 8 + lblFontSz * 0.7;
+            const room = maxLblW - dotR * 2 - 6;
+            let suffix2 = _lCtx.measureText(full + suffix).width <= room ? suffix : '';
             let lbl = full;
-            while (lbl.length > 2 && _lCtx.measureText(lbl + '…').width + sfxW > maxLblW) lbl = lbl.slice(0, -1);
+            while (lbl.length > 1 && _lCtx.measureText(lbl + (lbl === full ? '' : '…') + suffix2).width > room) lbl = lbl.slice(0, -1);
             if (lbl !== full) lbl += '…';
-            const tw = _lCtx.measureText(lbl + suffix).width + lblFontSz, th = lblFontSz * 1.6;
-            _lCtx.fillStyle = '#fff'; _lCtx.globalAlpha = 0.92;
-            _lCtx.beginPath(); _lCtx.roundRect(z.x + z.w / 2 - tw / 2, z.y + 20 - th / 2, tw, th, th / 2); _lCtx.fill();
-            _lCtx.globalAlpha = 1;
-            _lCtx.fillStyle = z.color;
-            _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
-            _lCtx.fillText(lbl + suffix, z.x + z.w / 2, z.y + 20);
+            _lCtx.fillStyle = zoneDot(z);
+            _lCtx.beginPath(); _lCtx.arc(z.x + 10 + dotR, ly, dotR, 0, Math.PI * 2); _lCtx.fill();
+            _lCtx.fillStyle = zoneInk(z);
+            _lCtx.textAlign = 'left'; _lCtx.textBaseline = 'middle';
+            _lCtx.fillText(lbl + suffix2, lx, ly);
         }
         // 그리드 오버레이
         if (!isSmall) {
@@ -23868,7 +23902,7 @@ function seLayoutDraw() {
                 _lCtx.save();
                 // 열 구분선 (점선)
                 _lCtx.setLineDash([3, 3]);
-                _lCtx.strokeStyle = z.color + '55';
+                _lCtx.strokeStyle = '#E5E7EB';
                 _lCtx.lineWidth = 0.8;
                 for (let c = 1; c < gc; c++) {
                     const lx = z.x + c * cellW;
@@ -23876,7 +23910,7 @@ function seLayoutDraw() {
                 }
                 // 행/단 구분선
                 _lCtx.setLineDash(gt === 'tier' ? [] : [3, 3]);
-                _lCtx.strokeStyle = gt === 'tier' ? z.color + '88' : z.color + '55';
+                _lCtx.strokeStyle = gt === 'tier' ? '#D1D5DB' : '#E5E7EB';
                 _lCtx.lineWidth = gt === 'tier' ? 1.2 : 0.8;
                 for (let f = 0; f < gf; f++) {
                     const topY = z.y + GH + f * cellH;
@@ -23886,7 +23920,7 @@ function seLayoutDraw() {
                 }
                 _lCtx.setLineDash([]);
                 _lCtx.font = `bold 8px 'Outfit', sans-serif`;
-                _lCtx.fillStyle = z.color + 'cc';
+                _lCtx.fillStyle = '#9CA3AF';
                 // 열 번호: 구역 위쪽 바깥
                 if (gc > 1) {
                     _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'bottom';
@@ -23910,9 +23944,9 @@ function seLayoutDraw() {
                 const gridCenterY = z.y + GH + (z.h - GH) / 2;
                 const wmSize = Math.min(z.w, z.h - GH) * 0.28;
                 _lCtx.save();
-                _lCtx.globalAlpha = 0.07;
+                _lCtx.globalAlpha = 0.05;
                 _lCtx.font = `900 ${Math.max(14, wmSize)}px 'Outfit', sans-serif`;
-                _lCtx.fillStyle = z.color;
+                _lCtx.fillStyle = '#374151';
                 _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
                 _lCtx.fillText(gt === 'tier' ? `${gc}×${gf}` : `${gf}×${gc}`, gridCenterX, gridCenterY);
                 _lCtx.restore();
@@ -23961,7 +23995,7 @@ function seLayoutDraw() {
     _layoutDisplays.forEach(d => {
         if (d.pos_x == null || d.pos_y == null) return;
         const zone = _layoutZones.find(z => z.id === d.zone_id);
-        const color = zone ? zone.color : '#0D3BFF';
+        const color = zone ? (ZONE_KEY[zone.type] ? '#003EFF' : '#374151') : '#003EFF';
         const sc = d.chip_scale || 1;
         const maxChars = Math.max(4, Math.round(7 * sc));
         const pName = seEnName((SE_PRODUCTS.find(p=>p.id===d.product_id)||{name:d.product_id}).name||'');
