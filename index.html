@@ -14617,20 +14617,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 <div id="seMgmtPanel">
     <div class="se-panel-header">
         <h2>SE Management</h2>
+        <div id="seStoreBar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;">
+            <span style="font-size:0.75rem;font-weight:700;color:var(--se-muted);letter-spacing:0.08em;font-family:'Outfit',sans-serif;">매장</span>
+            <select id="seStoreSelect" onchange="seOnStoreChange()" style="background:var(--se-raised);color:var(--se-text);border:1px solid var(--se-border);border-radius:6px;padding:5px 8px;font-size:0.82rem;min-width:160px;max-width:260px;">
+                <option value="">-- 전체 매장 --</option>
+            </select>
+            <span title="악세사리는 전시품 목록에서 관리하지 않습니다." style="display:inline-flex;align-items:center;gap:5px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:3px 9px;font-size:0.76rem;font-weight:700;color:#b45309;white-space:nowrap;">⚠️ 악세사리는 관리하지 않음</span>
+        </div>
         <span id="catWhoTag" style="margin-left:auto;margin-right:8px;font-size:0.78rem;color:var(--se-muted);"></span>
         <button class="se-close" id="catPwBtn" onclick="catOpenPw(false)" style="margin-right:6px;display:none;">비밀번호 변경</button>
         <button class="se-close" onclick="catLogout()" style="margin-right:6px;">로그아웃</button>
         <button class="se-close" onclick="closeSEPanel()">닫기</button>
-    </div>
-    <div id="seStoreBar" style="padding:10px 32px;border-bottom:1px solid var(--se-border);background:var(--se-surface);display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-shrink:0;">
-        <span style="font-size:0.75rem;font-weight:700;color:var(--se-muted);letter-spacing:0.08em;font-family:'Outfit',sans-serif;">매장</span>
-        <select id="seStoreSelect" onchange="seOnStoreChange()" style="background:var(--se-raised);color:var(--se-text);border:1px solid var(--se-border);border-radius:6px;padding:6px 10px;font-size:0.85rem;min-width:160px;">
-            <option value="">-- 전체 매장 --</option>
-        </select>
-        <span style="display:inline-flex;align-items:center;gap:7px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:5px 12px;font-family:'Outfit',sans-serif;">
-            <span style="font-size:0.95rem;line-height:1;">⚠️</span>
-            <span style="font-size:0.92rem;font-weight:800;color:#b45309;letter-spacing:-0.01em;line-height:1.35;">악세사리는 전시품 목록에서 관리하지 않습니다.</span>
-        </span>
     </div>
     <div class="se-panel-body">
         <div id="seTabDash">
@@ -14870,7 +14867,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                     <button class="se-save-btn" onclick="seLayoutSave()">저장</button>
                     <button class="se-save-btn" onclick="seLayoutClear()" style="background:transparent;color:var(--se-danger);border:1px solid rgba(220,38,38,0.3);">초기화</button>
                 </div>
-                <div id="seZoneDesc" style="font-size:12px;color:var(--se-muted);background:var(--se-raised);border:1px solid var(--se-border);border-radius:4px;padding:8px 14px;min-height:32px;flex-shrink:0;letter-spacing:0.04em;"></div>
             </div>
             <!-- 캔버스 + 사이드 패널 -->
             <div style="flex:1; min-height:0; display:flex; gap:12px;">
@@ -14886,12 +14882,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                     </div>
                     <div id="seGridControls" style="display:none;padding:8px 16px;border-bottom:1px solid var(--se-border);background:var(--se-raised);flex-shrink:0;"></div>
                     <div id="sePlaceList" style="flex:1;overflow-y:auto;padding:10px 0;"></div>
+                    <div id="seZoneDesc" style="font-size:11.5px;line-height:1.5;color:var(--se-muted);background:var(--se-raised);border-top:1px solid var(--se-border);padding:8px 12px;flex-shrink:0;"></div>
+                    <details style="border-top:1px solid var(--se-border);flex-shrink:0;font-size:11px;color:var(--se-muted);line-height:1.6;">
+                        <summary style="padding:7px 12px;cursor:pointer;font-weight:600;">❔ 사용법</summary>
+                        <div style="padding:0 12px 10px;">
+                            <b>구역</b><br>빈 공간 드래그: 생성 · 구역 드래그: 이동<br>핸들: 크기조절 · 더블클릭: 이름변경 · 우클릭: 삭제<br>
+                            <b>의자</b><br>목록 클릭 → 캔버스 클릭: 배치<br>드래그: 이동 · 우클릭: 위치 제거
+                        </div>
+                    </details>
                 </div>
-            </div>
-            <div style="font-size:11px;color:var(--se-muted);flex-shrink:0;letter-spacing:0.04em;">
-                드래그(빈 공간): 구역 생성 · 드래그(구역): 이동 · 핸들: 크기조절 · 더블클릭: 이름변경 · 우클릭: 삭제
-                &nbsp;|&nbsp;
-                목록 클릭 후 캔버스 클릭: 의자 배치 · 의자 드래그: 이동 · 의자 우클릭: 위치 제거
             </div>
         </div>
         <div id="seTabOverview" style="display:none;">
@@ -23022,13 +23021,13 @@ function _lPhotoGeom(zone) {
         const k = cellOf(s).join(','); (cells[k] = cells[k] || []).push(s._vid);
     });
     const gap = 4, AR = 1.125, lay = {};
-    let size = Math.max(64, 60 / _lScale);
+    let size = 170 / _lScale;
     Object.entries(cells).forEach(([k, list]) => {
         const n = list.length;
         let best = 0, bestPer = 1;
         for (let per = 1; per <= n; per++) {
             const rows = Math.ceil(n / per);
-            const f = Math.min((cellW - 6 - gap * (per - 1)) / per, (cellH - 6 - gap * (rows - 1)) / rows / AR);
+            const f = Math.min((cellW - 4 - gap * (per - 1)) / per, (cellH - 4 - gap * (rows - 1)) / rows / AR);
             if (f > best) { best = f; bestPer = per; }
         }
         lay[k] = { list, per: bestPer };
@@ -24008,7 +24007,7 @@ function seLayoutDraw() {
 
         const drawRR = (x,y,w,h,r) => { _lCtx.beginPath(); _lCtx.roundRect(x,y,w,h,r); };
         if (_lPhoto) {
-            const x0 = cx - chipW/2, y0 = cy - chipH/2, nameH = Math.round(chipH * 0.21);
+            const x0 = cx - chipW/2, y0 = cy - chipH/2, nameH = Math.min(chipH * 0.4, Math.max(chipH * 0.25, 18 / _lScale));
             _lCtx.save();
             _lCtx.globalAlpha = hasSel && !sel ? 0.3 : 1;
             if (sel) { _lCtx.shadowColor = '#AAFF00'; _lCtx.shadowBlur = 18; }
@@ -24031,7 +24030,10 @@ function seLayoutDraw() {
             _lCtx.strokeStyle = sel ? '#AAFF00' : color; _lCtx.lineWidth = sel ? 3 : 1.5;
             drawRR(x0, y0, chipW, chipH, 6); _lCtx.stroke();
             _lCtx.fillStyle = sel ? '#000' : '#fff';
-            _lCtx.font = `bold ${Math.round(nameH * 0.62)}px sans-serif`;
+            let fs = nameH * 0.68;
+            _lCtx.font = `bold ${fs.toFixed(1)}px sans-serif`;
+            const tw = _lCtx.measureText(chipLabel).width;
+            if (tw > chipW - 6) { fs = Math.max(fs * 0.72, fs * (chipW - 6) / tw); _lCtx.font = `bold ${fs.toFixed(1)}px sans-serif`; }
             _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
             let nm = chipLabel;
             while (nm.length > 1 && _lCtx.measureText(nm).width > chipW - 6) nm = nm.slice(0, -1);
@@ -24236,7 +24238,7 @@ async function seLayoutSave() {
 function seZoomToFit() {
     if (!_layoutZones.length || !_lCanvas) return;
     const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr;
-    const pad = 50;
+    const pad = 24;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     _layoutZones.forEach(z => {
         minX = Math.min(minX, z.x); minY = Math.min(minY, z.y);
