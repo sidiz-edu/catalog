@@ -14616,15 +14616,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 
 <div id="seMgmtPanel">
     <div class="se-panel-header">
-        <h2>SE Management</h2>
-        <div id="seStoreBar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;">
+        <h2 style="flex:0 0 auto;">SE Management</h2>
+        <div id="seStoreBar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;margin-right:auto;margin-left:8px;">
             <span style="font-size:0.75rem;font-weight:700;color:#fff;letter-spacing:0.08em;font-family:'Outfit',sans-serif;">매장</span>
             <select id="seStoreSelect" onchange="seOnStoreChange()" style="background:var(--se-raised);color:var(--se-text);border:1px solid var(--se-border);border-radius:6px;padding:5px 8px;font-size:0.82rem;min-width:160px;max-width:260px;">
                 <option value="">-- 전체 매장 --</option>
             </select>
             <span title="악세사리는 전시품 목록에서 관리하지 않습니다." style="display:inline-flex;align-items:center;gap:5px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:3px 9px;font-size:0.76rem;font-weight:700;color:#b45309;white-space:nowrap;">⚠️ 악세사리는 관리하지 않음</span>
         </div>
-        <span id="catWhoTag" style="margin-left:auto;margin-right:8px;font-size:0.78rem;color:var(--se-muted);"></span>
+        <span id="catWhoTag" style="margin-right:8px;font-size:0.78rem;color:var(--se-muted);"></span>
         <button class="se-close" id="catPwBtn" onclick="catOpenPw(false)" style="margin-right:6px;display:none;">비밀번호 변경</button>
         <button class="se-close" onclick="catLogout()" style="margin-right:6px;">로그아웃</button>
         <button class="se-close" onclick="closeSEPanel()">닫기</button>
@@ -23034,19 +23034,21 @@ function _lPhotoGeom(zone) {
         size = Math.min(size, best);
     });
     size = Math.max(14, size);
-    return { gc, gf, GH, cellW, cellH, cellOf, lay, w: Math.round(size), h: Math.round(size * AR), gap };
+    return { gc, gf, GH, cellW, cellH, cellOf, lay, fit: Math.round(size), w: Math.round(size), h: Math.round(size * AR), gap };
 }
 function _lPhotoPos(d, zone) {
     const key = zone.id + '|' + _lScale + '|' + _layoutDisplays.length;
     if (!zone._pg || zone._pgKey !== key || _lPhotoDirty) { zone._pg = _lPhotoGeom(zone); zone._pgKey = key; }
-    // 모든 구역 의자 크기를 가장 작은 구역 기준 하나로 통일
+    // 다수 구역(약 70%)이 들어가는 크기로 통일, 그보다 좁은 구역만 작게
     if (_lPhotoSize == null) {
-        _lPhotoSize = Infinity;
+        const fits = [];
         _layoutZones.forEach(z => { if (!z._pg) { z._pg = _lPhotoGeom(z); z._pgKey = z.id + '|' + _lScale + '|' + _layoutDisplays.length; }
-            if (Object.keys(z._pg.lay).length) _lPhotoSize = Math.min(_lPhotoSize, z._pg.w); });
-        if (!isFinite(_lPhotoSize)) _lPhotoSize = zone._pg.w;
+            if (Object.keys(z._pg.lay).length) fits.push(z._pg.fit); });
+        fits.sort((x, y) => x - y);
+        _lPhotoSize = fits.length ? fits[Math.floor(fits.length * 0.3)] : zone._pg.fit;
     }
-    zone._pg.w = _lPhotoSize; zone._pg.h = Math.round(_lPhotoSize * 1.125);
+    const _sz = Math.min(_lPhotoSize, zone._pg.fit);
+    zone._pg.w = _sz; zone._pg.h = Math.round(_sz * 1.125);
     const g = zone._pg, [col, row] = g.cellOf(d), L = g.lay[col + ',' + row];
     const i = L ? L.list.indexOf(d._vid) : -1;
     if (i < 0) { zone._pg = null; return { cx: d.pos_x, cy: d.pos_y, chipW: g.w, chipH: g.h }; }
