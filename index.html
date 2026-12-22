@@ -23877,27 +23877,27 @@ function seLayoutDraw() {
                 let ty = z.y + z.h/2 - totalH/2 + lineH/2;
                 chars.forEach(ch => { _lCtx.fillText(ch, z.x + z.w/2, ty); ty += lineH; });
             } else {
-                let lbl=z.label;
-                while (lbl.length>1 && _lCtx.measureText(lbl+'…').width+sfxW > z.w-tagPadX*2) lbl=lbl.slice(0,-1);
-                if (lbl!==z.label) lbl+='…';
-                _lCtx.fillText(lbl+suffix, z.x+z.w/2, z.y+z.h/2);
+                _lCtx.fillText(z.label+suffix, z.x+z.w/2, z.y+z.h/2);
             }
         } else {
             // 큰 구역: 배지 배경 없이 컬러 텍스트 크게
             const lblFontSz = Math.max(11, Math.min(15, z.w / 10), 11 / _lScale);
             _lCtx.font = `900 ${lblFontSz}px 'Outfit', sans-serif`;
-            const maxLblW = z.w - tagMargin * 2;
-            const full = z.label, dotR = lblFontSz * 0.32, lx = z.x + 10 + dotR * 2 + 6, ly = z.y + 8 + lblFontSz * 0.7;
-            const room = maxLblW - dotR * 2 - 6;
-            let suffix2 = _lCtx.measureText(full + suffix).width <= room ? suffix : '';
-            let lbl = full;
-            while (lbl.length > 1 && _lCtx.measureText(lbl + (lbl === full ? '' : '…') + suffix2).width > room) lbl = lbl.slice(0, -1);
-            if (lbl !== full) lbl += '…';
-            _lCtx.fillStyle = zoneDot(z);
-            _lCtx.beginPath(); _lCtx.arc(z.x + 10 + dotR, ly, dotR, 0, Math.PI * 2); _lCtx.fill();
+            // 구역명 전체 표시: 넘치면 글씨를 줄이고, 그래도 넘치면 줄바꿈
+            const room = Math.max(20, z.w - 16), text = z.label + suffix;
+            let fs = lblFontSz;
+            const w0 = _lCtx.measureText(text).width;
+            if (w0 > room) { fs = Math.max(fs * 0.75, fs * room / w0); _lCtx.font = `900 ${fs.toFixed(1)}px 'Outfit', sans-serif`; }
+            const lines = [];
+            let cur = '';
+            for (const ch of text) {
+                if (cur && _lCtx.measureText(cur + ch).width > room) { lines.push(cur.trimEnd()); cur = ch === ' ' ? '' : ch; }
+                else cur += ch;
+            }
+            if (cur) lines.push(cur);
             _lCtx.fillStyle = zoneInk(z);
             _lCtx.textAlign = 'left'; _lCtx.textBaseline = 'middle';
-            _lCtx.fillText(lbl + suffix2, lx, ly);
+            lines.forEach((ln, i) => _lCtx.fillText(ln, z.x + 8, z.y + 8 + fs * 0.7 + i * fs * 1.2));
         }
         // 그리드 오버레이
         if (!isSmall) {
