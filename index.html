@@ -23042,6 +23042,14 @@ function _lPhotoGeom(zone) {
 function _lPhotoPos(d, zone) {
     const key = zone.id + '|' + _lScale + '|' + _layoutDisplays.length;
     if (!zone._pg || zone._pgKey !== key || _lPhotoDirty) { zone._pg = _lPhotoGeom(zone); zone._pgKey = key; }
+    // 모든 구역 의자 크기를 가장 작은 구역 기준 하나로 통일
+    if (_lPhotoSize == null) {
+        _lPhotoSize = Infinity;
+        _layoutZones.forEach(z => { if (!z._pg) { z._pg = _lPhotoGeom(z); z._pgKey = z.id + '|' + _lScale + '|' + _layoutDisplays.length; }
+            if (Object.keys(z._pg.lay).length) _lPhotoSize = Math.min(_lPhotoSize, z._pg.w); });
+        if (!isFinite(_lPhotoSize)) _lPhotoSize = zone._pg.w;
+    }
+    zone._pg.w = _lPhotoSize; zone._pg.h = Math.round(_lPhotoSize * 1.125);
     const g = zone._pg, [col, row] = g.cellOf(d), L = g.lay[col + ',' + row];
     const i = L ? L.list.indexOf(d._vid) : -1;
     if (i < 0) { zone._pg = null; return { cx: d.pos_x, cy: d.pos_y, chipW: g.w, chipH: g.h }; }
@@ -23052,13 +23060,14 @@ function _lPhotoPos(d, zone) {
         cx: ccx - (nInRow * (g.w + g.gap) - g.gap) / 2 + g.w / 2 + c * (g.w + g.gap),
         cy: ccy - (rows * (g.h + g.gap) - g.gap) / 2 + g.h / 2 + r * (g.h + g.gap) };
 }
-let _lPhotoDirty = false;
+let _lPhotoDirty = false, _lPhotoSize = null;
 function seChipVisualPos(d) {
     const sc = d.chip_scale || 1;
     let chipW = Math.round((_lPhoto ? 64 : 70) * sc), chipH = Math.round((_lPhoto ? 72 : 24) * sc);
     let cx = d.pos_x, cy = d.pos_y;
     const zone = _layoutZones.find(z => z.id === d.zone_id);
     if (_lPhoto && zone) return _lPhotoPos(d, zone);
+    if (_lPhoto && _lPhotoSize) { chipW = Math.round(_lPhotoSize); chipH = Math.round(_lPhotoSize * 1.125); }
     if (zone) {
         cx = Math.max(zone.x + chipW/2+1, Math.min(zone.x + zone.w - chipW/2-1, cx));
         const _topPad = Math.min(zone.w, zone.h) < 54 ? chipH/2+1 : 40 + chipH/2;
@@ -23763,7 +23772,7 @@ function seZoneCollidesOthers(zone) {
 
 function seLayoutDraw() {
     if (!_lCtx) return;
-    _layoutZones.forEach(z => { z._pg = null; });
+    _layoutZones.forEach(z => { z._pg = null; }); _lPhotoSize = null;
     const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr;
     _lCtx.fillStyle = '#f8f9fb';
     _lCtx.fillRect(0, 0, W, H);
