@@ -23012,17 +23012,53 @@ let _lCanvas = null, _lCtx = null, _lDpr = 1;
 const _lHR = 8; // handle radius
 
 // 렌더링과 동일한 clamp를 적용한 칩의 실제 시각적 위치 반환
+// 사진 모드: 구역 안 칸마다 칩을 바둑판으로 놓고, 구역 전체 칩 크기를 하나로 맞춰 겹치지 않게
+function _lPhotoGeom(zone) {
+    const gc = zone.grid_cols || 3, gf = zone.grid_floors || 1;
+    const GH = Math.min(40, zone.h * 0.3), cellW = zone.w / gc, cellH = (zone.h - GH) / gf;
+    const cellOf = s => [Math.max(0, Math.min(gc-1, Math.floor((s.pos_x - zone.x) / cellW))),
+                         Math.max(0, Math.min(gf-1, Math.floor((s.pos_y - zone.y - GH) / cellH)))];
+    const cells = {};
+    _layoutDisplays.forEach(s => {
+        if (s.pos_x == null || s.pos_y == null || s.zone_id !== zone.id) return;
+        const k = cellOf(s).join(','); (cells[k] = cells[k] || []).push(s._vid);
+    });
+    const gap = 4, AR = 1.125, lay = {};
+    let size = Math.max(64, 60 / _lScale);
+    Object.entries(cells).forEach(([k, list]) => {
+        const n = list.length;
+        let best = 0, bestPer = 1;
+        for (let per = 1; per <= n; per++) {
+            const rows = Math.ceil(n / per);
+            const f = Math.min((cellW - 6 - gap * (per - 1)) / per, (cellH - 6 - gap * (rows - 1)) / rows / AR);
+            if (f > best) { best = f; bestPer = per; }
+        }
+        lay[k] = { list, per: bestPer };
+        size = Math.min(size, best);
+    });
+    size = Math.max(14, size);
+    return { gc, gf, GH, cellW, cellH, cellOf, lay, w: Math.round(size), h: Math.round(size * AR), gap };
+}
+function _lPhotoPos(d, zone) {
+    const key = zone.id + '|' + _lScale + '|' + _layoutDisplays.length;
+    if (!zone._pg || zone._pgKey !== key || _lPhotoDirty) { zone._pg = _lPhotoGeom(zone); zone._pgKey = key; }
+    const g = zone._pg, [col, row] = g.cellOf(d), L = g.lay[col + ',' + row];
+    const i = L ? L.list.indexOf(d._vid) : -1;
+    if (i < 0) { zone._pg = null; return { cx: d.pos_x, cy: d.pos_y, chipW: g.w, chipH: g.h }; }
+    const n = L.list.length, per = L.per, rows = Math.ceil(n / per);
+    const r = Math.floor(i / per), c = i % per, nInRow = Math.min(per, n - r * per);
+    const ccx = zone.x + (col + 0.5) * g.cellW, ccy = zone.y + g.GH + (row + 0.5) * g.cellH;
+    return { chipW: g.w, chipH: g.h,
+        cx: ccx - (nInRow * (g.w + g.gap) - g.gap) / 2 + g.w / 2 + c * (g.w + g.gap),
+        cy: ccy - (rows * (g.h + g.gap) - g.gap) / 2 + g.h / 2 + r * (g.h + g.gap) };
+}
+let _lPhotoDirty = false;
 function seChipVisualPos(d) {
     const sc = d.chip_scale || 1;
     let chipW = Math.round((_lPhoto ? 64 : 70) * sc), chipH = Math.round((_lPhoto ? 72 : 24) * sc);
     let cx = d.pos_x, cy = d.pos_y;
     const zone = _layoutZones.find(z => z.id === d.zone_id);
-    if (_lPhoto && zone) {
-        // 축소해도 화면에서 사진이 너무 작아지지 않게 — 칸 너비 안에서 키운다
-        const cw = zone.w / (zone.grid_cols || 3);
-        const want = Math.min(60 / _lScale, cw * 0.9, (zone.h - 46) * 0.85 / 1.125);
-        if (want > chipW) { chipW = Math.round(want); chipH = Math.round(want * 1.125); }
-    }
+    if (_lPhoto && zone) return _lPhotoPos(d, zone);
     if (zone) {
         cx = Math.max(zone.x + chipW/2+1, Math.min(zone.x + zone.w - chipW/2-1, cx));
         const _topPad = Math.min(zone.w, zone.h) < 54 ? chipH/2+1 : 40 + chipH/2;
@@ -23727,6 +23763,7 @@ function seZoneCollidesOthers(zone) {
 
 function seLayoutDraw() {
     if (!_lCtx) return;
+    _layoutZones.forEach(z => { z._pg = null; });
     const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr;
     _lCtx.fillStyle = '#f8f9fb';
     _lCtx.fillRect(0, 0, W, H);
