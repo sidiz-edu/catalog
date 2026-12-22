@@ -23096,6 +23096,25 @@ function _lImg(url) {
     if (!im) { im = _lImgs[url] = new Image(); im.onload = () => seLayoutDraw(); im.src = url; }
     return im.complete && im.naturalWidth ? im : null;
 }
+// 전시품 product_id('FUNGUS (펑거스)', 'T50 AIR 2세대' 등) → 카탈로그 제품 사진
+const _seImgCache = {};
+const seEnName = n => String(n || '').replace(/\s*\([^)]*[가-힣][^)]*\)/g, '').trim() || String(n || '');
+function seProdImg(pid) {
+    if (pid in _seImgCache) return _seImgCache[pid];
+    const nm = x => String(x || '').toLowerCase().replace(/세대|[\s_&\-()]/g, '');
+    let hit = products[pid];
+    const cands = [seEnName(pid), String(pid || '').replace(/^.*\(([^)]*)\).*$/, '$1')];
+    for (const c of cands) {
+        if (hit) break;
+        const k = nm(c); if (!k) continue;
+        hit = Object.entries(products).find(([id, p]) => nm(id) === k || nm(p.name) === k)?.[1];
+        if (!hit) { const a = Object.entries(SEARCH_ALIASES).find(([, al]) => al.some(x => nm(x) === k)); if (a) hit = products[a[0]]; }
+    }
+    if (!hit) { const first = nm(seEnName(pid).split(/\s+/)[0]); hit = Object.entries(products).find(([id, p]) => nm(id) === first || nm(p.name) === first)?.[1]; }
+    let url = hit && hit.img || null;
+    if (url && url.includes('/cdn/shop/')) url += (url.includes('?') ? '&' : '?') + 'width=240';
+    return (_seImgCache[pid] = url);
+}
 const ZONE_ICONS = { focus:'⭐', checkin:'🧥', fitting:'🪑', panorama:'🖥️', repair:'🔧', sitting:'🛋️', community:'👥', consulting:'💬', info:'🛎️', storage:'📦', entrance:'🚪', custom:'📍' };
 function seTogglePhoto() {
     _lPhoto = !_lPhoto; localStorage.setItem('seLayoutPhoto', _lPhoto ? '1' : '0');
@@ -23901,7 +23920,7 @@ function seLayoutDraw() {
         const color = zone ? zone.color : '#0D3BFF';
         const sc = d.chip_scale || 1;
         const maxChars = Math.max(4, Math.round(7 * sc));
-        const pName = (SE_PRODUCTS.find(p=>p.id===d.product_id)||{name:d.product_id}).name||'';
+        const pName = seEnName((SE_PRODUCTS.find(p=>p.id===d.product_id)||{name:d.product_id}).name||'');
         const chipQty = d.quantity || 1;
         const chipLabel = chipQty > 1 ? `${pName}(${d._idx+1})` : pName;
         const shortName = chipLabel.length > maxChars ? chipLabel.slice(0,maxChars)+'…' : chipLabel;
@@ -23918,8 +23937,7 @@ function seLayoutDraw() {
             else { _lCtx.shadowColor = 'rgba(15,23,42,0.18)'; _lCtx.shadowBlur = 6; _lCtx.shadowOffsetY = 2; }
             _lCtx.fillStyle = '#fff'; drawRR(x0, y0, chipW, chipH, 6); _lCtx.fill();
             _lCtx.shadowColor = 'transparent'; _lCtx.shadowBlur = 0; _lCtx.shadowOffsetY = 0;
-            const prod = SE_PRODUCTS.find(p => p.id === d.product_id);
-            const im = _lImg(prod && prod.img);
+            const im = _lImg(seProdImg(d.product_id));
             const pa = { x: x0 + 3, y: y0 + 3, w: chipW - 6, h: chipH - nameH - 5 };
             if (im) {
                 const k = Math.min(pa.w / im.naturalWidth, pa.h / im.naturalHeight);
