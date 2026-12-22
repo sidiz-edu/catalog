@@ -23141,8 +23141,38 @@ const _lImgs = {};
 function _lImg(url) {
     if (!url) return null;
     let im = _lImgs[url];
-    if (!im) { im = _lImgs[url] = new Image(); im.onload = () => seLayoutDraw(); im.src = url; }
+    if (!im) {
+        im = _lImgs[url] = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => { _lTrim(im); seLayoutDraw(); };
+        im.onerror = () => { if (im.crossOrigin) { im.crossOrigin = null; im.src = url + (url.includes('?') ? '&' : '?') + 'nc=1'; } };
+        im.src = url;
+    }
     return im.complete && im.naturalWidth ? im : null;
+}
+// 사진 둘레 흰 여백을 찾아 의자 부분만 쓰도록 잘라낼 영역 계산
+function _lTrim(im) {
+    try {
+        const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 120 / Math.max(W, H));
+        const w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
+        const px = x.getImageData(0, 0, w, h).data;
+        // 네 모서리 평균을 배경색으로 보고, 그와 확연히 다른 점만 의자로 본다
+        const cs = [0, w - 1, (h - 1) * w, h * w - 1].map(q => q * 4);
+        const bg = [0, 1, 2].map(j => cs.reduce((t, o) => t + px[o + j], 0) / 4);
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
+            const o = (y * w + i) * 4;
+            if (px[o + 3] > 20 && Math.abs(px[o] - bg[0]) + Math.abs(px[o + 1] - bg[1]) + Math.abs(px[o + 2] - bg[2]) > 36) {
+                if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+        }
+        if (x1 < 0) return;
+        const pad = 2;
+        x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+        im._trim = [x0 / k, y0 / k, (x1 - x0 + 1) / k, (y1 - y0 + 1) / k];
+    } catch (e) {}
 }
 // 전시품 product_id('FUNGUS (펑거스)', 'T50 AIR 2세대' 등) → 카탈로그 제품 사진
 const _seImgCache = {};
@@ -24013,7 +24043,7 @@ function seLayoutDraw() {
 
         const drawRR = (x,y,w,h,r) => { _lCtx.beginPath(); _lCtx.roundRect(x,y,w,h,r); };
         if (_lPhoto) {
-            const x0 = cx - chipW/2, y0 = cy - chipH/2, nameH = Math.min(chipH * 0.4, Math.max(chipH * 0.25, 18 / _lScale));
+            const x0 = cx - chipW/2, y0 = cy - chipH/2, nameH = Math.min(chipH * 0.34, Math.max(chipH * 0.22, 16 / _lScale));
             _lCtx.save();
             _lCtx.globalAlpha = hasSel && !sel ? 0.3 : 1;
             if (sel) { _lCtx.shadowColor = '#AAFF00'; _lCtx.shadowBlur = 18; }
@@ -24021,18 +24051,23 @@ function seLayoutDraw() {
             _lCtx.fillStyle = '#fff'; drawRR(x0, y0, chipW, chipH, 6); _lCtx.fill();
             _lCtx.shadowColor = 'transparent'; _lCtx.shadowBlur = 0; _lCtx.shadowOffsetY = 0;
             const im = _lImg(seProdImg(d.product_id));
-            const pa = { x: x0 + 3, y: y0 + 3, w: chipW - 6, h: chipH - nameH - 5 };
+            const pa = { x: x0 + 2, y: y0 + 2, w: chipW - 4, h: chipH - 4 - nameH * 0.5 };
             if (im) {
-                const k = Math.min(pa.w / im.naturalWidth, pa.h / im.naturalHeight);
-                const iw = im.naturalWidth * k, ih = im.naturalHeight * k;
-                _lCtx.drawImage(im, pa.x + (pa.w - iw) / 2, pa.y + (pa.h - ih) / 2, iw, ih);
+                const [sx, sy, sw, sh] = im._trim || [0, 0, im.naturalWidth, im.naturalHeight];
+                const k = Math.min(pa.w / sw, pa.h / sh);
+                const iw = sw * k, ih = sh * k;
+                _lCtx.save(); drawRR(x0, y0, chipW, chipH, 6); _lCtx.clip();
+                _lCtx.drawImage(im, sx, sy, sw, sh, pa.x + (pa.w - iw) / 2, pa.y + (pa.h - ih) / 2, iw, ih);
+                _lCtx.restore();
             } else {
                 _lCtx.fillStyle = '#cbd5e1'; _lCtx.font = `${Math.round(chipW * 0.4)}px sans-serif`;
                 _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
                 _lCtx.fillText('🪑', cx, pa.y + pa.h / 2);
             }
+            _lCtx.globalAlpha = (hasSel && !sel ? 0.3 : 1) * 0.86;
             _lCtx.fillStyle = sel ? '#AAFF00' : color;
             _lCtx.beginPath(); _lCtx.roundRect(x0, y0 + chipH - nameH, chipW, nameH, [0, 0, 6, 6]); _lCtx.fill();
+            _lCtx.globalAlpha = hasSel && !sel ? 0.3 : 1;
             _lCtx.strokeStyle = sel ? '#AAFF00' : color; _lCtx.lineWidth = sel ? 3 : 1.5;
             drawRR(x0, y0, chipW, chipH, 6); _lCtx.stroke();
             _lCtx.fillStyle = sel ? '#000' : '#fff';
