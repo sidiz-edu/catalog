@@ -6311,6 +6311,7 @@ const CAT_DOMAIN = 'sidiz-catalog.kr';
 let _catUser = null;   // { id, role: 'hq'|'staff' }
 const catUser = () => _catUser;
 const catIsHq = () => !!_catUser && _catUser.role === 'hq';
+const seWho = v => (v || '').trim() || (_catUser ? _catUser.id : '') || '매장';
 const CAT_TEAMS = { sidiz_hq: '사업부', sidiz_contact: '컨택센터', sidiz_qa: '품질', sidiz_fi: '재경' };
 const CAT_VIEWERS = ['sidiz_contact', 'sidiz_qa', 'sidiz_fi'];   // DB role=viewer: 보기만
 const catIdOf = email => String(email || '').split('@')[0].toLowerCase();
@@ -14769,7 +14770,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                     </div>
                     <div style="display:flex;flex-direction:column;gap:4px;">
                         <label style="font-size:0.78rem;color:var(--se-muted);">수정자 이름 *</label>
-                        <input type="text" id="seEditUpdater" placeholder="수정자 이름" style="background:var(--se-surface);color:var(--se-text);border:1px solid var(--se-border);border-radius:6px;padding:8px 10px;font-size:0.85rem;">
+                        <input type="text" id="seEditUpdater" placeholder="수정자 이름 (비우면 로그인 계정)" style="background:var(--se-surface);color:var(--se-text);border:1px solid var(--se-border);border-radius:6px;padding:8px 10px;font-size:0.85rem;">
                     </div>
                     <div id="seEditMsg" style="font-size:0.78rem;min-height:18px;color:#ef4444;"></div>
                     <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -16565,7 +16566,7 @@ function seToggleRecoveryItems(id) {
                         </label>
                     </div>
                     <div class="se-add-row">
-                        <input type="text" id="seAddUpdater" placeholder="수정자 이름">
+                        <input type="text" id="seAddUpdater" placeholder="수정자 이름 (비우면 로그인 계정)">
                         <button class="se-save-btn" onclick="seAddDisplay()">추가</button>
                     </div>
                     <div class="se-msg" id="seAddMsg"></div>
@@ -16582,7 +16583,7 @@ function seToggleRecoveryItems(id) {
         <select id="seMoveTargetStore" style="background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-radius:6px;padding:8px 10px;font-size:0.85rem;">
             <option value="">대상 매장 선택</option>
         </select>
-        <input type="text" id="seMoveByName" placeholder="이동자 이름 *" style="background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-radius:6px;padding:8px 10px;font-size:0.85rem;">
+        <input type="text" id="seMoveByName" placeholder="이동자 이름 (비우면 로그인 계정)" style="background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-radius:6px;padding:8px 10px;font-size:0.85rem;">
         <select id="seMoveReason" style="background:#0f172a;color:#f1f5f9;border:1px solid #334155;border-radius:6px;padding:8px 10px;font-size:0.85rem;">
             <option value="">이동 사유 선택 *</option>
             <option value="제품 배치">제품 배치 — 전시 구성을 바꿈</option>
@@ -18516,7 +18517,7 @@ async function seSaveOrigin() {
         if (no === null) return;
     }
     if (dups.length && !confirm(`${seStoreNameOf(st)}에 남은 행 ${dups.length}개를 지웁니다. 계속할까요?`)) return;
-    const who = document.getElementById('seEditUpdater').value.trim() || '관리자';
+    const who = seWho(document.getElementById('seEditUpdater').value);
     const { error: e1 } = await _sb.from('display_moves').insert({
         display_id: row.id, from_store: st, to_store: row.store_id, product_id: row.product_id, sku: row.sku,
         qty: row.quantity, reason, reason_note: '나중에 지정 — 먼저 등록된 물건의 출발 매장', moved_by: who });
@@ -18543,7 +18544,7 @@ async function seCancelOrigin(id) {
     if (!confirm(`${seStoreNameOf(mv.from_store)}에서 넘어온 것으로 지정한 것을 취소할까요?\n수주번호는 그대로 두니 필요하면 직접 고치세요.`)) return;
     const { error } = await _sb.from('display_moves').insert({
         display_id: id, from_store: mv.to_store, to_store: mv.from_store, product_id: row.product_id, sku: row.sku,
-        qty: row.quantity, reason: SE_ORIGIN_CANCEL, moved_by: document.getElementById('seEditUpdater').value.trim() || '관리자' });
+        qty: row.quantity, reason: SE_ORIGIN_CANCEL, moved_by: seWho(document.getElementById('seEditUpdater').value) });
     if (error) { alert('취소 실패: ' + error.message); return; }
     document.getElementById('seEditModal').style.display = 'none';
     seInvalidate();
@@ -20115,12 +20116,11 @@ function seCloseAddModal() {
 }
 async function seConfirmMove() {
     const targetId  = document.getElementById('seMoveTargetStore').value;
-    const moverName = document.getElementById('seMoveByName').value.trim();
+    const moverName = seWho(document.getElementById('seMoveByName').value);
     const reason     = document.getElementById('seMoveReason').value;
     const reasonNote = document.getElementById('seMoveReasonNote').value.trim();
     const msg       = document.getElementById('seMoveModalMsg');
     if (!targetId)   { msg.style.color='#f87171'; msg.textContent='대상 매장을 선택하세요.'; return; }
-    if (!moverName)  { msg.style.color='#f87171'; msg.textContent='이동자 이름을 입력하세요.'; document.getElementById('seMoveByName').focus(); return; }
     if (!reason)     { msg.style.color='#f87171'; msg.textContent='이동 사유를 선택하세요.'; return; }
     msg.style.color='var(--se-muted)'; msg.textContent='이동 중...';
     const targetStore = seStores().find(s => s.id === targetId);
@@ -22666,9 +22666,8 @@ function seAutoLinkFor(sku, rowId) {
 
 async function seSubmitEdit() {
     const id = document.getElementById('seEditId').value;
-    const updater = document.getElementById('seEditUpdater').value.trim();
+    const updater = seWho(document.getElementById('seEditUpdater').value);
     const msg = document.getElementById('seEditMsg');
-    if (!updater) { msg.textContent = '수정자 이름을 입력해주세요.'; return; }
     const seriesName = document.getElementById('seEditSeries').value;
     const productCode = document.getElementById('seEditSku').value.trim();
     const colorCode = document.getElementById('seEditColor').value.trim();
@@ -22792,14 +22791,13 @@ async function seAddDisplay() {
     const productId = document.getElementById('seAddSeries').value;
     const date      = document.getElementById('seAddDate').value;
     const memo      = document.getElementById('seAddMemo').value.trim();
-    const updater   = document.getElementById('seAddUpdater').value.trim();
+    const updater   = seWho(document.getElementById('seAddUpdater').value);
     const productCode = document.getElementById('seAddSku').value.trim();
     const colorCode   = document.getElementById('seAddColor').value.trim();
     const sku         = productCode && colorCode ? `${productCode}-${colorCode}` : productCode;
     const quantity  = parseInt(document.getElementById('seAddQty').value) || 1;
     const msg       = document.getElementById('seAddMsg');
     if (!productId) { msg.className='se-msg err'; msg.textContent='제품을 선택하세요.'; return; }
-    if (!updater)   { msg.className='se-msg err'; msg.textContent='수정자 이름을 입력하세요.'; return; }
     msg.textContent='저장 중...'; msg.className='se-msg';
     try {
         const imageUrls = [];
@@ -23010,6 +23008,11 @@ const _lHR = 8; // handle radius
 
 // 렌더링과 동일한 clamp를 적용한 칩의 실제 시각적 위치 반환
 // 사진 모드: 구역 안 칸마다 칩을 바둑판으로 놓고, 구역 전체 칩 크기를 하나로 맞춰 겹치지 않게
+function _lZoneOf(s) {
+    return _layoutZones.find(z => z.id === s.zone_id && s.pos_x >= z.x && s.pos_x <= z.x + z.w && s.pos_y >= z.y && s.pos_y <= z.y + z.h)
+        || _layoutZones.find(z => s.pos_x >= z.x && s.pos_x <= z.x + z.w && s.pos_y >= z.y && s.pos_y <= z.y + z.h)
+        || _layoutZones.find(z => z.id === s.zone_id);
+}
 function _lPhotoGeom(zone) {
     const gc = zone.grid_cols || 3, gf = zone.grid_floors || 1;
     const GH = Math.min(40, zone.h * 0.3), cellW = zone.w / gc, cellH = (zone.h - GH) / gf;
@@ -23017,7 +23020,7 @@ function _lPhotoGeom(zone) {
                          Math.max(0, Math.min(gf-1, Math.floor((s.pos_y - zone.y - GH) / cellH)))];
     const cells = {};
     _layoutDisplays.forEach(s => {
-        if (s.pos_x == null || s.pos_y == null || s.zone_id !== zone.id) return;
+        if (s.pos_x == null || s.pos_y == null || _lZoneOf(s) !== zone) return;
         const k = cellOf(s).join(','); (cells[k] = cells[k] || []).push(s._vid);
     });
     const gap = 4, AR = 1.125, lay = {};
@@ -23045,7 +23048,7 @@ function _lPhotoPos(d, zone) {
         _layoutZones.forEach(z => { if (!z._pg) { z._pg = _lPhotoGeom(z); z._pgKey = z.id + '|' + _lScale + '|' + _layoutDisplays.length; }
             if (Object.keys(z._pg.lay).length) fits.push(z._pg.fit); });
         fits.sort((x, y) => x - y);
-        _lPhotoSize = fits.length ? fits[Math.floor(fits.length * 0.3)] : zone._pg.fit;
+        _lPhotoSize = fits.length ? Math.min(fits[fits.length - 1], Math.max(fits[Math.floor(fits.length * 0.3)], 80 / _lScale)) : zone._pg.fit;
     }
     const _sz = Math.min(_lPhotoSize, zone._pg.fit);
     zone._pg.w = _sz; zone._pg.h = Math.round(_sz * 1.125);
@@ -23065,6 +23068,7 @@ function seChipVisualPos(d) {
     let chipW = Math.round((_lPhoto ? 64 : 70) * sc), chipH = Math.round((_lPhoto ? 72 : 24) * sc);
     let cx = d.pos_x, cy = d.pos_y;
     const zone = _layoutZones.find(z => z.id === d.zone_id);
+    if (_lPhoto && d.pos_x != null) { const pz = _lZoneOf(d); if (pz) return _lPhotoPos(d, pz); }
     if (_lPhoto && zone) return _lPhotoPos(d, zone);
     if (_lPhoto && _lPhotoSize) { chipW = Math.round(_lPhotoSize); chipH = Math.round(_lPhotoSize * 1.125); }
     if (zone) {
