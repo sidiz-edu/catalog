@@ -23762,6 +23762,34 @@ function seZoneShift(z, ox, oy) {
     });
     _layoutDirty = true; // 구역은 자동 저장
 }
+// 선택한 구역을 키보드 화살표로 옮기기 (10, Shift 50). 입체에서는 화면에 보이는 방향 기준
+let _lKeyMove = null;
+document.addEventListener('keydown', e => {
+    const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    const z = _lSelected; if (!k || !z || !_layoutZones.includes(z)) return;
+    const t = document.getElementById('seTabLayout'); if (!t || t.style.display === 'none' || !t.offsetParent && !t.classList.contains('se-layout-big')) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable) return;
+    e.preventDefault();
+    let [dx, dy] = k;
+    if (_l3D && _se3 && _se3.ready) { // 카메라가 보는 방향에 맞춰 위/아래/좌/우 바꾸기
+        // 평면의 x축·y축이 화면에서 어느 쪽으로 보이는지: 더 가로로 보이는 축 = 좌우, 나머지 = 위아래
+        const T = _se3.THREE, P = (x, z) => { const v = new T.Vector3(x, 0, z).project(_se3.cam); return [v.x, -v.y]; }, o = P(0, 0);
+        const sx = P(1, 0).map((q, i) => q - o[i]), sy = P(0, 1).map((q, i) => q - o[i]);
+        const xH = Math.abs(sx[0]) / Math.hypot(...sx) >= Math.abs(sy[0]) / Math.hypot(...sy);
+        const H = xH ? [Math.sign(sx[0]) || 1, 0] : [0, Math.sign(sy[0]) || 1], V = xH ? [0, Math.sign(sy[1]) || 1] : [Math.sign(sx[1]) || 1, 0];
+        [dx, dy] = k[0] ? [H[0] * k[0], H[1] * k[0]] : [V[0] * k[1], V[1] * k[1]];
+    }
+    const st = e.shiftKey ? 50 : 10;
+    if (!_lKeyMove || _lKeyMove.z !== z) { sePushUndo(); _lKeyMove = { z, ox: z.x, oy: z.y }; }
+    if (!seZoneTry(z, { x: Math.round(z.x + dx * st), y: Math.round(z.y + dy * st) })) return;
+    const M = _lKeyMove; // 의자 따라 움직이기: 보이는 위치는 바로, 저장은 멈춘 뒤 한 번
+    _layoutDisplays.forEach(d => { if (d.pos_x == null || d.pos_y == null || SE_DESK_T(z.type)) return;
+        if (d.zone_id === z.id) { d.pos_x += dx * st; d.pos_y += dy * st; } });
+    clearTimeout(M.t); M.t = setTimeout(() => {
+        _layoutDisplays.forEach(d => { if (d.zone_id === z.id && d.pos_x != null) seSaveVirtualItemPos(d); });
+        _layoutDirty = true; _lKeyMove = null; }, 500);
+    if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw();
+});
 function se3Ground(e) { const T = _se3.THREE, v = new T.Vector3(); return se3Ray(e).ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), v) ? v : null; }
 const se3ZoneAt = (x, y) => [..._layoutZones].reverse().find(z => !SE_DESK_T(z.type) && z.type !== 'entrance' && x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
 // 의자를 (x,y)에 놓기: 다른 구역이면 수량 1개일 때만 소속 구역을 바꾼다
