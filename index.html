@@ -23433,7 +23433,8 @@ function sePanoInfo() { // 시팅 파노라마: 붙은 외벽 쪽(side)과 안�
     const pano = _layoutZones.find(z => z.type === 'panorama'); if (!pano) return null;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     _layoutZones.forEach(z => { x0 = Math.min(x0, z.x); y0 = Math.min(y0, z.y); x1 = Math.max(x1, z.x + z.w); y1 = Math.max(y1, z.y + z.h); });
-    const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) }, side = (pano.w >= pano.h ? ['t', 'b'] : ['l', 'r']).sort((a, b) => dd[a] - dd[b])[0]; // 긴 변 쪽 벽에 LED
+    const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) }, cand = pano.w >= pano.h ? ['t', 'b'] : ['l', 'r'], F = seFront(), opp = F && { t: 'b', b: 't', l: 'r', r: 'l' }[F.side];
+    const side = cand.includes(opp) ? opp : cand.sort((a, b) => dd[a] - dd[b])[0]; // LED는 매장 앞(입구)을 바라보게, 아니면 긴 변 쪽 외벽
     return { pano, side, PW: { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[side] };
 }
 const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
