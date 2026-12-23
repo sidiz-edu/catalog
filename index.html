@@ -14902,9 +14902,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 </div>
                 <div id="seChipTooltip" style="display:none;position:fixed;background:#1e293b;color:#f1f5f9;border-radius:8px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,0.35);pointer-events:none;z-index:9999;min-width:160px;max-width:220px;font-family:'Outfit',sans-serif;font-size:13px;line-height:1.4;"></div>
                 <!-- 사이드 패널 (모드별로 내용 전환) -->
-                <div id="seZoneAssignPanel" style="width:220px;flex-shrink:0;background:var(--se-surface);border:1px solid var(--se-border);border-radius:4px;display:flex;flex-direction:column;overflow:hidden;">
+                <div id="seZoneAssignPanel" style="order:-1;width:220px;flex-shrink:0;background:var(--se-surface);border:1px solid var(--se-border);border-radius:4px;display:flex;flex-direction:column;overflow:hidden;">
                     <div style="padding:10px 16px;border-bottom:1px solid var(--se-border);flex-shrink:0;">
-                        <div style="font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--se-muted);">전시품 배치</div>
+                        <div style="font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--se-muted);">매장 내 공간</div>
                         <div id="seAssignZoneName" style="font-size:0.78rem;color:var(--se-muted);margin-top:3px;font-family:'Outfit',sans-serif;">구역을 클릭하면 이동합니다</div>
                     </div>
                     <div id="seGridControls" style="display:none;padding:8px 16px;border-bottom:1px solid var(--se-border);background:var(--se-raised);flex-shrink:0;"></div>
