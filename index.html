@@ -14863,8 +14863,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
         <div id="seTabLayout" style="display:none; flex:1; min-height:0; flex-direction:column; gap:10px; margin:-28px -32px; padding:14px 16px;">
             <!-- 팔레트 + 저장/초기화 -->
             <div id="seZoneModeControls" style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+                <div id="seZonePalette" style="display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding-bottom:2px;scrollbar-width:thin;"></div>
+                <div id="seZoneCard" style="display:none;"></div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;" id="seZonePalette"></div>
+                    <div style="flex:1;"></div>
                     <span style="font-size:0.7rem;color:var(--se-muted);">간격</span>
                     <button id="seSnapBtn" onclick="seToggleSnap()"
                         style="padding:2px 8px;font-size:0.68rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-muted);">OFF</button>
@@ -24030,11 +24032,12 @@ function seLayoutMouseDown(e) {
         sePushUndo();
         _lSelected = hit;
         _lMove = { zone: hit, ox: p.x - hit.x, oy: p.y - hit.y, origX: hit.x, origY: hit.y };
-        seRenderAssignPanel(hit);
+        seRenderAssignPanel(hit); seZoneCardRender();
         seLayoutDraw(); return;
     }
     _lSelected = null;
-    seRenderAssignPanel(null);
+    seRenderAssignPanel(null); seZoneCardRender();
+    if (!_lDrawArmed) { seLayoutDraw(); return; } // 위 구역 버튼에서 '그리기 시작'을 눌렀을 때만 그림
     _lDrag = { sx: p.x, sy: p.y, ex: p.x, ey: p.y };
     seLayoutDraw();
 }
@@ -24145,8 +24148,8 @@ function seLayoutMouseUp(e) {
         if (_layoutZones.some(other => seZonesOverlap(z, other))) {
             _lDrag = null; seLayoutDraw(); return;
         }
-        _layoutZones.push(z); _lSelected = z; _layoutDirty = true;
-        seLayoutRefreshPalette();
+        _layoutZones.push(z); _lSelected = z; _layoutDirty = true; _lDrawArmed = false;
+        seRenderAssignPanel(z); seLayoutRefreshPalette();
     }
     _lDrag = null; seLayoutDraw();
 }
@@ -24335,33 +24338,49 @@ function seSelectPlaceItem(vid) {
 }
 // ─────────────────────────────────────────────────────
 
+let _lCardType = null; // 펼친 구역 카드
 function seLayoutRefreshPalette() {
-    const pal = document.getElementById('seZonePalette');
-    const desc = document.getElementById('seZoneDesc');
+    const pal = document.getElementById('seZonePalette'), desc = document.getElementById('seZoneDesc');
     if (!pal) return;
-    pal.innerHTML = '';
-    ZONE_TYPES.forEach(zt => {
-        const placed = zt.type !== 'custom' && !SE_DESK_T(zt.type) && _layoutZones.some(z => z.type === zt.type);
-        const active  = _lActiveType.type === zt.type && !placed;
-        const b = document.createElement('button');
-        b.textContent = placed ? '✓ ' + zt.label : zt.label;
-        b.disabled = placed;
-        b.title = zt.desc;
-        b.style.cssText = `padding:4px 10px;border-radius:4px;border:2px solid ${placed ? '#334155' : zt.color};
-            background:${active ? zt.color : placed ? '#1e293b' : 'transparent'};
-            color:${active ? '#fff' : placed ? '#475569' : zt.color};
-            cursor:${placed ? 'default' : 'pointer'};font-size:12px;opacity:${placed ? 0.5 : 1};`;
-        if (!placed) {
-            b.onclick = () => { _lActiveType = zt; seLayoutRefreshPalette(); };
-            b.onmouseenter = () => { if (desc) desc.textContent = '● ' + zt.label + '  —  ' + zt.desc; };
-            b.onmouseleave = () => { if (desc) desc.textContent = _lActiveType ? '● ' + _lActiveType.label + '  —  ' + _lActiveType.desc : ''; };
-        } else {
-            b.onmouseenter = () => { if (desc) desc.textContent = '✓ ' + zt.label + '  —  ' + zt.desc; };
-            b.onmouseleave = () => { if (desc) desc.textContent = _lActiveType ? '● ' + _lActiveType.label + '  —  ' + _lActiveType.desc : ''; };
-        }
-        pal.appendChild(b);
-    });
-    if (desc) desc.textContent = _lActiveType ? '● ' + _lActiveType.label + '  —  ' + _lActiveType.desc : '';
+    const chip = zt => {
+        const n = _layoutZones.filter(z => z.type === zt.type).length, open = _lCardType === zt.type;
+        return `<button onclick="seZoneCardOpen('${zt.type}')" title="${zt.desc.replace(/"/g, '&quot;')}" style="flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;font-size:11.5px;line-height:1.4;border-radius:999px;cursor:pointer;white-space:nowrap;
+            border:1px solid ${open ? zt.color : n ? '#CBD5E1' : '#E2E8F0'};background:${open ? zt.color : n ? '#F1F5F9' : '#fff'};color:${open ? '#fff' : n ? '#334155' : '#64748B'};font-weight:${n ? 600 : 400};">
+            <span style="width:7px;height:7px;border-radius:50%;background:${open ? '#fff' : zt.color};opacity:${n || open ? 1 : 0.45}"></span>${zt.label}${n > 1 ? ` ${n}` : n ? ' ✓' : ''}</button>`;
+    };
+    const zs = ZONE_TYPES.filter(z => z.type !== 'info' && !SE_DESK_T(z.type)), fs = ZONE_TYPES.filter(z => SE_DESK_T(z.type));
+    pal.innerHTML = zs.map(chip).join('') + '<span style="flex-shrink:0;width:1px;height:16px;background:#CBD5E1;margin:0 4px"></span><span style="flex-shrink:0;font-size:11px;color:#94A3B8;margin-right:2px">가구</span>' + fs.map(chip).join('');
+    seZoneCardRender();
+    if (desc) { desc.textContent = _lDrawArmed ? '✏️ ' + _lActiveType.label + ' 그리는 중 — 평면도 빈 곳을 드래그하세요' : ''; desc.style.display = _lDrawArmed ? '' : 'none'; }
+}
+function seZoneCardOpen(t) { _lCardType = _lCardType === t ? null : t; _lDrawArmed = false; seLayoutRefreshPalette(); }
+function seZoneCardRender() {
+    const C = document.getElementById('seZoneCard'); if (!C) return;
+    const zt = ZONE_TYPES.find(z => z.type === _lCardType); if (!zt) { C.style.display = 'none'; return; }
+    const list = _layoutZones.filter(z => z.type === zt.type), multi = zt.type === 'custom' || SE_DESK_T(zt.type);
+    const cnt = z => _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === z).reduce((t, d) => t + 1, 0);
+    const b = (t, js, main) => `<button onclick="${js}" style="padding:4px 10px;font-size:11.5px;border-radius:6px;cursor:pointer;border:1px solid ${main ? zt.color : '#CBD5E1'};background:${main ? zt.color : '#fff'};color:${main ? '#fff' : '#334155'};font-weight:600">${t}</button>`;
+    const rows = list.map(z => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #E2E8F0">
+        <span style="flex:1;font-size:12px"><b>${z.label || zt.label}</b> <span style="color:#64748B">${Math.round(z.w)}×${Math.round(z.h)}cm${SE_DESK_T(z.type) ? '' : ` · 전시품 ${cnt(z)}개`}</span></span>
+        ${b(_lSelected === z ? '선택됨' : '이 구역 선택', `seSelectZone('${z.id}')`, _lSelected !== z)}</div>`).join('');
+    C.style.cssText = `display:block;position:relative;background:#fff;border:1px solid #E2E8F0;border-left:4px solid ${zt.color};border-radius:8px;padding:10px 12px;box-shadow:0 4px 14px rgba(15,23,42,.08);font-size:12px;color:#1F2937;`;
+    C.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:13px">${zt.label}</b>
+            <span style="font-size:11px;padding:1px 7px;border-radius:999px;background:${list.length ? '#ECFDF5' : '#F1F5F9'};color:${list.length ? '#047857' : '#64748B'}">${list.length ? (multi ? list.length + '개 있음' : '배치됨') : '아직 없음'}</span>
+            <span style="flex:1"></span><button onclick="seZoneCardOpen(null)" style="border:none;background:none;cursor:pointer;color:#94A3B8;font-size:14px">✕</button></div>
+        <div style="color:#475569;line-height:1.55;margin-bottom:8px">${zt.desc}</div>
+        ${rows}
+        ${!list.length || multi ? `<div style="display:flex;align-items:center;gap:8px;margin-top:6px">${b(list.length ? '하나 더 그리기' : '그리기 시작', `seZoneStartDraw('${zt.type}')`, !list.length)}
+            <span style="color:#64748B;font-size:11px">${_lActiveType === zt && _lDrawArmed ? '평면도 빈 곳을 드래그해서 그리세요' : ''}</span></div>` : ''}`;
+}
+let _lDrawArmed = false;
+function seSelectZone(id) {
+    const z = _layoutZones.find(q => q.id === id); if (!z) return;
+    _lSelected = z; _lPlaceSelected = null; seRenderAssignPanel(z);
+    if (_l3D) se3Build(); else seLayoutDraw(); seZoneCardRender();
+}
+function seZoneStartDraw(t) {
+    _lActiveType = ZONE_TYPES.find(z => z.type === t); _lDrawArmed = true; _lSelected = null;
+    if (_l3D) seToggle3D(); seLayoutRefreshPalette(); seLayoutDraw();
 }
 function seLayoutDblClick(e) {
     if (_l3D) return;
