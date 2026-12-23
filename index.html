@@ -25748,8 +25748,8 @@ function seLayoutClear() {
 // ════════ 배치도 편의 기능: 선택·도구막대·복사·치수·벽/창문·버전·검색·보기전용·점검·기록 ════════
 // 왼쪽 메뉴 섹션 접기 (기억함, 매장 벽은 처음엔 접힘)
 document.addEventListener('click', e => { const t = e.target.closest('#seSideMenu .sm-sec > .sm-t'); if (!t) return; const sec = t.parentElement; sec.classList.toggle('closed');
-    try { const m = JSON.parse(localStorage.getItem('seSmClosed') || '{}'); m[sec.dataset.k] = sec.classList.contains('closed'); localStorage.setItem('seSmClosed', JSON.stringify(m)); } catch {} });
-function seSmInit() { let m = { wall: true }; try { m = { ...m, ...JSON.parse(localStorage.getItem('seSmClosed') || '{}') }; } catch {}
+    try { const m = JSON.parse(localStorage.getItem('seSmClosed2') || '{}'); m[sec.dataset.k] = sec.classList.contains('closed'); localStorage.setItem('seSmClosed2', JSON.stringify(m)); } catch {} });
+function seSmInit() { let m = {}; try { m = { ...m, ...JSON.parse(localStorage.getItem('seSmClosed2') || '{}') }; } catch {}
     document.querySelectorAll('#seSideMenu .sm-sec').forEach(sec => sec.classList.toggle('closed', !!m[sec.dataset.k])); }
 const seH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const seRedraw = () => { if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw(); };
