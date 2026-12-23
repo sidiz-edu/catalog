@@ -23337,7 +23337,7 @@ function seChipVisualPos(d) {
 }
 
 function _lGetHandle(p, z) {
-    if (z && z.zr) return null; // 돌린 구역은 크기 조절 안 함 (0°로 돌린 뒤 조절)
+    if (z && z.zr) p = (([x, y]) => ({ x, y }))(seToLocal(z, p.x, p.y)); // 돌린 구역: 구역 기준 좌표로 판정
     // returns handle id: 'nw','n','ne','e','se','s','sw','w' or null
     const handles = [
         { id:'nw', x:z.x,        y:z.y        },
@@ -24318,9 +24318,14 @@ function seLayoutMouseDown(e) {
             });
             if (!chipAtHandle) {
                 sePushUndo();
-                _lResize = { zone: _lSelected, handle: h.id,
-                    G: SE_DESK_T(_lSelected.type) ? seGrab(_lSelected) : null, ox: _lSelected.x, oy: _lSelected.y, ow: _lSelected.w, oh: _lSelected.h,
+                const Z = _lSelected, A = seZA(Z);
+                _lResize = { zone: Z, handle: h.id,
+                    G: SE_DESK_T(Z.type) && !A ? seGrab(Z) : null, ox: Z.x, oy: Z.y, ow: Z.w, oh: Z.h,
                     px: p.x, py: p.y };
+                if (A) { // 돌린 구역: 처음 모양 기준 좌표로 계산, 안의 의자는 제자리 유지
+                    const R = _lResize; R.a = A; R.c = [Z.x + Z.w / 2, Z.y + Z.h / 2]; [R.px, R.py] = seToLocal(Z, p.x, p.y);
+                    R.ch = _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === Z).map(d => [d, seToWorld(Z, d.pos_x, d.pos_y)]);
+                }
                 return;
             }
         }
@@ -24413,7 +24418,8 @@ function seLayoutMouseMove(e) {
         seLayoutDraw(); return;
     }
     if (_lResize) {
-        const r = _lResize, dx = p.x - r.px, dy = p.y - r.py;
+        const r = _lResize, rot = (x, y, a) => { const c = Math.cos(a), s = Math.sin(a), u = x - r.c[0], v = y - r.c[1]; return [r.c[0] + u * c - v * s, r.c[1] + u * s + v * c]; };
+        const lp = r.a ? rot(p.x, p.y, -r.a) : [p.x, p.y], dx = lp[0] - r.px, dy = lp[1] - r.py;
         const z = r.zone;
         const h = r.handle;
         let nx = r.ox, ny = r.oy, nw = r.ow, nh = r.oh;
@@ -24422,7 +24428,9 @@ function seLayoutMouseMove(e) {
         if (h.includes('s')) nh = Math.max(MN, r.oh + dy);
         if (h.includes('w')) { nx = r.ox + dx; nw = Math.max(MN, r.ow - dx); if(nw===MN) nx=r.ox+r.ow-MN; }
         if (h.includes('n')) { ny = r.oy + dy; nh = Math.max(MN, r.oh - dy); if(nh===MN) ny=r.oy+r.oh-MN; }
+        if (r.a) { const [cx, cy] = rot(nx + nw / 2, ny + nh / 2, r.a); nx = cx - nw / 2; ny = cy - nh / 2; }
         seZoneTry(z, { x: nx, y: ny, w: nw, h: nh }); seGrabMove(r.G);
+        if (r.ch) r.ch.forEach(([d, w]) => { const [u, v] = seToLocal(z, w[0], w[1]); d.pos_x = Math.round(Math.min(z.x + z.w, Math.max(z.x, u))); d.pos_y = Math.round(Math.min(z.y + z.h, Math.max(z.y, v))); });
         _lCanvas.style.cursor = _lHandleCursor[h];
         seUpdateChipTooltip(null, null);
         seLayoutDraw(); return;
@@ -24469,7 +24477,7 @@ function seLayoutMouseUp(e) {
         _lCanvas.style.cursor = 'crosshair';
         seLayoutDraw(); seRenderPlaceList(); return;
     }
-    if (_lResize) { const rz = _lResize.zone; if (rz && rz.type === 'locker') { seLockerFit(rz); seRenderAssignPanel(rz); } seGrabMove(_lResize.G, true); _layoutDirty = true; _lResize = null; seLayoutDraw(); return; }
+    if (_lResize) { const rz = _lResize.zone; if (_lResize.ch) _lResize.ch.forEach(([d]) => seSaveVirtualItemPos(d)); if (rz && rz.type === 'locker') { seLockerFit(rz); seRenderAssignPanel(rz); } seGrabMove(_lResize.G, true); _layoutDirty = true; _lResize = null; seLayoutDraw(); return; }
     if (_lMove) {
         seZoneShift(_lMove.zone, _lMove.origX, _lMove.origY); seGrabMove(_lMove.G, true); _layoutDirty = true; _lMove = null;
         _lCanvas.style.cursor = 'grab';
@@ -25162,8 +25170,9 @@ function seLayoutDraw() {
     seDrawSeats2D(_lCtx);
     // zones — pass 2: resize handles
     _layoutZones.forEach(z => {
-        const isSel = z === _lSelected && !z.zr;
+        const isSel = z === _lSelected;
         if (isSel) {
+            _lCtx.save(); seZoneXform(_lCtx, z);
             const hpts = [
                 {x:z.x,       y:z.y      }, {x:z.x+z.w/2, y:z.y      }, {x:z.x+z.w,   y:z.y      },
                 {x:z.x+z.w,   y:z.y+z.h/2}, {x:z.x+z.w,   y:z.y+z.h  }, {x:z.x+z.w/2, y:z.y+z.h  },
@@ -25177,6 +25186,7 @@ function seLayoutDraw() {
                 _lCtx.arc(h.x, h.y, _lHR/2+1, 0, Math.PI*2);
                 _lCtx.fill(); _lCtx.stroke();
             });
+            _lCtx.restore();
         }
     });
     // drag preview (구역 편집 모드)
@@ -25419,7 +25429,7 @@ function seRenderAssignPanel(zone) {
                 ${seRotatable(zone) ? `<div style="display:flex;gap:4px;align-items:center;margin-bottom:6px;font-size:0.72rem;color:var(--se-muted)"><span style="min-width:44px">구역 각도</span>
                     <button style="${btn}" title="15° 왼쪽" onclick="seSetZoneRot('${zone.id}',-15)">↺</button><b style="min-width:34px;text-align:center;color:var(--se-text)">${zone.zr || 0}°</b><button style="${btn}" title="15° 오른쪽" onclick="seSetZoneRot('${zone.id}',15)">↻</button>
                     ${zone.zr ? `<button style="${btn}width:auto;padding:0 6px;font-size:11px" onclick="seSetZoneRot('${zone.id}',null)">0°</button>` : ''}</div>
-                    ${zone.zr ? '<div style="font-size:0.66rem;color:var(--se-muted);margin:-2px 0 6px">돌린 구역은 크기 조절이 안 돼요. 0°로 돌린 뒤 조절하세요.</div>' : ''}` : ''}
+` : ''}
                 ${!SE_DESK_T(T) && T !== 'entrance' && _layoutDisplays.some(d => d.pos_x != null && _lZoneOf(d) === zone) ? `<div style="display:flex;gap:4px;align-items:center;margin-bottom:8px;font-size:0.72rem;color:var(--se-muted)"><span style="min-width:44px">의자 방향</span>
                     <button style="${btn}" title="이 구역 의자 모두 15° 왼쪽으로" onclick="seZoneChairsRot('${zone.id}',-15)">↺</button><button style="${btn}" title="이 구역 의자 모두 15° 오른쪽으로" onclick="seZoneChairsRot('${zone.id}',15)">↻</button>
                     <button style="${btn}width:auto;padding:0 6px;font-size:11px" title="기본 방향으로" onclick="seZoneChairsRot('${zone.id}',null)">기본</button><span style="font-size:0.66rem">한꺼번에</span></div>` : ''}
