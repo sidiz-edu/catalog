@@ -23371,6 +23371,13 @@ function se3Key(pid) {
     let k = SE3_IDS.find(id => id === pid) || SE3_IDS.find(id => c.includes(nm(id)) || c.includes(nm(products[id]?.name)));
     return (_se3Key[pid] = k || null);
 }
+function seFront() {
+    const ent = _layoutZones.find(z => z.type === 'entrance'); if (!ent || !_layoutZones.length) return null;
+    let X0 = Infinity, Y0 = Infinity, X1 = -Infinity, Y1 = -Infinity;
+    _layoutZones.forEach(q => { X0 = Math.min(X0, q.x); Y0 = Math.min(Y0, q.y); X1 = Math.max(X1, q.x + q.w); Y1 = Math.max(Y1, q.y + q.h); });
+    const d = { b: Y1 - (ent.y + ent.h), t: ent.y - Y0, l: ent.x - X0, r: X1 - (ent.x + ent.w) };
+    return { side: Object.keys(d).sort((a, b) => d[a] - d[b])[0], X0, Y0, X1, Y1, cx: ent.x + ent.w / 2, cy: ent.y + ent.h / 2 };
+}
 function seDrawDesk2D(ctx, z) {
     ctx.save(); ctx.fillStyle = '#E2E8F0'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = Math.max(1, 1 / _lScale);
     if (z.type === 'desk') { const m = Math.min(z.w, z.h) * 0.06; ctx.fillRect(z.x + m, z.y + m, z.w - m * 2, z.h - m * 2); ctx.strokeRect(z.x + m, z.y + m, z.w - m * 2, z.h - m * 2); }
@@ -23431,7 +23438,7 @@ function se3Hide() { if (_se3 && _se3.wrap) _se3.wrap.style.display = 'none'; }
 function se3Size() { const { R, wrap } = _se3, w = wrap.clientWidth || 600, h = wrap.clientHeight || 400; R.setSize(w, h, false); se3Frustum(); }
 function se3Frustum() { const { cam, wrap } = _se3, asp = (wrap.clientWidth || 600) / (wrap.clientHeight || 400), v = _se3.span || 5;
     cam.left = -v * asp; cam.right = v * asp; cam.top = v; cam.bottom = -v; cam.updateProjectionMatrix(); }
-function se3Fit() { if (!_se3 || !_se3.ready) return; const { cam, ctl } = _se3, c = _se3.center || [0, 0], a = Math.PI / 4 + _l3dRot * Math.PI / 2, D = 60;
+function se3Fit() { if (!_se3 || !_se3.ready) return; const { cam, ctl } = _se3, c = _se3.center || [0, 0], F = seFront(), a = (F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] + Math.PI / 6 : Math.PI / 4) + _l3dRot * Math.PI / 2, D = 60;
     ctl.target.set(c[0], 0.4, c[1]); cam.position.set(c[0] + Math.sin(a) * D, D * 0.95, c[1] + Math.cos(a) * D); cam.zoom = 1; se3Frustum(); ctl.update(); se3Draw(); }
 function se3Turn() { const { cam, ctl } = _se3, t = ctl.target, d = cam.position.clone().sub(t); d.applyAxisAngle(new _se3.THREE.Vector3(0, 1, 0), Math.PI / 2); cam.position.copy(t).add(d); ctl.update(); se3Draw(); }
 function se3Model(key, cb) {
@@ -23466,6 +23473,13 @@ function se3Build() {
     _se3.center = [cx, cz]; _se3.span = Math.max(W, D) * 0.62;
     box(W, 0.02, D, cx, -0.01, cz, Mt('#FFFFFF'), false);
     const edge = Mt('#1F2937'); [[W, 0.06, 0.06, cx, 0.03, y0 * K], [W, 0.06, 0.06, cx, 0.03, y1 * K], [0.06, 0.06, D, x0 * K, 0.03, cz], [0.06, 0.06, D, x1 * K, 0.03, cz]].forEach(a => box(...a, edge, false));
+    const F = seFront();
+    if (F) { const fm = Mt('#003EFF'), o = 0.25, X0 = x0 * K, X1 = x1 * K, Y0 = y0 * K, Y1 = y1 * K;
+        const S = { b: [W, 0.02, 0.12, cx, 0.01, Y1 + o, F.cx * K, Y1 + o + 0.3], t: [W, 0.02, 0.12, cx, 0.01, Y0 - o, F.cx * K, Y0 - o - 0.3],
+                    l: [0.12, 0.02, D, X0 - o, 0.01, cz, X0 - o - 0.3, F.cy * K], r: [0.12, 0.02, D, X1 + o, 0.01, cz, X1 + o + 0.3, F.cy * K] }[F.side];
+        box(S[0], S[1], S[2], S[3], S[4], S[5], fm, false);
+        addLab('매장 앞 (입구)', [S[6], 0, S[7]], "background:#003EFF;color:#fff;font:900 12px 'Outfit',sans-serif;padding:3px 10px;border-radius:4px;");
+    } else addLab('출입문 구역을 놓으면 매장 앞쪽이 표시됩니다', [cx, 0, y1 * K + 0.5], 'color:#94A3B8;font:bold 11px sans-serif;');
     const { sun } = _se3, L = Math.max(W, D); sun.position.set(cx - L * 0.4, L * 1.2, cz + L * 0.7); sun.target.position.set(cx, 0, cz);
     Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, near: 0.1, far: L * 4 }); sun.shadow.camera.updateProjectionMatrix();
     const wallM = Mt('#CBD5E1', { transparent: true, opacity: 0.35, depthWrite: false }), stoM = Mt('#E5E7EB'), zf = Mt('#F5F8FF'), zf2 = Mt('#FCFCFD'), stf = Mt('#F1F5F9');
@@ -23485,11 +23499,13 @@ function se3Build() {
         addLab(z.label + (cnt ? ` (${cnt}EA)` : ''), [z.x * K + Math.min(w / 2, 0.9), h + 0.18, z.y * K + 0.1],
             `background:rgba(255,255,255,.92);padding:2px 8px;border-radius:4px;font:900 12px 'Outfit',sans-serif;color:${zoneInk(z)};`);
     });
+    const pano = _layoutZones.find(z => z.type === 'panorama'), FF = F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] : 0;
+    _se3.faceOf = (x, y) => pano ? Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y) : FF;
     const prevPhoto = _lPhoto; _lPhoto = true;
     const items = _layoutDisplays.filter(d => d.pos_x != null && d.pos_y != null).map(d => ({ d, v: seChipVisualPos(d) }));
     _lPhoto = prevPhoto;
     items.forEach(({ d, v }) => {
-        const g = new T.Group(); g.position.set(v.cx * K, 0, v.cy * K); g.rotation.y = -(d.rot || 0) * Math.PI / 180; g.userData.d = d; root.add(g); _se3.pick.push(g);
+        const g = new T.Group(); g.position.set(v.cx * K, 0, v.cy * K); g.userData.face = _se3.faceOf(v.cx, v.cy); g.rotation.y = g.userData.face - (d.rot || 0) * Math.PI / 180; g.userData.d = d; root.add(g); _se3.pick.push(g);
         const key = se3Key(d.product_id);
         const fallback = () => { const url = seProdImg(d.product_id); const s = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.45, 20), Mt('#CBD5E1')); s.position.y = 0.225; s.castShadow = true; g.add(s);
             if (url) new T.TextureLoader().setCrossOrigin('anonymous').load(url, tx => { tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx })); const a = tx.image.width / tx.image.height; sp.scale.set(0.7 * Math.min(1, a), 0.7 / Math.max(1, a), 1); sp.position.y = 0.42; g.remove(s); g.add(sp); se3Draw(); }); };
@@ -23505,7 +23521,7 @@ function se3Click(e) {
     const ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
     const hit = ray.intersectObjects(_se3.pick, true)[0]; if (!hit) return;
     let o = hit.object; while (o && !o.userData.d) o = o.parent; if (!o) return;
-    const d = o.userData.d; sePushUndo(); d.rot = ((d.rot || 0) + 45) % 360; o.rotation.y = -d.rot * Math.PI / 180;
+    const d = o.userData.d; sePushUndo(); d.rot = ((d.rot || 0) + 45) % 360; o.rotation.y = o.userData.face - d.rot * Math.PI / 180;
     seSaveVirtualItemPos(d); se3Draw();
 }
 function se3Draw() {
@@ -24133,6 +24149,15 @@ function seLayoutDraw() {
         const pad = 14;
         _lCtx.strokeStyle = '#1F2937'; _lCtx.lineWidth = Math.max(4, 3 / _lScale);
         _lCtx.strokeRect(x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2);
+        const F = seFront(), fs = Math.max(12, 13 / _lScale);
+        _lCtx.save(); _lCtx.font = `900 ${fs}px 'Outfit',sans-serif`; _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
+        if (F) {
+            const o = pad + fs * 1.2, P = { b: [F.cx, y1 + o, '▲ 매장 앞 (입구)'], t: [F.cx, y0 - o, '▼ 매장 앞 (입구)'], l: [x0 - o, F.cy, '매장 앞 ▶'], r: [x1 + o, F.cy, '◀ 매장 앞'] }[F.side];
+            const tw = _lCtx.measureText(P[2]).width + fs;
+            _lCtx.fillStyle = '#003EFF'; _lCtx.fillRect(P[0] - tw / 2, P[1] - fs * 0.8, tw, fs * 1.6);
+            _lCtx.fillStyle = '#fff'; _lCtx.fillText(P[2], P[0], P[1]);
+        } else { _lCtx.fillStyle = '#94A3B8'; _lCtx.fillText('출입문 구역을 놓으면 매장 앞쪽이 표시됩니다', (x0 + x1) / 2, y1 + pad + fs * 1.2); }
+        _lCtx.restore();
     }
     // dot grid
     _lCtx.fillStyle = 'rgba(99,115,150,0.10)';
