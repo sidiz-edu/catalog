@@ -23756,7 +23756,7 @@ function se3PutAt(d, x, y) {
     let zone = _layoutZones.find(z => z.id === d.zone_id), hit = se3ZoneAt(x, y);
     if (hit && hit !== zone) {
         if ((d.quantity || 1) > 1 && d.zone_id && d.pos_x != null) { alert('수량이 2개 이상인 전시품은 같은 구역 안에서만 옮길 수 있습니다.\n다른 구역으로 보내려면 평면도에서 구역을 바꿔 주세요.'); return false; }
-        zone = hit; d.zone_id = hit.id; _sb.from('store_displays').update({ zone_id: hit.id }).eq('id', d.id);
+        zone = hit; seAssignZone(d, hit);
     }
     if (!zone) { if (!hit) return false; zone = hit; }
     if (se3IsTier(zone) && se3Tier(zone).legacy && d.pos_y != null && d.zone_id === zone.id && hit === zone) y = d.pos_y; // 예전 선반형: 끌어도 단은 유지
@@ -24342,8 +24342,23 @@ function seSelectPlaceItem(vid) {
 }
 // 전시품 소속 구역 바꾸기 (수량 여러 개인 행은 같은 행 전체가 그 구역으로)
 function seAssignZone(d, z) {
-    _layoutDisplays.filter(v => v.id === d.id).forEach(v => { v.zone_id = z.id; });
-    if (String(d.id).length > 30) _sb.from('store_displays').update({ zone_id: z.id }).eq('id', d.id).then(() => {});
+    _layoutDisplays.filter(v => v.id === d.id).forEach(v => { v.zone_id = z.id; v.location = z.label; });
+    if (String(d.id).length > 30) _sb.from('store_displays').update({ zone_id: z.id, location: z.label }).eq('id', d.id).then(() => {});
+}
+// 배치도 ↔ 전시품 목록 연동: 놓인 자리의 구역을 전시품의 위치(location)로 맞춤
+function seSyncLocations() {
+    const N = t => String(t || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '').toLowerCase(), same = (a, b) => !!a && N(a) === N(b);
+    const rows = {}; _layoutDisplays.forEach(v => (rows[v.id] ||= []).push(v)); window._seLocConflicts = [];
+    Object.values(rows).forEach(vs => {
+        const d = vs[0]; if (d.sold) return; // 판매완료 행은 손대지 않음
+        let z = _layoutZones.find(q => q.id === d.zone_id && !SE_DESK_T(q.type));
+        if (!z) { const ps = vs.filter(v => v.pos_x != null && v.pos_y != null); if (!ps.length) return;
+            const zs = [...new Set(ps.map(v => se3ZoneAt(v.pos_x, v.pos_y)))]; if (zs.length !== 1 || !zs[0]) return; z = zs[0]; }
+        if (d.zone_id === z.id && d.location === z.label) return;
+        // 비어 있거나 같은 구역을 다르게 적은 경우, 또는 다른 구역 이름이 남아 있는 경우(구역에서 옮김)만 맞춤. 직접 적은 상세 위치는 유지
+        const ok = !d.location || same(d.location, z.label) || (d.zone_id === z.id && _layoutZones.some(q => q !== z && same(d.location, q.label)));
+        if (ok) seAssignZone(d, z); else if (d.zone_id !== z.id) window._seLocConflicts.push(`${d.product_id} | 적힌 위치: ${d.location} / 배치도: ${z.label}`);
+    });
 }
 // ── 배치 안 된 전시품 팝업 ──
 let _pickSel = new Set();
@@ -24921,11 +24936,11 @@ async function seLayoutLoadStore() {
         const normLoc = (d.location === '포커스존' ? '포커스존 (VP 존)' : d.location).replace(/\s+/g,'').toLowerCase();
         const z = _layoutZones.find(z => z.label.replace(/\s+/g,'').toLowerCase() === normLoc);
         if (z) {
-            _layoutDisplays.filter(v => v.id === d.id).forEach(v => v.zone_id = z.id);
-            _sb.from('store_displays').update({ zone_id: z.id }).eq('id', d.id);
+            seAssignZone(d, z);
         }
     });
 
+    seSyncLocations();
     // 최소 사이즈(30x30) 미달 공간 자동 보정 후 DB 저장 (world coord 기준)
     const needFix = _layoutZones.filter(z => z.w < 30 || z.h < 30);
     if (needFix.length > 0) {
@@ -24953,8 +24968,9 @@ async function seToggleDisplayZone(displayId, zoneId) {
     const d = _layoutDisplays.find(x => x.id === displayId);
     if (!d) return;
     const newZone = d.zone_id === zoneId ? null : zoneId;
-    const { error } = await _sb.from('store_displays').update({ zone_id: newZone }).eq('id', displayId);
-    if (!error) { d.zone_id = newZone; seRenderAssignPanel(_lSelected); seLayoutDraw(); }
+    const nz = _layoutZones.find(z => z.id === newZone);
+    const { error } = await _sb.from('store_displays').update({ zone_id: newZone, location: nz ? nz.label : null }).eq('id', displayId);
+    if (!error) { d.zone_id = newZone; d.location = nz ? nz.label : null; seRenderAssignPanel(_lSelected); seLayoutDraw(); }
 }
 
 function seRenderAssignPanel(zone) {
@@ -25070,6 +25086,7 @@ async function seLayoutSave() {
             }).eq('id', d.id);
         }
     }
+    seSyncLocations(); // 구역 이름이 바뀌었으면 전시품 위치도 맞춤
     _layoutDirty = false;
     alert('저장 완료!');
 }
