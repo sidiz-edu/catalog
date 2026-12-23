@@ -23500,12 +23500,15 @@ function se3Build() {
             `background:rgba(255,255,255,.92);padding:2px 8px;border-radius:4px;font:900 12px 'Outfit',sans-serif;color:${zoneInk(z)};`);
     });
     const pano = _layoutZones.find(z => z.type === 'panorama'), FF = F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] : 0;
-    _se3.faceOf = (x, y) => pano ? Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y) : FF;
+    let PW = 0; // 파노라마 안 의자: 파노라마 벽을 등지고 매장 안쪽을 봄
+    if (pano) { const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) };
+        PW = { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0]]; }
+    _se3.faceOf = (x, y, z) => !pano ? FF : z === pano ? PW : Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y);
     const prevPhoto = _lPhoto; _lPhoto = true;
     const items = _layoutDisplays.filter(d => d.pos_x != null && d.pos_y != null).map(d => ({ d, v: seChipVisualPos(d) }));
     _lPhoto = prevPhoto;
     items.forEach(({ d, v }) => {
-        const g = new T.Group(); g.position.set(v.cx * K, 0, v.cy * K); g.userData.face = _se3.faceOf(v.cx, v.cy); g.rotation.y = g.userData.face - (d.rot || 0) * Math.PI / 180; g.userData.d = d; root.add(g); _se3.pick.push(g);
+        const g = new T.Group(); g.position.set(v.cx * K, 0, v.cy * K); g.userData.face = _se3.faceOf(v.cx, v.cy, _lZoneOf(d)); g.rotation.y = g.userData.face - (d.rot || 0) * Math.PI / 180; g.userData.d = d; root.add(g); _se3.pick.push(g);
         const key = se3Key(d.product_id);
         const fallback = () => { const url = seProdImg(d.product_id); const s = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.45, 20), Mt('#CBD5E1')); s.position.y = 0.225; s.castShadow = true; g.add(s);
             if (url) new T.TextureLoader().setCrossOrigin('anonymous').load(url, tx => { tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx })); const a = tx.image.width / tx.image.height; sp.scale.set(0.7 * Math.min(1, a), 0.7 / Math.max(1, a), 1); sp.position.y = 0.42; g.remove(s); g.add(sp); se3Draw(); }); };
