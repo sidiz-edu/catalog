@@ -23426,21 +23426,29 @@ function se3Show() {
             R.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, e.button]; });
             R.domElement.addEventListener('pointerup', e => { if (down && down[2] === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) se3Click(e); down = null; });
             R.domElement.addEventListener('contextmenu', e => e.preventDefault());
-            new ResizeObserver(() => { se3Size(); se3Draw(); }).observe(ov);
-            document.getElementById('se3Msg').textContent = '드래그: 돌려보기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 클릭: 방향·색상 바꾸기(바로 저장)';
+            ctl.addEventListener('start', () => { _se3.moved = true; });
+            new ResizeObserver(() => { se3Size(); if (!_se3.moved) se3Fit(); else se3Draw(); }).observe(ov);
+            document.getElementById('se3Msg').textContent = '드래그: 돌려보기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 클릭: 방향·색상 바꾸기(바로 저장) · 확대하면 제품 이름이 보입니다';
             se3Build(); se3Fit();
         }).catch(err => { console.warn('3D 불러오기 실패', err); ov.remove(); _se3 = false; seLayoutDraw(); });
         return;
     }
     _se3.wrap.style.display = '';
-    if (_se3.ready) { se3Build(); se3Size(); se3Draw(); }
+    if (_se3.ready) { se3Build(); se3Size(); _se3.moved = false; se3Fit(); }
 }
 function se3Hide() { if (_se3 && _se3.wrap) _se3.wrap.style.display = 'none'; }
 function se3Size() { const { R, wrap } = _se3, w = wrap.clientWidth || 600, h = wrap.clientHeight || 400; R.setSize(w, h, false); se3Frustum(); }
 function se3Frustum() { const { cam, wrap } = _se3, asp = (wrap.clientWidth || 600) / (wrap.clientHeight || 400), v = _se3.span || 5;
     cam.left = -v * asp; cam.right = v * asp; cam.top = v; cam.bottom = -v; cam.updateProjectionMatrix(); }
 function se3Fit() { if (!_se3 || !_se3.ready) return; const { cam, ctl } = _se3, c = _se3.center || [0, 0], F = seFront(), a = (F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] + Math.PI / 6 : Math.PI / 4) + _l3dRot * Math.PI / 2, D = 60;
-    ctl.target.set(c[0], 0.4, c[1]); cam.position.set(c[0] + Math.sin(a) * D, D * 0.95, c[1] + Math.cos(a) * D); cam.zoom = 1; se3Frustum(); ctl.update(); se3Draw(); }
+    ctl.target.set(c[0], 0.4, c[1]); cam.position.set(c[0] + Math.sin(a) * D, D * 0.95, c[1] + Math.cos(a) * D); cam.zoom = 1; se3Frustum(); ctl.update();
+    const B = _se3.bounds; if (B) { cam.updateMatrixWorld(); const T = _se3.THREE, v = new T.Vector3(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (const x of [B[0], B[2]]) for (const z of [B[1], B[3]]) for (const y of [0, 1.4]) { v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+        cam.zoom = Math.min((cam.right - cam.left) / (x1 - x0), (cam.top - cam.bottom) / (y1 - y0)) * 0.94;
+        const t0 = ctl.target.clone(), tz = t0.clone().applyMatrix4(cam.matrixWorldInverse).z, t1 = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, tz).applyMatrix4(cam.matrixWorld);
+        cam.position.add(t1.clone().sub(t0)); ctl.target.copy(t1);
+        cam.updateProjectionMatrix(); ctl.update(); }
+    se3Draw(); }
 function se3Turn() { const { cam, ctl } = _se3, t = ctl.target, d = cam.position.clone().sub(t); d.applyAxisAngle(new _se3.THREE.Vector3(0, 1, 0), Math.PI / 2); cam.position.copy(t).add(d); ctl.update(); se3Draw(); }
 function se3Model(key, cb) {
     const M = _se3.models; if (M[key]) return cb(M[key]);
@@ -23463,7 +23471,7 @@ function se3Build() {
     if (_se3.root) { S.remove(_se3.root); _se3.root.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
     const root = new T.Group(); _se3.root = root; S.add(root); _se3.pick = [];
     const lab = document.getElementById('se3Lab'); lab.innerHTML = ''; _se3.labels = [];
-    const addLab = (txt, p, css) => { const e = document.createElement('div'); e.textContent = txt; e.style.cssText = 'position:absolute;transform:translate(-50%,-50%);white-space:nowrap;' + css; lab.appendChild(e); _se3.labels.push({ e, p: new T.Vector3(...p) }); };
+    const addLab = (txt, p, css) => { const tag = css.startsWith('TAG'); if (tag) css = css.slice(3); const e = document.createElement('div'); e.textContent = txt; e.style.cssText = 'position:absolute;transform:translate(-50%,-50%);white-space:nowrap;' + css; lab.appendChild(e); _se3.labels.push({ e, p: new T.Vector3(...p), tag }); };
     const Mt = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
     const box = (w, h, d, x, y, z, m, sh = true) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = sh; b.receiveShadow = true; root.add(b); return b; };
     if (!_layoutZones.length) { se3Draw(); return; }
@@ -23471,7 +23479,7 @@ function se3Build() {
     _layoutZones.forEach(z => { x0 = Math.min(x0, z.x); y0 = Math.min(y0, z.y); x1 = Math.max(x1, z.x + z.w); y1 = Math.max(y1, z.y + z.h); });
     const pad = 14; x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
     const cx = (x0 + x1) / 2 * K, cz = (y0 + y1) / 2 * K, W = (x1 - x0) * K, D = (y1 - y0) * K;
-    _se3.center = [cx, cz]; _se3.span = Math.max(W, D) * 0.62;
+    _se3.center = [cx, cz]; _se3.span = Math.max(W, D) * 0.62; _se3.bounds = [x0 * K, y0 * K, x1 * K, y1 * K];
     box(W, 0.02, D, cx, -0.01, cz, Mt('#FFFFFF'), false);
     const edge = Mt('#1F2937'); [[W, 0.06, 0.06, cx, 0.03, y0 * K], [W, 0.06, 0.06, cx, 0.03, y1 * K], [0.06, 0.06, D, x0 * K, 0.03, cz], [0.06, 0.06, D, x1 * K, 0.03, cz]].forEach(a => box(...a, edge, false));
     const F = seFront();
@@ -23525,7 +23533,7 @@ function se3Build() {
         if (key) se3Model(key, m => { if (_se3.root !== root) return; if (!m) return fallback(); g.userData.m = m.clone(); g.add(g.userData.m); se3Paint(g); se3Draw(); }); else fallback();
         const nm = seEnName((SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name || '');
         const zone = _lZoneOf(d), col = ZONE_KEY[zone && zone.type] ? '#003EFF' : '#374151';
-        addLab(nm, [v.cx * K, 0, v.cy * K + 0.42], `background:${col};opacity:.86;color:#fff;font:bold 10px sans-serif;padding:1px 5px;border-radius:3px;`);
+        addLab(nm, [v.cx * K, 0, v.cy * K + 0.42], `TAG`+ `background:${col};opacity:.86;color:#fff;font:bold 10px sans-serif;padding:1px 5px;border-radius:3px;`);
     });
     se3Draw();
 }
@@ -23598,7 +23606,8 @@ function se3Draw() {
     if (_se3._raf) return;
     _se3._raf = requestAnimationFrame(() => { _se3._raf = 0; const { R, S, cam } = _se3; R.render(S, cam);
         const w = _se3.wrap.clientWidth, h = _se3.wrap.clientHeight;
-        (_se3.labels || []).forEach(({ e, p }) => { const q = p.clone().project(cam); e.style.left = (q.x + 1) / 2 * w + 'px'; e.style.top = (1 - q.y) / 2 * h + 'px'; }); });
+        const ppm = h * cam.zoom / (cam.top - cam.bottom), showTag = ppm > 55;
+        (_se3.labels || []).forEach(({ e, p, tag }) => { if (tag) { e.style.display = showTag ? '' : 'none'; if (!showTag) return; } const q = p.clone().project(cam); e.style.left = (q.x + 1) / 2 * w + 'px'; e.style.top = (1 - q.y) / 2 * h + 'px'; }); });
 }
 function seSetZoneHeight(id, v) {
     const z = _layoutZones.find(q => q.id === id); if (!z) return;
