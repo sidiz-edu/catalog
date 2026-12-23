@@ -23382,7 +23382,9 @@ function se3Key(pid) {
     if (pid in _se3Key) return _se3Key[pid];
     const nm = x => String(x || '').toLowerCase().replace(/세대|[\s_&\-()]/g, '');
     const c = [nm(pid), nm(seEnName(pid))];
-    let k = SE3_IDS.find(id => id === pid) || SE3_IDS.find(id => c.includes(nm(id)) || c.includes(nm(products[id]?.name)));
+    // 이름이 다른 같은 의자 (AIR=메시 등판 사양, 전시분해=분해 전시품)
+    const AL = { t202: 't20', t50air2: 't50gen2', t50air: 't50', t60air: 't60', t50전시분해: 't50', ringo링고: 'ringo2', ringo: 'ringo2' };
+    let k = SE3_IDS.find(id => id === pid) || SE3_IDS.find(id => c.includes(nm(id)) || c.includes(nm(products[id]?.name))) || AL[c[0]] || AL[c[1]];
     return (_se3Key[pid] = k || null);
 }
 function seFront() {
@@ -23451,6 +23453,13 @@ function sePanoInfo() { // 시팅 파노라마: 붙은 외벽 쪽(side)과 안�
     const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) }, cand = pano.w >= pano.h ? ['t', 'b'] : ['l', 'r'], F = seFront(), opp = F && { t: 'b', b: 't', l: 'r', r: 'l' }[F.side];
     const side = cand.includes(opp) ? opp : cand.sort((a, b) => dd[a] - dd[b])[0]; // LED는 매장 앞(입구)을 바라보게, 아니면 긴 변 쪽 외벽
     return { pano, side, PW: { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[side] };
+}
+// 파노라마 의자 자리: LED를 등지고 바 책상 바로 앞 (SE가 바에서 업무). 가로 위치는 그대로, 깊이만 바 앞으로
+function sePanoSeat(x, y) {
+    const P = sePanoInfo(); if (!P || !_se3 || !_se3.sc) return [x, y];
+    const z = P.pano, K = 0.01 * _se3.sc, horiz = P.side === 't' || P.side === 'b';
+    const dz = (horiz ? z.h : z.w) * K - 0.1, bz = Math.min(Math.max(1.3, dz - 0.4), dz - 0.3), d = Math.max(0.5, bz - 0.62) / K;
+    return { t: [x, z.y + 10 + d], b: [x, z.y + z.h - 10 - d], l: [z.x + 10 + d, y], r: [z.x + z.w - 10 - d, y] }[P.side];
 }
 const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
 function seFaceOf(x, y, z) { // 의자 기본 방향 (각도: 평면도 +y를 0으로, +x쪽이 +90°)
@@ -23708,7 +23717,7 @@ function se3Build() {
     _lPhoto = prevPhoto;
     items.forEach(({ d, v }) => {
         const zt = _lZoneOf(d), tier = se3IsTier(zt) ? se3Tier(zt) : null, lvl = tier ? tier.lvl(d) : 0;
-        const sp = tier ? seShelfPt(zt, v.cx) : [v.cx, v.cy];
+        const sp = tier ? seShelfPt(zt, v.cx) : zt && zt.type === 'panorama' ? sePanoSeat(v.cx, v.cy) : [v.cx, v.cy];
         const g = new T.Group(); g.position.set(sp[0] * K, tier ? lvl * tier.ls + 0.02 : 0, sp[1] * K); g.userData.face = _se3.faceOf(v.cx, v.cy, _lZoneOf(d)) - (tier && zt.shelf ? seShelfGeom(zt).a : 0); g.rotation.y = g.userData.face - (d.rot || 0) * Math.PI / 180; g.userData.d = d; root.add(g); _se3.pick.push(g);
         const key = se3Key(d.product_id);
         const fallback = () => { const url = seProdImg(d.product_id); const s = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.45, 20), Mt('#CBD5E1')); s.position.y = 0.225; s.castShadow = true; g.add(s);
