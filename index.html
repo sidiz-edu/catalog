@@ -24937,7 +24937,13 @@ function seLayoutRefreshPalette() {
     if (C1 && ob) ob.insertAdjacentElement('afterend', C1);
     if (desc) { desc.textContent = _lDrawArmed ? '✏️ ' + _lActiveType.label + ' 그리는 중 — 평면도 빈 곳을 드래그하세요' : ''; desc.style.display = _lDrawArmed ? '' : 'none'; }
 }
-function seZoneCardOpen(t) { _lCardType = _lCardType === t ? null : t; _lDrawArmed = false; seLayoutRefreshPalette(); }
+function seZoneCardOpen(t) { // 놓인 구역이 있으면 카드 없이 바로 선택(여러 개면 누를 때마다 다음), 없으면 그리기 카드
+    const list = _layoutZones.filter(z => z.type === t);
+    if (list.length && !_lViewOnly) { const z = list[(list.indexOf(_lSelected) + 1) % list.length]; _lCardType = null; _lDrawArmed = false; seSelectOnly(z);
+        if (!_l3D) { const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr, [cx, cy] = seToWorld(z, z.x + z.w / 2, z.y + z.h / 2), [x0, y0] = [Math.min(...seCorners(z).map(q => q[0])), Math.min(...seCorners(z).map(q => q[1]))];
+            if (cx * _lScale + _lPanX < 40 || cx * _lScale + _lPanX > W - 40 || cy * _lScale + _lPanY < 60 || cy * _lScale + _lPanY > H - 40) { _lPanX = W / 2 - cx * _lScale; _lPanY = H / 2 - cy * _lScale; seUpdateZoomLabel(); } }
+        seRenderAssignPanel(z); seLayoutRefreshPalette(); seRedraw(); return; }
+    _lCardType = _lCardType === t ? null : t; _lDrawArmed = false; seLayoutRefreshPalette(); }
 function seZoneCardRender() {
     const C = document.getElementById('seZoneCard'); if (!C) return;
     const zt = ZONE_TYPES.find(z => z.type === _lCardType); if (!zt) { C.style.display = 'none'; return; }
@@ -24945,7 +24951,7 @@ function seZoneCardRender() {
     const cnt = z => _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === z).reduce((t, d) => t + 1, 0);
     const b = (t, js, main) => `<button onclick="${js}" style="padding:3px 8px;font-size:11px;border-radius:6px;cursor:pointer;border:1px solid ${main ? zt.color : '#CBD5E1'};background:${main ? zt.color : '#fff'};color:${main ? '#fff' : '#334155'};font-weight:600">${t}</button>`;
     const rows = list.map(z => `<div style="padding:5px 0;border-top:1px dashed #E2E8F0">
-        <div style="font-size:11.5px;margin-bottom:4px"><b>${z.label || zt.label}</b><br><span style="color:#64748B">${Math.round(z.w)}×${Math.round(z.h)}cm${SE_DESK_T(z.type) ? '' : ` · 전시품 ${cnt(z)}개`}</span></div>
+        <div style="font-size:11.5px;margin-bottom:4px"><b>${z.label || zt.label}</b><br><span style="color:#64748B">${Math.round(z.w * seFitScale())}×${Math.round(z.h * seFitScale())}cm${SE_DESK_T(z.type) ? '' : ` · 전시품 ${cnt(z)}개`}</span></div>
         <div style="display:flex;gap:4px">${b('✏️', `seRenameZone('${z.id}')`, false)}${b(_lSelected === z ? '선택됨' : '이 구역 선택', `seSelectZone('${z.id}')`, _lSelected !== z)}</div></div>`).join('');
     C.style.cssText = `display:block;background:#fff;margin:2px 0 8px 6px;border:1px solid #E2E8F0;border-left:3px solid ${zt.color};border-radius:6px;padding:8px 9px;font-size:11.5px;color:#1F2937;`;
     C.innerHTML = `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
@@ -25944,6 +25950,7 @@ function seDrawDims(c, z) {
 { const B3 = se3Build; se3Build = function () { B3(); seZoneBarUpdate(); }; }
 
 // ── 떠 있는 도구막대 ──
+const n_key = L => L.map(z => Math.round(z.w) + 'x' + Math.round(z.h) + ':' + _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === z).length).join();
 function seZoneBarUpdate() {
     const W = document.getElementById('seLayoutCanvasWrap'); if (!W || !_lCanvas || !_lCanvas.isConnected) return;
     let B = document.getElementById('seZoneBar'); if (!B) { B = document.createElement('div'); B.id = 'seZoneBar'; B.onpointerdown = e => e.stopPropagation(); W.appendChild(B); }
@@ -25965,9 +25972,12 @@ function seZoneBarUpdate() {
     } else if (L.length && !_lWallMode) {
         const z = L[0], one = L.length === 1; key = L.map(q => q.id).join() + (z.zr || 0) + _lViewOnly;
         if (_lViewOnly) { const n = _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === z).length; html = `<span class="nm" style="color:#fff">${seH(seZName(z))}${SE_DESK_T(z.type) ? '' : ` · 전시품 ${n}개`}</span>`; }
-        else html = `<span class="nm">${one ? seH(seZName(z)) : `${L.length}개 선택`}</span>`
+        else { const cs = seFitScale(), n = _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === z).length, multi = ['custom', 'muuve_vp', 'ldlw', 'kids'].includes(z.type) || SE_DESK_T(z.type);
+            html = `<span class="nm">${one ? seH(seZName(z)) : `${L.length}개 선택`}</span>`
+            + (one ? `<span class="nm" style="font-weight:400;opacity:.8;padding-left:0">${Math.round(z.w * cs)}×${Math.round(z.h * cs)}cm${SE_DESK_T(z.type) ? '' : ` · 전시품 ${n}개`}</span>` + sp : '')
             + (one && seRotatable(z) ? btn('↺', `seSetZoneRot('${z.id}',-15)`, '왼쪽으로 15° (Shift+R)') + btn('↻', `seSetZoneRot('${z.id}',15)`, '오른쪽으로 15° (R)') + sp : '')
-            + btn('⧉', 'seDup()', '복제 (Ctrl+D)') + (one ? btn('✏️', `seRenameZone('${z.id}')`, '이름 바꾸기') : '') + sp + btn('🗑', 'seDelSel()', '삭제 (Delete)');
+            + btn('⧉', 'seDup()', '복제 (Ctrl+D)') + (one ? btn('✏️', `seRenameZone('${z.id}')`, '이름 바꾸기') : '') + (one && multi ? btn('＋', `seClearSel();seZoneStartDraw('${z.type}')`, '같은 종류 하나 더 그리기') : '') + sp + btn('🗑', 'seDelSel()', '삭제 (Delete)'); }
+        key += n_key(L);
         anchor = L.flatMap(q => seCorners(q));
     }
     if (!html || dragging) { B.style.display = 'none'; return; }
@@ -25978,7 +25988,7 @@ function seZoneBarUpdate() {
     if (_l3D) { x = (ww - bw) / 2; y = 8; }
     else { const X = anchor.map(a => a[0] * _lScale + _lPanX), Y = anchor.map(a => a[1] * _lScale + _lPanY);
         x = (Math.min(...X) + Math.max(...X)) / 2 - bw / 2; y = Math.min(...Y) - bh - (L.length === 1 && seRotatable(L[0]) && !_lWallMode && !_lViewOnly ? 46 : 12);
-        if (y < 4) y = Math.max(...Y) + 30; }
+        if (y < 4) { y = Math.max(...Y) + 12; if (y + bh > wh - 4) y = 4; } }
     B.style.left = Math.max(4, Math.min(ww - bw - 4, x)) + 'px'; B.style.top = Math.max(4, Math.min(wh - bh - 4, y)) + 'px';
 }
 
