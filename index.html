@@ -23321,7 +23321,7 @@ function seLayoutDraw3D() {
     _lPhoto = prevPhoto;
     chairs.sort((a, b) => a.dep - b.dep).forEach(({ d, v }) => {
         const [fx, fy] = P(v.cx, v.cy, 0), cw = v.chipW * S * 0.95, ch = cw * 1.15, x0 = fx - cw / 2, y0 = fy - ch;
-        ctx.fillStyle = 'rgba(15,23,42,0.14)'; ctx.beginPath(); ctx.ellipse(fx, fy, cw * 0.5, cw * 0.17, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(15,23,42,0.14)'; ctx.beginPath(); ctx.ellipse(fx, fy, Math.abs(cw) * 0.5, Math.abs(cw) * 0.17, 0, 0, Math.PI * 2); ctx.fill();
         const zone = _lZoneOf(d), color = ZONE_KEY[zone && zone.type] ? '#003EFF' : '#374151';
         ctx.save(); ctx.shadowColor = 'rgba(15,23,42,0.2)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(x0, y0, cw, ch, 5); ctx.fill(); ctx.restore();
@@ -23433,7 +23433,7 @@ function sePanoInfo() { // 시팅 파노라마: 붙은 외벽 쪽(side)과 안�
     const pano = _layoutZones.find(z => z.type === 'panorama'); if (!pano) return null;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     _layoutZones.forEach(z => { x0 = Math.min(x0, z.x); y0 = Math.min(y0, z.y); x1 = Math.max(x1, z.x + z.w); y1 = Math.max(y1, z.y + z.h); });
-    const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) }, side = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0];
+    const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) }, side = (pano.w >= pano.h ? ['t', 'b'] : ['l', 'r']).sort((a, b) => dd[a] - dd[b])[0]; // 긴 변 쪽 벽에 LED
     return { pano, side, PW: { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[side] };
 }
 const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
@@ -23628,8 +23628,7 @@ function se3Build() {
     });
     const pano = _layoutZones.find(z => z.type === 'panorama'), FF = F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] : 0;
     let PW = 0; // 파노라마 안 의자: 파노라마 벽을 등지고 매장 안쪽을 봄
-    if (pano) { const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) };
-        const side = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0];
+    if (pano) { const side = sePanoInfo().side;
         PW = { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[side];
         // 대형 LED 스크린: 파노라마 벽 쪽에 세움
         const horiz = side === 't' || side === 'b', L = (horiz ? pano.w : pano.h) * 0.9 * K, SH = Math.min(2.4, Math.max(1.2, L * 0.28)), y0s = 0.25;
