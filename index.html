@@ -23379,6 +23379,38 @@ function seFront() {
     const d = { b: Y1 - (ent.y + ent.h), t: ent.y - Y0, l: ent.x - X0, r: X1 - (ent.x + ent.w) };
     return { side: Object.keys(d).sort((a, b) => d[a] - d[b])[0], X0, Y0, X1, Y1, cx: ent.x + ent.w / 2, cy: ent.y + ent.h / 2 };
 }
+// 평면도에 3D와 같은 가구 그리기 (피팅존 책상, 파노라마 LED·바, 선반 칸)
+function seDrawFurn2D(ctx, z) {
+    const sc = seFitScale(), lw = Math.max(1, 1 / _lScale);
+    const rot = (cx, cy, th, fn) => { ctx.save(); const c = Math.cos(th), s = Math.sin(th); ctx.transform(c, -s, s, c, cx, cy); fn(); ctx.restore(); };
+    ctx.save(); ctx.lineWidth = lw;
+    if (z.type === 'fitting' && !seTriFit(z)) {
+        const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf, W = 120 / sc, D = 65 / sc;
+        for (let i = 0; i < gc; i++) for (let j = 0; j < gf; j++) {
+            const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, th = seFaceOf(x, y, z), dd = Math.min(65 / sc, Math.min(cw, ch) * 0.35);
+            rot(x + Math.sin(th) * dd, y + Math.cos(th) * dd, th, () => {
+                ctx.fillStyle = '#D9DCE1'; ctx.strokeStyle = '#8A9099'; ctx.fillRect(-W / 2, -D / 2, W, D); ctx.strokeRect(-W / 2, -D / 2, W, D);
+                ctx.fillStyle = '#4B5563'; ctx.fillRect(-12 / sc, -D / 2 + 4 / sc, 24 / sc, 4 / sc); });
+        }
+    }
+    const P = z.type === 'panorama' && sePanoInfo();
+    if (P) {
+        const horiz = P.side === 't' || P.side === 'b', L = (horiz ? z.w : z.h) * 0.9, dz = (horiz ? z.h : z.w) - 10 / sc, bz = Math.max(130 / sc, dz - 40 / sc);
+        const ox = { t: z.x + z.w / 2, b: z.x + z.w / 2, l: z.x + 10, r: z.x + z.w - 10 }[P.side], oy = { t: z.y + 10, b: z.y + z.h - 10, l: z.y + z.h / 2, r: z.y + z.h / 2 }[P.side];
+        rot(ox, oy, P.PW, () => {
+            ctx.fillStyle = '#111827'; ctx.fillRect(-L / 2, -4, L, 8);
+            ctx.fillStyle = '#7d776f'; ctx.fillRect(-L * 0.425, bz - 30 / sc, L * 0.85, 60 / sc);
+ });
+    }
+    if (se3IsTier(z)) {
+        const S = se3Tier(z), y0 = z.y + z.h / 2 - Math.min(z.h, 70 / sc) / 2, hh = Math.min(z.h, 70 / sc);
+        ctx.strokeStyle = '#8A9099'; ctx.fillStyle = 'rgba(203,213,225,.35)'; ctx.fillRect(z.x, y0, z.w, hh); ctx.strokeRect(z.x, y0, z.w, hh);
+        for (let k = 1; k < S.c; k++) { const xx = z.x + k * z.w / S.c; ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y0 + hh); ctx.stroke(); }
+        ctx.fillStyle = '#475569'; ctx.font = `700 ${Math.max(9, 10 / _lScale)}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`선반 ${S.c}열×${S.gf}단`, z.x + z.w - 4, z.y + z.h - 3);
+    }
+    ctx.restore();
+}
 function seDrawDesk2D(ctx, z) {
     ctx.save(); ctx.fillStyle = '#E2E8F0'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = Math.max(1, 1 / _lScale);
     if (z.type === 'desk') { const m = Math.min(z.w, z.h) * 0.06; ctx.fillRect(z.x + m, z.y + m, z.w - m * 2, z.h - m * 2); ctx.strokeRect(z.x + m, z.y + m, z.w - m * 2, z.h - m * 2); }
@@ -23392,6 +23424,26 @@ function seDrawDesk2D(ctx, z) {
 const SE3_TRI_FIT = ['suwon', 'cheongju'];
 const seTriFit = z => z && z.type === 'fitting' && SE3_TRI_FIT.includes(_layoutStore);
 const seTriFitZone = z => { const m = Math.min(90, Math.min(z.w, z.h) * 0.18); return { type: 'desk_tri', x: z.x + m, y: z.y + m, w: z.w - m * 2, h: z.h - m * 2 }; };
+// ── 3D·평면도 공통 기준 ──
+function seFitScale() { // 피팅존 한 칸이 230cm 이상 되도록 바닥 배율 (가구 크기·높이는 그대로)
+    return Math.min(4, Math.max(1, ..._layoutZones.filter(z => z.type === 'fitting' && !seTriFit(z)).map(z => {
+        const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3); return Math.max(230 / (z.w / gc), 230 / ((z.h - GH) / gf)); })));
+}
+function sePanoInfo() { // 시팅 파노라마: 붙은 외벽 쪽(side)과 안쪽을 보는 각도(PW)
+    const pano = _layoutZones.find(z => z.type === 'panorama'); if (!pano) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    _layoutZones.forEach(z => { x0 = Math.min(x0, z.x); y0 = Math.min(y0, z.y); x1 = Math.max(x1, z.x + z.w); y1 = Math.max(y1, z.y + z.h); });
+    const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) }, side = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0];
+    return { pano, side, PW: { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[side] };
+}
+const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
+function seFaceOf(x, y, z) { // 의자 기본 방향 (각도: 평면도 +y를 0으로, +x쪽이 +90°)
+    if (seTriFit(z)) { const I = se3Inc(se3TriPts(seTriFitZone(z))); return Math.atan2(I[0] - x, I[1] - y); }
+    const P = sePanoInfo();
+    if (!P) { const F = seFront(); return F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] : 0; }
+    if (z === P.pano) return P.PW;
+    return SE3_ANGLED.includes(_layoutStore) ? Math.atan2(P.pano.x + P.pano.w / 2 - x, P.pano.y + P.pano.h / 2 - y) : P.PW + Math.PI;
+}
 const seExtra = d => ({ ...(d.tier ? { t: d.tier } : {}), ...(d.rot ? { r: d.rot } : {}), ...(d.col ? { c: d.col } : {}), ...(d.frm ? { f: d.frm } : {}) });
 // 선반: 구역에 따로 넣은 선반(열·단·단높이) 또는 예전 '선반형' 그리드(평면도의 행 = 단, 맨 위 행 = 맨 위 단)
 const se3IsTier = z => !!(z && (z.shelf || (z.grid_type === 'tier' && (z.grid_floors || 1) > 1)));
@@ -23528,8 +23580,7 @@ function se3TriGeo(z) {
 }
 function se3Build() {
     // 배율: 피팅존 한 칸이 230cm 이상 되도록 바닥 전체를 늘림 (가구 크기·벽 높이는 그대로)
-    _se3.sc = Math.min(4, Math.max(1, ..._layoutZones.filter(z => z.type === 'fitting' && !seTriFit(z)).map(z => {
-        const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3); return Math.max(230 / (z.w / gc), 230 / ((z.h - GH) / gf)); })));
+    _se3.sc = seFitScale();
     const { THREE: T, S } = _se3, K = 0.01 * _se3.sc;
     if (_se3.root) { S.remove(_se3.root); _se3.root.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
     const root = new T.Group(); _se3.root = root; S.add(root); _se3.pick = [];
@@ -23601,8 +23652,7 @@ function se3Build() {
         part(LB, 0.86, 0.6, 0.08 + 0.43, '#7d776f');
         part(LB + 0.04, 0.05, 0.66, 0.965, '#9a948b', 0.5);
     }
-    const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
-    _se3.faceOf = (x, y, z) => seTriFit(z) ? (() => { const tz = seTriFitZone(z), I = se3Inc(se3TriPts(tz)); return Math.atan2(I[0] - x, I[1] - y); })() : !pano ? FF : z === pano ? PW : SE3_ANGLED.includes(_layoutStore) ? Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y) : PW + Math.PI;
+    _se3.faceOf = seFaceOf;
     // 피팅존: 칸마다 1인 모션 데스크 자동 배치 (의자 앞, 의자를 마주 봄)
     _layoutZones.filter(seTriFit).forEach(z => se3TriGeo(seTriFitZone(z)).forEach(([g, c]) => { const m = new T.Mesh(g, Mt(c, { roughness: 0.55 })); m.castShadow = m.receiveShadow = true; root.add(m); }));
     _layoutZones.filter(z => z.type === 'fitting' && !seTriFit(z)).forEach(z => {
@@ -24408,6 +24458,7 @@ function seLayoutDraw() {
         }
         if (SE_DESK_T(z.type)) seDrawDesk2D(_lCtx, z);
         else if (seTriFit(z)) seDrawDesk2D(_lCtx, seTriFitZone(z));
+        seDrawFurn2D(_lCtx, z);
         if (z.type === 'entrance') {
             // 출입문: 점선 경계 + 문 열림 호
             _lCtx.setLineDash([4, 3]);
