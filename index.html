@@ -22738,7 +22738,7 @@ async function seSubmitEdit() {
         const at = document.getElementById('seEditExitAt').value;
         const buyer = !!SE_EXIT[exitKind]?.buyer;
         Object.assign(updates, {
-            sold: true, exit_type: exitKind,
+            sold: true, exit_type: exitKind, location: null, zone_id: null, // 판매완료는 매장 위치 없음 (배치도 자리는 남겨 두어 되돌리면 복구)
             sold_at: at ? new Date(at).toISOString() : new Date().toISOString(),
             exit_note: document.getElementById('seEditExitNote').value.trim() || null,
             buyer_name:  buyer ? (document.getElementById('seEditBuyerName').value.trim() || null) : null,
@@ -22848,7 +22848,7 @@ async function seAddDisplay() {
         const saleNote      = document.getElementById('seAddSaleNote').value.trim() || null;
         const record = { store_id: storeId, product_id: productId, display_since: date || null, memo,
               updated_by: updater, updated_at: new Date().toISOString(),
-              sku, color_code: colorCode, quantity, location: location || null, purpose, sold,
+              sku, color_code: colorCode, quantity, location: sold ? null : (location || null), purpose, sold,
               grade, consumer_price: consumerPrice, sale_note: saleNote };
         if (imageUrls.length) {
             record.image_url = imageUrls[0];
@@ -23950,7 +23950,7 @@ function seChipScale(vid, delta) {
     if (!d) return;
     const newScale = Math.round(Math.max(0.6, Math.min(3.0, (d.chip_scale || 1) + delta)) * 10) / 10;
     _layoutDisplays.filter(x => x.id === d.id).forEach(x => x.chip_scale = newScale);
-    _sb.from('store_displays').update({ chip_scale: newScale }).eq('id', d.id);
+    _sb.from('store_displays').update({ chip_scale: newScale }).eq('id', d.id).then(seSaveErr);
     seLayoutDraw(); seRenderPlaceList();
 }
 
@@ -24297,15 +24297,20 @@ function seSaveVirtualItemPos(vItem) {
         const up = { pos_x: vItem.pos_x, pos_y: vItem.pos_y };
         const ex = seExtra(vItem), has = Object.keys(ex).length > 0;
         if (has || vItem._hadRot) { up.positions_json = has ? JSON.stringify([{ x: vItem.pos_x, y: vItem.pos_y, ...ex }]) : null; vItem._hadRot = has; }
-        _sb.from('store_displays').update(up).eq('id', baseId);
+        _sb.from('store_displays').update(up).eq('id', baseId).then(seSaveErr); // then이 있어야 실제로 요청이 나감
         return;
     }
-    const siblings = _layoutDisplays.filter(d => d.id === baseId).sort((a, b) => a._idx - b._idx);
-    const positions = siblings.map(s => ({ x: s.pos_x ?? null, y: s.pos_y ?? null, ...seExtra(s) }));
-    const update = { positions_json: JSON.stringify(positions) };
-    if (vItem._idx === 0) { update.pos_x = vItem.pos_x; update.pos_y = vItem.pos_y; }
-    _sb.from('store_displays').update(update).eq('id', baseId);
+    // 수량 여러 개: 같은 행 저장을 잠깐 모아서 한 번에 (동시에 여러 번 보내면 순서가 꼬임)
+    clearTimeout(_seSaveQ[baseId]);
+    _seSaveQ[baseId] = setTimeout(() => {
+        delete _seSaveQ[baseId];
+        const siblings = _layoutDisplays.filter(d => d.id === baseId).sort((a, b) => a._idx - b._idx);
+        const positions = siblings.map(s => ({ x: s.pos_x ?? null, y: s.pos_y ?? null, ...seExtra(s) }));
+        _sb.from('store_displays').update({ positions_json: JSON.stringify(positions), pos_x: siblings[0]?.pos_x ?? null, pos_y: siblings[0]?.pos_y ?? null }).eq('id', baseId).then(seSaveErr);
+    }, 150);
 }
+const _seSaveQ = {};
+function seSaveErr(r) { if (r && r.error) { console.warn('배치 저장 실패', r.error); _layoutDirty = true; } }
 
 function seSnapToCell(px, py, zone) {
     const gc = zone.grid_cols || 3, gf = zone.grid_floors || 1;
@@ -24355,9 +24360,8 @@ function seSyncLocations() {
         if (!z) { const ps = vs.filter(v => v.pos_x != null && v.pos_y != null); if (!ps.length) return;
             const zs = [...new Set(ps.map(v => se3ZoneAt(v.pos_x, v.pos_y)))]; if (zs.length !== 1 || !zs[0]) return; z = zs[0]; }
         if (d.zone_id === z.id && d.location === z.label) return;
-        // 비어 있거나 같은 구역을 다르게 적은 경우, 또는 다른 구역 이름이 남아 있는 경우(구역에서 옮김)만 맞춤. 직접 적은 상세 위치는 유지
-        const ok = !d.location || same(d.location, z.label) || (d.zone_id === z.id && _layoutZones.some(q => q !== z && same(d.location, q.label)));
-        if (ok) seAssignZone(d, z); else if (d.zone_id !== z.id) window._seLocConflicts.push(`${d.product_id} | 적힌 위치: ${d.location} / 배치도: ${z.label}`);
+        if (d.location && !same(d.location, z.label)) window._seLocConflicts.push(`${d.product_id} | ${d.location} → ${z.label}`);
+        seAssignZone(d, z); // 위치는 배치도 기준
     });
 }
 // ── 배치 안 된 전시품 팝업 ──
@@ -24895,7 +24899,7 @@ async function seLayoutLoadStore() {
     ]);
     if (displaysRes.data) {
         _layoutDisplays = [];
-        displaysRes.data.filter(d => !seIsAcc(d)).forEach(d => {
+        displaysRes.data.filter(d => !seIsAcc(d) && !d.sold).forEach(d => { // 판매완료는 배치도에서 제외
             const qty = d.quantity || 1;
             if (qty <= 1) {
                 let p0 = {}; try { p0 = JSON.parse(d.positions_json || '[]')[0] || {}; } catch {}
