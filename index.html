@@ -24535,8 +24535,9 @@ function seLayoutMouseMove(e) {
     }
     if (_lMove) {
         const z = _lMove.zone;
-        if (_lMove.pend) { if (Math.hypot(e.clientX - _lMove.pend[0], e.clientY - _lMove.pend[1]) < 4) return; delete _lMove.pend; sePushUndo(); }
-        if (!seZoneTry(z, { x: p.x - _lMove.ox, y: p.y - _lMove.oy })) { seZoneTry(z, { x: p.x - _lMove.ox }); seZoneTry(z, { y: p.y - _lMove.oy }); } // 막히면 벽 따라 미끄러지게
+        if (_lMove.pend) { if (Math.hypot(e.clientX - _lMove.pend[0], e.clientY - _lMove.pend[1]) < 4) return; delete _lMove.pend; sePushUndo(); _lMove.ov0 = seOverlapArea(z); }
+        z.x = p.x - _lMove.ox; z.y = p.y - _lMove.oy; // 끄는 동안은 자유롭게 (다른 구역을 넘어갈 수 있게), 놓을 때 겹치면 가까운 빈자리로
+        _lMove.bad = seOverlapArea(z) > (_lMove.ov0 || 0); if (!_lMove.bad) _lMove.good = [z.x, z.y];
         _lMove.it ||= { ox: _lMove.origX, oy: _lMove.origY }; seLiveChairs(_lMove.it, z);
         seGrabMove(_lMove.G);
         _lCanvas.style.cursor = 'grabbing';
@@ -24602,6 +24603,11 @@ function seLayoutMouseUp(e) {
     if (_lResize) { const rz = _lResize.zone; if (rz && (rz.w !== _lResize.ow || rz.h !== _lResize.oh)) seLog(`크기 조절: ${seZName(rz)}`); if (_lResize.ch) _lResize.ch.forEach(([d]) => seSaveVirtualItemPos(d)); if (rz && rz.type === 'locker') { seLockerFit(rz); seRenderAssignPanel(rz); } seGrabMove(_lResize.G, true); _layoutDirty = true; _lResize = null; seLayoutDraw(); return; }
     if (_lMove) {
         if (_lMove.pend) { _lMove = null; seLayoutDraw(); return; } // 그냥 누름 → 선택만
+        if (_lMove.bad) { const z = _lMove.zone, ov0 = _lMove.ov0 || 0, tx = z.x, ty = z.y; let ok = false;
+            for (let r = 10; r <= 600 && !ok; r += 10) for (let k = 0; k < 24 && !ok; k++) { const a = k / 24 * Math.PI * 2; z.x = tx + Math.cos(a) * r; z.y = ty + Math.sin(a) * r; ok = seOverlapArea(z) <= ov0; }
+            if (ok) seLayoutToast('다른 구역과 겹쳐서 바로 옆 빈자리에 놓았어요');
+            else { [z.x, z.y] = _lMove.good || [_lMove.origX, _lMove.origY]; seLayoutToast('놓을 자리가 없어 마지막 빈자리로 되돌렸어요'); }
+            z.x = Math.round(z.x); z.y = Math.round(z.y); _lMove.bad = false; if (_lMove.it) seLiveChairs(_lMove.it, z); seGrabMove(_lMove.G); }
         if (_lMove.it) seLiveChairsUndo(_lMove.it, _lMove.zone);
         if (_lMove.zone.x !== _lMove.origX || _lMove.zone.y !== _lMove.origY) seLog(`구역 이동: ${seZName(_lMove.zone)}`);
         seZoneShift(_lMove.zone, _lMove.origX, _lMove.origY); seGrabMove(_lMove.G, true); _layoutDirty = true; _lMove = null;
@@ -25889,6 +25895,8 @@ function seOverlay2D() {
     seStaffDraw2D(c);
     const L = seSel();
     if (L.length > 1) L.forEach(z => { c.save(); seZoneXform(c, z); c.setLineDash([6 / S, 4 / S]); c.strokeStyle = '#003EFF'; c.lineWidth = 2 / S; c.strokeRect(z.x - 3 / S, z.y - 3 / S, z.w + 6 / S, z.h + 6 / S); c.restore(); });
+    if (_lMove && _lMove.bad) { const z = _lMove.zone; c.save(); seZoneXform(c, z); c.fillStyle = 'rgba(220,38,38,.12)'; c.fillRect(z.x, z.y, z.w, z.h); c.strokeStyle = '#DC2626'; c.lineWidth = 3 / S; c.setLineDash([7 / S, 4 / S]); c.strokeRect(z.x, z.y, z.w, z.h);
+        c.setLineDash([]); c.fillStyle = '#DC2626'; c.font = `700 ${12 / S}px sans-serif`; c.textAlign = 'center'; c.fillText('겹침 — 놓으면 옆 빈자리로', z.x + z.w / 2, z.y - 8 / S); c.restore(); }
     if (L.length === 1 && !_lWallMode) seDrawDims(c, L[0]);
     if (L.length === 1 && !_lWallMode && seRotatable(L[0]) && !_lViewOnly) {
         const z = L[0], [hx, hy] = seRotHandlePt(z); c.save(); seZoneXform(c, z);
