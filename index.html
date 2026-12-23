@@ -23551,6 +23551,13 @@ function se3Build() {
             _se3.ledTex = new T.CanvasTexture(cv); _se3.ledTex.colorSpace = T.SRGBColorSpace; }
         const pan = new T.Mesh(new T.PlaneGeometry(L, SH), new T.MeshBasicMaterial({ map: _se3.ledTex })); pan.position.set(0, y0s + SH / 2, 0.052); scr.add(pan);
         [-1, 1].forEach(sg => { const leg = new T.Mesh(new T.BoxGeometry(0.08, y0s, 0.3), Mt('#111214')); leg.position.set(sg * L * 0.35, y0s / 2, 0); scr.add(leg); });
+        // 긴 바 책상: 구역 안쪽 끝 (LED 화면 - 의자 - 바 순서)
+        const dz = (horiz ? pano.h : pano.w) * K - 0.1, bz = Math.max(1.3, dz - 0.4), LB = L * 0.85;
+        const bar = new T.Group(); bar.position.set(0, 0, bz); scr.add(bar);
+        const part = (w, h, d, y, c, r = 0.75) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), Mt(c, { roughness: r })); m.position.y = y; m.castShadow = m.receiveShadow = true; bar.add(m); };
+        part(LB - 0.06, 0.08, 0.5, 0.04, '#4a4640');
+        part(LB, 0.86, 0.6, 0.08 + 0.43, '#7d776f');
+        part(LB + 0.04, 0.05, 0.66, 0.965, '#9a948b', 0.5);
     }
     const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
     _se3.faceOf = (x, y, z) => seTriFit(z) ? (() => { const tz = seTriFitZone(z), I = se3Inc(se3TriPts(tz)); return Math.atan2(I[0] - x, I[1] - y); })() : !pano ? FF : z === pano ? PW : SE3_ANGLED.includes(_layoutStore) ? Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y) : PW + Math.PI;
