@@ -23420,21 +23420,29 @@ function se3Show() {
             const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 500);
             const ctl = new L.OrbitControls(cam, R.domElement); ctl.enableDamping = false; ctl.minPolarAngle = 0.12; ctl.maxPolarAngle = 1.3;
             ctl.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }; ctl.screenSpacePanning = true; ctl.minZoom = 0.3; ctl.maxZoom = 8;
-            ctl.addEventListener('change', se3Draw);
+            ctl.addEventListener('change', se3Draw); if (_lPanMode) ctl.mouseButtons.LEFT = THREE.MOUSE.PAN;
             Object.assign(_se3, { R, S, sun, cam, ctl, ready: true, root: null, loader: new L.GLTFLoader().setMeshoptDecoder(L.MeshoptDecoder) });
-            let down = null;
-            R.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, e.button]; });
-            R.domElement.addEventListener('pointerup', e => { if (down && down[2] === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) se3Click(e); down = null; });
+            const el = R.domElement; let down = null;
+            el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, b: e.button, g: e.button === 0 ? se3PickAt(e) : null, drag: false };
+                if (down.g) { ctl.enabled = false; el.setPointerCapture(e.pointerId); } }, true);
+            el.addEventListener('pointermove', e => { if (!down || !down.g) return;
+                if (!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) return;
+                if (!down.drag) { down.drag = true; const m = document.getElementById('se3Menu'); if (m) m.remove(); el.style.cursor = 'grabbing'; }
+                const p = se3Ground(e); if (p) { down.g.position.x = p.x; down.g.position.z = p.z; se3Draw(); } });
+            el.addEventListener('pointerup', e => { const D = down; down = null; ctl.enabled = true; el.style.cursor = '';
+                if (!D || D.b !== 0) return;
+                if (D.g && D.drag) return se3DropChair(D.g, e);
+                if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 5) se3Click(e, D.g); });
             R.domElement.addEventListener('contextmenu', e => e.preventDefault());
             ctl.addEventListener('start', () => { _se3.moved = true; });
             new ResizeObserver(() => { se3Size(); if (!_se3.moved) se3Fit(); else se3Draw(); }).observe(ov);
-            document.getElementById('se3Msg').textContent = '드래그: 돌려보기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 클릭: 방향·색상 바꾸기(바로 저장) · 확대하면 제품 이름이 보입니다';
+            se3Hint();
             se3Build(); se3Fit();
         }).catch(err => { console.warn('3D 불러오기 실패', err); ov.remove(); _se3 = false; seLayoutDraw(); });
         return;
     }
-    _se3.wrap.style.display = '';
-    if (_se3.ready) { se3Build(); se3Size(); _se3.moved = false; se3Fit(); }
+    const fresh = _se3.wrap.style.display === 'none'; _se3.wrap.style.display = '';
+    if (_se3.ready) { se3Build(); se3Hint(); if (fresh) { se3Size(); _se3.moved = false; se3Fit(); } }
 }
 function se3Hide() { if (_se3 && _se3.wrap) _se3.wrap.style.display = 'none'; }
 function se3Size() { const { R, wrap } = _se3, w = wrap.clientWidth || 600, h = wrap.clientHeight || 400; R.setSize(w, h, false); se3Frustum(); }
@@ -23444,7 +23452,7 @@ function se3Fit() { if (!_se3 || !_se3.ready) return; const { cam, ctl } = _se3,
     ctl.target.set(c[0], 0.4, c[1]); cam.position.set(c[0] + Math.sin(a) * D, D * 0.95, c[1] + Math.cos(a) * D); cam.zoom = 1; se3Frustum(); ctl.update();
     const B = _se3.bounds; if (B) { cam.updateMatrixWorld(); const T = _se3.THREE, v = new T.Vector3(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         for (const x of [B[0], B[2]]) for (const z of [B[1], B[3]]) for (const y of [0, 1.4]) { v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
-        cam.zoom = Math.min((cam.right - cam.left) / (x1 - x0), (cam.top - cam.bottom) / (y1 - y0)) * 0.94;
+        cam.zoom = _se3.fitZoom = Math.min((cam.right - cam.left) / (x1 - x0), (cam.top - cam.bottom) / (y1 - y0)) * 0.94;
         const t0 = ctl.target.clone(), tz = t0.clone().applyMatrix4(cam.matrixWorldInverse).z, t1 = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, tz).applyMatrix4(cam.matrixWorld);
         cam.position.add(t1.clone().sub(t0)); ctl.target.copy(t1);
         cam.updateProjectionMatrix(); ctl.update(); }
@@ -23511,7 +23519,22 @@ function se3Build() {
     const pano = _layoutZones.find(z => z.type === 'panorama'), FF = F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] : 0;
     let PW = 0; // 파노라마 안 의자: 파노라마 벽을 등지고 매장 안쪽을 봄
     if (pano) { const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) };
-        PW = { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0]]; }
+        const side = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0];
+        PW = { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[side];
+        // 대형 LED 스크린: 파노라마 벽 쪽에 세움
+        const horiz = side === 't' || side === 'b', L = (horiz ? pano.w : pano.h) * 0.9 * K, SH = Math.min(2.4, Math.max(1.2, L * 0.28)), y0s = 0.25;
+        const px = { t: pano.x + pano.w / 2, b: pano.x + pano.w / 2, l: pano.x + 10, r: pano.x + pano.w - 10 }[side] * K;
+        const pz = { t: pano.y + 10, b: pano.y + pano.h - 10, l: pano.y + pano.h / 2, r: pano.y + pano.h / 2 }[side] * K;
+        const scr = new T.Group(); scr.position.set(px, 0, pz); scr.rotation.y = PW; root.add(scr);
+        const bez = new T.Mesh(new T.BoxGeometry(L + 0.08, SH + 0.08, 0.1), Mt('#111214', { roughness: 0.4 })); bez.position.set(0, y0s + SH / 2, 0); bez.castShadow = true; scr.add(bez);
+        if (!_se3.ledTex) { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 288; const c2 = cv.getContext('2d');
+            const gr = c2.createLinearGradient(0, 0, 1024, 288); gr.addColorStop(0, '#0B1E5B'); gr.addColorStop(0.55, '#003EFF'); gr.addColorStop(1, '#6EC6FF'); c2.fillStyle = gr; c2.fillRect(0, 0, 1024, 288);
+            c2.fillStyle = 'rgba(255,255,255,.92)'; c2.font = '900 64px Outfit, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('SIDIZ', 512, 120);
+            c2.font = '500 30px Outfit, sans-serif'; c2.fillText('Progressive Sitting Experience', 512, 190);
+            _se3.ledTex = new T.CanvasTexture(cv); _se3.ledTex.colorSpace = T.SRGBColorSpace; }
+        const pan = new T.Mesh(new T.PlaneGeometry(L, SH), new T.MeshBasicMaterial({ map: _se3.ledTex })); pan.position.set(0, y0s + SH / 2, 0.052); scr.add(pan);
+        [-1, 1].forEach(sg => { const leg = new T.Mesh(new T.BoxGeometry(0.08, y0s, 0.3), Mt('#111214')); leg.position.set(sg * L * 0.35, y0s / 2, 0); scr.add(leg); });
+    }
     const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
     _se3.faceOf = (x, y, z) => !pano ? FF : z === pano ? PW : SE3_ANGLED.includes(_layoutStore) ? Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y) : PW + Math.PI;
     // 피팅존: 칸마다 1인 모션 데스크 자동 배치 (의자 앞, 의자를 마주 봄)
@@ -23567,12 +23590,41 @@ function se3Paint(g) {
         if (!o.userData.matC) o.userData.matC = base.clone();
         o.userData.matC.color = new T.Color(hex); o.material = o.userData.matC; });
 }
-function se3Click(e) {
-    const { THREE: T, R, cam } = _se3, r = R.domElement.getBoundingClientRect();
-    const ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
-    const hit = ray.intersectObjects(_se3.pick, true)[0];
-    let o = hit && hit.object; while (o && !o.userData.d) o = o.parent;
-    se3Menu(o, e.clientX - r.left, e.clientY - r.top);
+function se3Ray(e) { const { THREE: T, R, cam } = _se3, r = R.domElement.getBoundingClientRect(), ray = new T.Raycaster();
+    ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam); return ray; }
+function se3PickAt(e) { const hit = se3Ray(e).intersectObjects(_se3.pick, true)[0]; let o = hit && hit.object; while (o && !o.userData.d) o = o.parent; return o || null; }
+function se3Ground(e) { const T = _se3.THREE, v = new T.Vector3(); return se3Ray(e).ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), v) ? v : null; }
+const se3ZoneAt = (x, y) => [..._layoutZones].reverse().find(z => !SE_DESK_T(z.type) && z.type !== 'entrance' && x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
+// 의자를 (x,y)에 놓기: 다른 구역이면 수량 1개일 때만 소속 구역을 바꾼다
+function se3PutAt(d, x, y) {
+    let zone = _layoutZones.find(z => z.id === d.zone_id), hit = se3ZoneAt(x, y);
+    if (hit && hit !== zone) {
+        if ((d.quantity || 1) > 1) { alert('수량이 2개 이상인 전시품은 같은 구역 안에서만 옮길 수 있습니다.\n다른 구역으로 보내려면 평면도에서 구역을 바꿔 주세요.'); return false; }
+        zone = hit; d.zone_id = hit.id; _sb.from('store_displays').update({ zone_id: hit.id }).eq('id', d.id);
+    }
+    if (!zone) { if (!hit) return false; zone = hit; }
+    x = Math.max(zone.x + 10, Math.min(zone.x + zone.w - 10, x)); y = Math.max(zone.y + 10, Math.min(zone.y + zone.h - 10, y));
+    const sp = seSnapToCell(seSnapCoord(x, _lSnapGrid), seSnapCoord(y, _lSnapGrid), zone);
+    sePushUndo(); d.pos_x = Math.round(sp.cx); d.pos_y = Math.round(sp.cy); seSaveVirtualItemPos(d); return true;
+}
+function se3DropChair(g, e) {
+    const p = se3Ground(e); if (p) se3PutAt(g.userData.d, p.x / 0.01, p.z / 0.01);
+    se3Build(); seRenderPlaceList();
+}
+function se3Click(e, g) {
+    const r = _se3.R.domElement.getBoundingClientRect();
+    if (g) return se3Menu(g, e.clientX - r.left, e.clientY - r.top);
+    se3Menu(null); const p = se3Ground(e); if (!p) return;
+    const x = p.x / 0.01, y = p.z / 0.01;
+    if (_lPlaceSelected) { const d = _lPlaceSelected; if (se3PutAt(d, x, y)) { _lPlaceSelected = null; se3Build(); seRenderPlaceList(); se3Hint(); } return; }
+    const z = se3ZoneAt(x, y); if (z) { _lSelected = z; seRenderAssignPanel(z); se3Hint(); }
+}
+function se3Hint() {
+    const m = document.getElementById('se3Msg'); if (!m) return;
+    const nm = d => seEnName((SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name || '');
+    m.style.color = _lPlaceSelected ? '#003EFF' : '#64748B'; m.style.fontWeight = _lPlaceSelected ? '700' : '400';
+    m.textContent = _lPlaceSelected ? `바닥을 누르면 ${nm(_lPlaceSelected)} 을(를) 그 자리에 놓습니다`
+        : '빈 곳 드래그: 돌려보기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 끌기: 옮기기 · 의자 클릭: 방향·색·빼기 · 바닥 클릭: 구역 선택 → 오른쪽 목록에서 놓을 전시품 고르기';
 }
 function se3Menu(g, x, y) {
     let M = document.getElementById('se3Menu'); if (M) M.remove(); if (!g) return;
@@ -23590,11 +23642,12 @@ function se3Menu(g, x, y) {
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${pal.map(([n, h], i) => sw(h, n, cur && cur.toLowerCase() === h.toLowerCase(), 'c' + i)).join('')}</div>
         <div style="margin-bottom:4px">프레임</div>
         <div style="display:flex;gap:4px;margin-bottom:8px">${['b', 'w', 'g'].map(k => btn(SE3_FNAME[k], 'f' + k, curF === k)).join('')}</div>
-        ${d.col || d.frm ? btn('색상코드대로 되돌리기', 'auto') : ''}`;
+        <div style="display:flex;gap:4px;flex-wrap:wrap">${d.col || d.frm ? btn('색상코드대로 되돌리기', 'auto') : ''}<button data-act="del" style="padding:3px 8px;font-size:11px;border-radius:4px;cursor:pointer;border:1px solid rgba(220,38,38,.35);background:#fff;color:#DC2626">자리에서 빼기</button></div>`;
     M.addEventListener('pointerdown', ev => ev.stopPropagation());
     M.onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
         if (act === 'x') return M.remove();
         sePushUndo();
+        if (act === 'del') { d.pos_x = null; d.pos_y = null; seSaveVirtualItemPos(d); M.remove(); se3Build(); seRenderPlaceList(); return; }
         if (act === 'r45' || act === 'r-45') { d.rot = ((d.rot || 0) + (act === 'r45' ? 45 : 315)) % 360; g.rotation.y = g.userData.face - d.rot * Math.PI / 180; }
         else if (act[0] === 'c') d.col = pal[+act.slice(1)][1];
         else if (act[0] === 'f') d.frm = act[1];
@@ -23607,7 +23660,7 @@ function se3Draw() {
     if (_se3._raf) return;
     _se3._raf = requestAnimationFrame(() => { _se3._raf = 0; const { R, S, cam } = _se3; R.render(S, cam);
         const w = _se3.wrap.clientWidth, h = _se3.wrap.clientHeight;
-        const ppm = h * cam.zoom / (cam.top - cam.bottom), showTag = ppm > 55;
+        const ppm = h * cam.zoom / (cam.top - cam.bottom), showTag = ppm > 55, zl = document.getElementById('seZoomLabel'); if (zl) zl.textContent = Math.round(cam.zoom / (_se3.fitZoom || 1) * 100) + '%';
         (_se3.labels || []).forEach(({ e, p, tag }) => { if (tag) { e.style.display = showTag ? '' : 'none'; if (!showTag) return; } const q = p.clone().project(cam); e.style.left = (q.x + 1) / 2 * w + 'px'; e.style.top = (1 - q.y) / 2 * h + 'px'; }); });
 }
 function seSetZoneHeight(id, v) {
@@ -23697,6 +23750,7 @@ function seTogglePan() {
         btn.style.borderColor = _lPanMode ? 'var(--se-gold)' : 'var(--se-border)';
     }
     if (_lCanvas) _lCanvas.style.cursor = _lPanMode ? 'grab' : 'default';
+    if (_se3 && _se3.ready) _se3.ctl.mouseButtons.LEFT = _lPanMode ? _se3.THREE.MOUSE.PAN : _se3.THREE.MOUSE.ROTATE;
 }
 
 function seToggleSnap() {
@@ -24063,7 +24117,7 @@ function seAutoPlaceAll() {
     const zoneIds = [...new Set(unplaced.map(d => d.zone_id))];
     zoneIds.forEach(zid => seAutoPlaceZone(zid, true));
     _lPlaceSelected = null;
-    seRenderPlaceList();
+    seRenderPlaceList(); if (_l3D) seLayoutDraw();
 }
 
 function seSaveVirtualItemPos(vItem) {
@@ -24736,7 +24790,7 @@ function seZoomToFit() {
 }
 function seZoomStep(factor) {
     if (!_lCanvas) return;
-    if (_l3D) { _l3dZoom = Math.max(0.3, Math.min(6, _l3dZoom * factor)); seLayoutDraw(); return; }
+    if (_l3D) { if (_se3 && _se3.ready) { const c = _se3.cam; c.zoom = Math.max(_se3.ctl.minZoom, Math.min(_se3.ctl.maxZoom, c.zoom * factor)); c.updateProjectionMatrix(); _se3.moved = true; se3Draw(); } return; }
     const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr;
     const cx = W / 2, cy = H / 2;
     const ns = Math.max(0.08, Math.min(10, _lScale * factor));
