@@ -23388,7 +23388,7 @@ function se3Key(pid) {
     return (_se3Key[pid] = k || null);
 }
 function seFront() {
-    const ent = _layoutZones.find(z => z.type === 'entrance'); if (!ent || !_layoutZones.length) return null;
+    const ent = _layoutZones.find(z => z.type === 'entrance' && z.main) || _layoutZones.find(z => z.type === 'entrance'); if (!ent || !_layoutZones.length) return null;
     let X0 = Infinity, Y0 = Infinity, X1 = -Infinity, Y1 = -Infinity;
     _layoutZones.forEach(q => { X0 = Math.min(X0, q.x); Y0 = Math.min(Y0, q.y); X1 = Math.max(X1, q.x + q.w); Y1 = Math.max(Y1, q.y + q.h); });
     const d = { b: Y1 - (ent.y + ent.h), t: ent.y - Y0, l: ent.x - X0, r: X1 - (ent.x + ent.w) };
@@ -23641,6 +23641,15 @@ function se3Build() {
         box(S[0], S[1], S[2], S[3], S[4], S[5], fm, false);
         addLab('매장 앞 (입구)', [S[6], 0, S[7]], "background:#003EFF;color:#fff;font:900 12px 'Outfit',sans-serif;padding:3px 10px;border-radius:4px;");
     } else addLab('출입문 구역을 놓으면 매장 앞쪽이 표시됩니다', [cx, 0, y1 * K + 0.5], 'color:#94A3B8;font:bold 11px sans-serif;');
+    const glass = Mt('#7DD3FC', { transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.1 }), frame = Mt('#64748B', { roughness: 0.4, metalness: 0.5 });
+    _layoutZones.filter(z => z.type === 'entrance').forEach(z => { // 출입문 표시 (자동문은 유리 미닫이 두 짝)
+        const dd = { b: y1 - pad - (z.y + z.h), t: z.y - (y0 + pad), l: z.x - (x0 + pad), r: x1 - pad - (z.x + z.w) }, sd = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0], hz = sd === 't' || sd === 'b';
+        const wl = { b: z.y + z.h, t: z.y, l: z.x, r: z.x + z.w }[sd] * K, c = (hz ? z.x + z.w / 2 : z.y + z.h / 2) * K, L = (hz ? z.w : z.h) * K * 0.8, H = 2.1;
+        if (z.auto) [-1, 1].forEach(sg => { const p = c + sg * L / 4, o = sg * 0.03;
+            if (hz) { box(L / 2, H, 0.03, p, H / 2, wl + o, glass, false); box(L / 2, 0.05, 0.06, p, H, wl + o, frame, false); }
+            else { box(0.03, H, L / 2, wl + o, H / 2, p, glass, false); box(0.06, 0.05, L / 2, wl + o, H, p, frame, false); } });
+        if (z.auto) addLab('자동문', hz ? [c, H + 0.15, wl] : [wl, H + 0.15, c], `background:${z.auto ? '#0284C7' : '#475569'};color:#fff;font:bold 10px sans-serif;padding:1px 6px;border-radius:3px;`);
+    });
     const { sun } = _se3, L = Math.max(W, D); sun.position.set(cx - L * 0.4, L * 1.2, cz + L * 0.7); sun.target.position.set(cx, 0, cz);
     Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, near: 0.1, far: L * 4 }); sun.shadow.camera.updateProjectionMatrix();
     const wallM = Mt('#CBD5E1', { transparent: true, opacity: 0.35, depthWrite: false }), stoM = Mt('#CBD5E1', { transparent: true, opacity: 0.55, depthWrite: false }), zf = Mt('#F5F8FF'), zf2 = Mt('#FCFCFD'), stf = Mt('#F1F5F9');
@@ -23888,6 +23897,7 @@ function se3Draw() {
         const ppm = h * cam.zoom / (cam.top - cam.bottom), showTag = ppm > 55, zl = document.getElementById('seZoomLabel'); if (zl) zl.textContent = Math.round(cam.zoom / (_se3.fitZoom || 1) * 100) + '%';
         (_se3.labels || []).forEach(({ e, p, tag }) => { if (tag) { e.style.display = showTag ? '' : 'none'; if (!showTag) return; } const q = p.clone().project(cam); e.style.left = (q.x + 1) / 2 * w + 'px'; e.style.top = (1 - q.y) / 2 * h + 'px'; }); });
 }
+const seFlagStr = z => (z.auto ? ';a' : '') + (z.main ? ';m' : ''); // 출입문: 자동문 · 주 출입문
 const seShelfStr = z => z.shelf && z.shelf.c > 0 && z.shelf.t > 0 ? `;s=${z.shelf.c},${z.shelf.t},${z.shelf.h || 110}${z.shelf.r ? ',' + z.shelf.r : ''}` : '';
 // 선반 놓인 모양: 구역 가운데를 중심으로 r도 돌림, 구역 안에 들어가는 최대 길이
 function seShelfGeom(z) {
@@ -24519,7 +24529,7 @@ function seZoneCardOpen(t) { _lCardType = _lCardType === t ? null : t; _lDrawArm
 function seZoneCardRender() {
     const C = document.getElementById('seZoneCard'); if (!C) return;
     const zt = ZONE_TYPES.find(z => z.type === _lCardType); if (!zt) { C.style.display = 'none'; return; }
-    const list = _layoutZones.filter(z => z.type === zt.type), multi = zt.type === 'custom' || SE_DESK_T(zt.type);
+    const list = _layoutZones.filter(z => z.type === zt.type), multi = zt.type === 'custom' || zt.type === 'entrance' || SE_DESK_T(zt.type);
     const cnt = z => _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === z).reduce((t, d) => t + 1, 0);
     const b = (t, js, main) => `<button onclick="${js}" style="padding:4px 10px;font-size:11.5px;border-radius:6px;cursor:pointer;border:1px solid ${main ? zt.color : '#CBD5E1'};background:${main ? zt.color : '#fff'};color:${main ? '#fff' : '#334155'};font-weight:600">${t}</button>`;
     const rows = list.map(z => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #E2E8F0">
@@ -24535,6 +24545,13 @@ function seZoneCardRender() {
             <span style="color:#64748B;font-size:11px">${_lActiveType === zt && _lDrawArmed ? '평면도 빈 곳을 드래그해서 그리세요' : ''}</span></div>` : ''}`;
 }
 let _lDrawArmed = false;
+const seFrontEnt = () => _layoutZones.find(z => z.type === 'entrance' && z.main) || _layoutZones.find(z => z.type === 'entrance');
+function seEntSet(id, key, v) {
+    const z = _layoutZones.find(q => q.id === id); if (!z) return; sePushUndo();
+    if (key === 'main') _layoutZones.forEach(q => { if (q.type === 'entrance') delete q.main; });
+    if (v) z[key] = true; else delete z[key];
+    _layoutDirty = true; seRenderAssignPanel(z); if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw();
+}
 function seRenameZone(id) {
     const z = _layoutZones.find(q => q.id === id); if (!z) return;
     const v = prompt('구역 이름', z.label); if (v === null || !v.trim() || v.trim() === z.label) return;
@@ -24701,8 +24718,15 @@ function seLayoutDraw() {
             else { hx = z.x + z.w; hy = z.y + (z.h - r) / 2; a0 = Math.PI / 2; }
             const a1 = a0 + Math.PI / 2;
             _lCtx.strokeStyle = '#6B7280'; _lCtx.lineWidth = wall;
+            if (z.auto) { // 자동문: 벽선 위 유리 두 짝이 양옆으로 열림
+                const L = (horiz ? z.w : z.h) * 0.8, c = horiz ? z.x + z.w / 2 : z.y + z.h / 2, wl = { b: z.y + z.h, t: z.y, l: z.x, r: z.x + z.w }[side], t = Math.max(3, 4 / _lScale);
+                _lCtx.fillStyle = 'rgba(56,189,248,.45)'; _lCtx.strokeStyle = '#0284C7';
+                [-1, 1].forEach(sg => { const p0 = sg < 0 ? c - L / 2 : c;
+                    if (horiz) { _lCtx.fillRect(p0, wl - t / 2 + sg * t * 0.6, L / 2, t); _lCtx.strokeRect(p0, wl - t / 2 + sg * t * 0.6, L / 2, t); }
+                    else { _lCtx.fillRect(wl - t / 2 + sg * t * 0.6, p0, t, L / 2); _lCtx.strokeRect(wl - t / 2 + sg * t * 0.6, p0, t, L / 2); } });
+            } else {
             _lCtx.beginPath(); _lCtx.moveTo(hx, hy); _lCtx.lineTo(hx + r * Math.cos(a0), hy + r * Math.sin(a0)); _lCtx.stroke();
-            _lCtx.beginPath(); _lCtx.arc(hx, hy, r, a0, a1); _lCtx.stroke();
+            _lCtx.beginPath(); _lCtx.arc(hx, hy, r, a0, a1); _lCtx.stroke(); }
         } else {
             _lCtx.strokeStyle = isSel ? '#003EFF' : '#1F2937';
             _lCtx.lineWidth = isSel ? wall * 1.8 : wall;
@@ -24728,14 +24752,14 @@ function seLayoutDraw() {
         const tagFontSz = 11, tagH = 24, tagMargin = 10, tagPadX = 10;
         _lCtx.font = `bold ${tagFontSz}px 'Outfit', sans-serif`;
         const isSmall = Math.min(z.w, z.h) < tagH + tagMargin * 2 + 10;
-        const suffix = zCount > 0 ? ` (${zCount}EA)` : '';
+        const suffix = (z.type === 'entrance' && z.auto ? ' · 자동문' : '') + (zCount > 0 ? ` (${zCount}EA)` : '');
         const sfxW = _lCtx.measureText(suffix).width;
         _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
 
         if (isSmall) {
             _lCtx.fillStyle = zoneInk(z);
             if (z.h > z.w * 1.5) {
-                const chars = z.label.split('');
+                const chars = (z.label + (z.type === 'entrance' && z.auto ? '·자동문' : '')).split('');
                 const lineH = tagFontSz + 3;
                 const totalH = chars.length * lineH;
                 let ty = z.y + z.h/2 - totalH/2 + lineH/2;
@@ -25003,13 +25027,14 @@ async function seLayoutLoadStore() {
             if (mk) { d.zone_type = mk[1]; d.zone_name = d.zone_name.slice(mk[0].length); }
             let shelf = null; const sg = /;s=(\d+),(\d+),(\d+)(?:,(\d+))?$/.exec(d.grid_type || ''), sn = /^\[s=(\d+),(\d+),(\d+)(?:,(\d+))?\] /.exec(d.zone_name || '');
             if (sg) { shelf = sg; d.grid_type = d.grid_type.slice(0, sg.index); } else if (sn) { shelf = sn; d.zone_name = d.zone_name.slice(sn[0].length); }
+            const fl = { a: /;a(?=;|$)/.test(d.grid_type || ''), m: /;m(?=;|$)/.test(d.grid_type || '') }; d.grid_type = (d.grid_type || '').replace(/;[am](?=;|$)/g, '');
             const zt = ZONE_TYPES.find(t => t.type === d.zone_type) || ZONE_TYPES[7];
             const rawLabel = d.zone_name === '포커스존' ? '포커스존 (VP 존)' : d.zone_name;
             return { id: d.id, type: d.zone_type, label: rawLabel, color: zt.color,
                 x: d.x, y: d.y, w: d.w, h: d.h,
                 grid_cols: d.grid_cols || 3, grid_floors: d.grid_floors || 1,
                 grid_type: d.grid_type || 'grid', height_cm: d.height_cm ?? null,
-                shelf: shelf ? { c: +shelf[1], t: +shelf[2], h: +shelf[3], r: +(shelf[4] || 0) } : null };
+                shelf: shelf ? { c: +shelf[1], t: +shelf[2], h: +shelf[3], r: +(shelf[4] || 0) } : null, ...(fl.a ? { auto: true } : {}), ...(fl.m ? { main: true } : {}) };
         });
         _lHasHeight = zonesRes.data.length > 0 && 'height_cm' in zonesRes.data[0];
     }
@@ -25078,11 +25103,14 @@ function seRenderAssignPanel(zone) {
             gc.innerHTML = `
                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"><b style="font-size:0.82rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${zone.label}</b>
                     <button onclick="seRenameZone('${zone.id}')" title="이름 바꾸기" style="${btn}width:auto;padding:0 6px;font-size:11px">✏️ 이름</button></div>
+                ${T === 'entrance' ? `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;font-size:0.76rem;">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${zone.auto ? 'checked' : ''} onchange="seEntSet('${zone.id}','auto',this.checked)"> 자동문</label>
+                    ${_layoutZones.filter(q => q.type === 'entrance').length > 1 ? `<label style="display:flex;align-items:center;gap:6px;cursor:pointer" title="의자·LED 방향과 '매장 앞' 표시의 기준"><input type="checkbox" ${seFrontEnt() === zone ? 'checked' : ''} onchange="seEntSet('${zone.id}','main',this.checked)"> 주 출입문 (매장 앞 기준)</label>` : ''}</div>` : ''}
                 <div style="display:${showType ? 'flex' : 'none'};align-items:center;gap:8px;margin-bottom:7px;">
                     <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--se-muted);">그리드</span>
                     <div style="display:flex;gap:4px;">${typeBtn('grid','⊞ 평면형','행×열 평면 배치 (바닥에 나란히)')}${typeBtn('tier','☰ 선반형','열×단 입체 배치 (선반/진열대)')}</div>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;">
+                <div style="display:${T === 'entrance' ? 'none' : 'flex'};gap:6px;align-items:center;">
                     <span style="font-size:0.72rem;color:var(--se-muted);min-width:16px;">${dim1Label}</span>
                     <button style="${btn}" onclick="seAdjustGrid('${zone.id}','cols',-1)">−</button>
                     <span style="font-size:0.85rem;font-weight:700;color:var(--se-text);min-width:18px;text-align:center;">${cols}</span>
@@ -25142,7 +25170,7 @@ async function seZonesPersist() {
             id: z.id, store_id: _layoutStore, zone_type: z.type, zone_name: z.label, color: z.color,
             x: Math.round(z.x), y: Math.round(z.y), w: Math.round(z.w), h: Math.round(z.h),
             grid_cols: z.grid_cols || 3, grid_floors: z.grid_floors || 1,
-            grid_type: (z.grid_type || 'grid') + seShelfStr(z),
+            grid_type: (z.grid_type || 'grid') + seFlagStr(z) + seShelfStr(z),
             ...(_lHasHeight ? { height_cm: z.height_cm ?? null } : {}), updated_by: 'SE' }));
         let error = null;
         if (rows.length) {
