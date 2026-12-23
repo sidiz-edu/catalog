@@ -23387,6 +23387,7 @@ function seDrawDesk2D(ctx, z) {
         ctx.fill('evenodd'); ctx.stroke(); }
     ctx.restore();
 }
+const seExtra = d => ({ ...(d.rot ? { r: d.rot } : {}), ...(d.col ? { c: d.col } : {}), ...(d.frm ? { f: d.frm } : {}) });
 const se3TriPts = z => [[z.x, z.y + z.h], [z.x + z.w, z.y + z.h], [z.x + z.w / 2, z.y]];
 const se3TriW = z => Math.min(100, Math.min(z.w, z.h) * 0.22);
 function se3Inc(t) { const L = i => Math.hypot(t[(i + 1) % 3][0] - t[(i + 2) % 3][0], t[(i + 1) % 3][1] - t[(i + 2) % 3][1]); const a = L(0), b = L(1), c = L(2), p = a + b + c;
@@ -23426,7 +23427,7 @@ function se3Show() {
             R.domElement.addEventListener('pointerup', e => { if (down && down[2] === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) se3Click(e); down = null; });
             R.domElement.addEventListener('contextmenu', e => e.preventDefault());
             new ResizeObserver(() => { se3Size(); se3Draw(); }).observe(ov);
-            document.getElementById('se3Msg').textContent = '드래그: 돌려보기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 클릭: 45° 회전(바로 저장)';
+            document.getElementById('se3Msg').textContent = '드래그: 돌려보기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 클릭: 방향·색상 바꾸기(바로 저장)';
             se3Build(); se3Fit();
         }).catch(err => { console.warn('3D 불러오기 실패', err); ov.remove(); _se3 = false; seLayoutDraw(); });
         return;
@@ -23504,6 +23505,15 @@ function se3Build() {
     if (pano) { const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) };
         PW = { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0]]; }
     _se3.faceOf = (x, y, z) => !pano ? FF : z === pano ? PW : Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y);
+    // 피팅존: 칸마다 1인 모션 데스크 자동 배치 (의자 앞, 의자를 마주 봄)
+    _layoutZones.filter(z => z.type === 'fitting').forEach(z => {
+        const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf;
+        for (let i = 0; i < gc; i++) for (let j = 0; j < gf; j++) {
+            const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, th = _se3.faceOf(x, y, z), dd = Math.min(70, Math.min(cw, ch) * 0.35);
+            se3Model('desk1', m => { if (!m || _se3.root !== root) return; const o = m.clone();
+                o.position.set((x + Math.sin(th) * dd) * K, 0, (y + Math.cos(th) * dd) * K); o.rotation.y = th + Math.PI; root.add(o); se3Draw(); });
+        }
+    });
     const prevPhoto = _lPhoto; _lPhoto = true;
     const items = _layoutDisplays.filter(d => d.pos_x != null && d.pos_y != null).map(d => ({ d, v: seChipVisualPos(d) }));
     _lPhoto = prevPhoto;
@@ -23512,20 +23522,76 @@ function se3Build() {
         const key = se3Key(d.product_id);
         const fallback = () => { const url = seProdImg(d.product_id); const s = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.45, 20), Mt('#CBD5E1')); s.position.y = 0.225; s.castShadow = true; g.add(s);
             if (url) new T.TextureLoader().setCrossOrigin('anonymous').load(url, tx => { tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx })); const a = tx.image.width / tx.image.height; sp.scale.set(0.7 * Math.min(1, a), 0.7 / Math.max(1, a), 1); sp.position.y = 0.42; g.remove(s); g.add(sp); se3Draw(); }); };
-        if (key) se3Model(key, m => { if (_se3.root !== root) return; if (!m) return fallback(); g.add(m.clone()); se3Draw(); }); else fallback();
+        if (key) se3Model(key, m => { if (_se3.root !== root) return; if (!m) return fallback(); g.userData.m = m.clone(); g.add(g.userData.m); se3Paint(g); se3Draw(); }); else fallback();
         const nm = seEnName((SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name || '');
         const zone = _lZoneOf(d), col = ZONE_KEY[zone && zone.type] ? '#003EFF' : '#374151';
         addLab(nm, [v.cx * K, 0, v.cy * K + 0.42], `background:${col};opacity:.86;color:#fff;font:bold 10px sans-serif;padding:1px 5px;border-radius:3px;`);
     });
     se3Draw();
 }
+const SE3_FAB = ['fabric', 'mesh', 'seat', 'pad', 'shell', 'body'], SE3_FRM = ['frame', 'base'];
+const SE3_FHEX = { w: '#E9E9E6', b: '#1F1F21', g: '#8C8E90' }, SE3_FNAME = { w: '화이트', b: '블랙', g: '그레이' };
+const SE3_PAL = [['블랙', '#262628'], ['차콜', '#4a4a4a'], ['그레이', '#8c8c8c'], ['라이트그레이', '#c8c4be'], ['웜그레이', '#b5afa8'], ['아이보리', '#f0ece0'], ['샌드베이지', '#d4c4a0'], ['딥그린', '#2e4039'], ['블루', '#4a70a8'], ['네이비', '#1a2a4a'], ['코랄', '#e87b6a'], ['레드', '#9a2a2a']];
+let _seColIdx = null;
+function seColIdx() {
+    if (_seColIdx) return _seColIdx;
+    const sku = {}, suf = {}, pre = {};
+    Object.entries(typeof productSpecGroups !== 'undefined' ? productSpecGroups : {}).forEach(([pid, gs]) => gs.forEach(g => (g.colors || []).forEach(c => {
+        const e = { hex: c.code, name: c.name, pid }; if (!c.sku) return;
+        const S = c.sku.toUpperCase(), x = S.split('-').pop(); sku[S] = e; suf[x] ||= e; if (/^\w{4}/.test(x)) pre[x.slice(0, 4)] ||= e; })));
+    return (_seColIdx = { sku, suf, pre });
+}
+function seAutoColor(d) {
+    const I = seColIdx(), S = String(d.sku || '').toUpperCase(), x = (S.includes('-') ? S.split('-').pop() : String(d.color_code || '').toUpperCase());
+    const e = I.sku[S] || (x && (I.suf[x] || I.pre[x.slice(0, 4)])) || null;
+    let f = null; const nm = e?.name || '';
+    if (/\/\s*화이트/.test(nm) || /WW$/.test(x)) f = 'w'; else if (/\/\s*블랙/.test(nm) || /BK$/.test(x)) f = 'b';
+    return { c: e?.hex || null, f, name: nm.split('/')[0] || null };
+}
+function se3Paint(g) {
+    const d = g.userData.d, m = g.userData.m; if (!m) return;
+    const a = seAutoColor(d), c = d.col || a.c, f = d.frm || a.f, T = _se3.THREE;
+    m.traverse(o => { if (!o.isMesh) return;
+        const base = o.userData.mat0 || (o.userData.mat0 = o.material), n = (base.name || '').toLowerCase();
+        const hex = SE3_FAB.includes(n) ? c : SE3_FRM.includes(n) ? (f && SE3_FHEX[f]) : null;
+        if (!hex) { o.material = base; return; }
+        if (!o.userData.matC) o.userData.matC = base.clone();
+        o.userData.matC.color = new T.Color(hex); o.material = o.userData.matC; });
+}
 function se3Click(e) {
     const { THREE: T, R, cam } = _se3, r = R.domElement.getBoundingClientRect();
     const ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
-    const hit = ray.intersectObjects(_se3.pick, true)[0]; if (!hit) return;
-    let o = hit.object; while (o && !o.userData.d) o = o.parent; if (!o) return;
-    const d = o.userData.d; sePushUndo(); d.rot = ((d.rot || 0) + 45) % 360; o.rotation.y = o.userData.face - d.rot * Math.PI / 180;
-    seSaveVirtualItemPos(d); se3Draw();
+    const hit = ray.intersectObjects(_se3.pick, true)[0];
+    let o = hit && hit.object; while (o && !o.userData.d) o = o.parent;
+    se3Menu(o, e.clientX - r.left, e.clientY - r.top);
+}
+function se3Menu(g, x, y) {
+    let M = document.getElementById('se3Menu'); if (M) M.remove(); if (!g) return;
+    const d = g.userData.d, a = seAutoColor(d), pid = d.product_id;
+    const own = []; (typeof productSpecGroups !== 'undefined' && productSpecGroups[se3Key(pid)] || []).forEach(gr => (gr.colors || []).forEach(c => { const n = c.name.split('/')[0]; if (!own.some(o => o[0] === n)) own.push([n, c.code]); }));
+    const pal = own.length ? own : SE3_PAL, cur = d.col || a.c, curF = d.frm || a.f;
+    const nm = seEnName((SE_PRODUCTS.find(p => p.id === pid) || { name: pid }).name || '');
+    const sw = (hex, t, on, act) => `<button title="${t}" data-act="${act}" style="width:22px;height:22px;border-radius:50%;cursor:pointer;background:${hex};border:${on ? '3px solid #003EFF' : '1px solid #CBD5E1'};padding:0"></button>`;
+    const btn = (t, act, on) => `<button data-act="${act}" style="padding:3px 8px;font-size:11px;border-radius:4px;cursor:pointer;border:1px solid ${on ? '#003EFF' : '#CBD5E1'};background:${on ? '#EEF2FF' : '#fff'};color:#1F2937">${t}</button>`;
+    M = document.createElement('div'); M.id = 'se3Menu';
+    M.style.cssText = `position:absolute;z-index:5;left:${Math.min(x + 12, _se3.wrap.clientWidth - 250)}px;top:${Math.min(y + 12, _se3.wrap.clientHeight - 210)}px;width:236px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:10px 12px;font:12px sans-serif;color:#1F2937;`;
+    M.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">${nm}</b><button data-act="x" style="border:none;background:none;cursor:pointer;font-size:14px;color:#64748B">✕</button></div>
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">방향 ${btn('↺ 45°', 'r-45')}${btn('↻ 45°', 'r45')}<span style="color:#64748B">${d.rot || 0}°</span></div>
+        <div style="margin-bottom:4px">원단 색 <span style="color:#64748B">${d.col ? '(직접 선택)' : a.c ? '(색상코드 자동)' : '(기본)'}</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${pal.map(([n, h], i) => sw(h, n, cur && cur.toLowerCase() === h.toLowerCase(), 'c' + i)).join('')}</div>
+        <div style="margin-bottom:4px">프레임</div>
+        <div style="display:flex;gap:4px;margin-bottom:8px">${['b', 'w', 'g'].map(k => btn(SE3_FNAME[k], 'f' + k, curF === k)).join('')}</div>
+        ${d.col || d.frm ? btn('색상코드대로 되돌리기', 'auto') : ''}`;
+    M.addEventListener('pointerdown', ev => ev.stopPropagation());
+    M.onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
+        if (act === 'x') return M.remove();
+        sePushUndo();
+        if (act === 'r45' || act === 'r-45') { d.rot = ((d.rot || 0) + (act === 'r45' ? 45 : 315)) % 360; g.rotation.y = g.userData.face - d.rot * Math.PI / 180; }
+        else if (act[0] === 'c') d.col = pal[+act.slice(1)][1];
+        else if (act[0] === 'f') d.frm = act[1];
+        else if (act === 'auto') { d.col = null; d.frm = null; }
+        se3Paint(g); seSaveVirtualItemPos(d); se3Draw(); se3Menu(g, parseFloat(M.style.left) - 12, parseFloat(M.style.top) - 12); };
+    _se3.wrap.appendChild(M);
 }
 function se3Draw() {
     if (!_se3 || !_se3.ready || _se3.wrap.style.display === 'none') return;
@@ -23865,7 +23931,7 @@ const _undoStack = [];
 function sePushUndo() {
     _undoStack.push({
         zones: JSON.parse(JSON.stringify(_layoutZones)),
-        chips: _layoutDisplays.map(d => ({ _vid: d._vid, pos_x: d.pos_x, pos_y: d.pos_y, rot: d.rot || 0 }))
+        chips: _layoutDisplays.map(d => ({ _vid: d._vid, pos_x: d.pos_x, pos_y: d.pos_y, rot: d.rot || 0, col: d.col || null, frm: d.frm || null }))
     });
     if (_undoStack.length > 30) _undoStack.shift();
 }
@@ -23875,7 +23941,7 @@ function seUndo() {
     _layoutZones = snap.zones;
     snap.chips.forEach(c => {
         const d = _layoutDisplays.find(x => x._vid === c._vid);
-        if (d) { d.pos_x = c.pos_x; d.pos_y = c.pos_y; d.rot = c.rot || 0; }
+        if (d) { d.pos_x = c.pos_x; d.pos_y = c.pos_y; d.rot = c.rot || 0; d.col = c.col || null; d.frm = c.frm || null; }
     });
     _lSelected = null; _layoutDirty = true;
     seLayoutDraw(); seLayoutRefreshPalette(); seRenderPlaceList();
@@ -23995,12 +24061,13 @@ function seSaveVirtualItemPos(vItem) {
     const qty = vItem.quantity || 1;
     if (qty <= 1) {
         const up = { pos_x: vItem.pos_x, pos_y: vItem.pos_y };
-        if (vItem.rot || vItem._hadRot) { up.positions_json = vItem.rot ? JSON.stringify([{ x: vItem.pos_x, y: vItem.pos_y, r: vItem.rot }]) : null; vItem._hadRot = !!vItem.rot; }
+        const ex = seExtra(vItem), has = Object.keys(ex).length > 0;
+        if (has || vItem._hadRot) { up.positions_json = has ? JSON.stringify([{ x: vItem.pos_x, y: vItem.pos_y, ...ex }]) : null; vItem._hadRot = has; }
         _sb.from('store_displays').update(up).eq('id', baseId);
         return;
     }
     const siblings = _layoutDisplays.filter(d => d.id === baseId).sort((a, b) => a._idx - b._idx);
-    const positions = siblings.map(s => ({ x: s.pos_x ?? null, y: s.pos_y ?? null, ...(s.rot ? { r: s.rot } : {}) }));
+    const positions = siblings.map(s => ({ x: s.pos_x ?? null, y: s.pos_y ?? null, ...seExtra(s) }));
     const update = { positions_json: JSON.stringify(positions) };
     if (vItem._idx === 0) { update.pos_x = vItem.pos_x; update.pos_y = vItem.pos_y; }
     _sb.from('store_displays').update(update).eq('id', baseId);
@@ -24477,8 +24544,9 @@ async function seLayoutLoadStore() {
         displaysRes.data.filter(d => !seIsAcc(d)).forEach(d => {
             const qty = d.quantity || 1;
             if (qty <= 1) {
-                let r = 0; try { r = +(JSON.parse(d.positions_json || '[]')[0]?.r) || 0; } catch {}
-                _layoutDisplays.push({...d, _vid: d.id, _idx: 0, rot: r, _hadRot: !!r});
+                let p0 = {}; try { p0 = JSON.parse(d.positions_json || '[]')[0] || {}; } catch {}
+                const v = {...d, _vid: d.id, _idx: 0, rot: +p0.r || 0, col: p0.c || null, frm: p0.f || null};
+                v._hadRot = !!seExtra(v).r || !!p0.c || !!p0.f; _layoutDisplays.push(v);
             } else {
                 let positions = [];
                 try { positions = JSON.parse(d.positions_json || '[]'); } catch {}
@@ -24486,7 +24554,7 @@ async function seLayoutLoadStore() {
                     const pos = positions[i] || {};
                     _layoutDisplays.push({...d, _vid: `${d.id}__${i}`, _idx: i,
                         pos_x: i === 0 ? d.pos_x : (pos.x ?? null),
-                        pos_y: i === 0 ? d.pos_y : (pos.y ?? null), rot: +pos.r || 0});
+                        pos_y: i === 0 ? d.pos_y : (pos.y ?? null), rot: +pos.r || 0, col: pos.c || null, frm: pos.f || null});
                 }
             }
         });
@@ -24623,11 +24691,12 @@ async function seLayoutSave() {
         const qty = d.quantity || 1;
         if (qty <= 1) {
             const up = { pos_x: d.pos_x ?? null, pos_y: d.pos_y ?? null };
-            if (d.rot || d._hadRot) { up.positions_json = d.rot ? JSON.stringify([{ x: d.pos_x, y: d.pos_y, r: d.rot }]) : null; d._hadRot = !!d.rot; }
+            const ex = seExtra(d), has = Object.keys(ex).length > 0;
+            if (has || d._hadRot) { up.positions_json = has ? JSON.stringify([{ x: d.pos_x, y: d.pos_y, ...ex }]) : null; d._hadRot = has; }
             await _sb.from('store_displays').update(up).eq('id', d.id);
         } else {
             const siblings = _layoutDisplays.filter(s => s.id === d.id).sort((a, b) => a._idx - b._idx);
-            const positions = siblings.map(s => ({ x: s.pos_x ?? null, y: s.pos_y ?? null, ...(s.rot ? { r: s.rot } : {}) }));
+            const positions = siblings.map(s => ({ x: s.pos_x ?? null, y: s.pos_y ?? null, ...seExtra(s) }));
             await _sb.from('store_displays').update({
                 pos_x: siblings[0]?.pos_x ?? null,
                 pos_y: siblings[0]?.pos_y ?? null,
