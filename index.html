@@ -23490,13 +23490,26 @@ function se3Show() {
             Object.assign(_se3, { R, S, sun, cam, ctl, ready: true, root: null, loader: new L.GLTFLoader().setMeshoptDecoder(L.MeshoptDecoder) });
             const el = R.domElement; let down = null;
             el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, b: e.button, g: e.button === 0 ? se3PickAt(e) : null, drag: false };
-                if (down.g) { ctl.enabled = false; el.setPointerCapture(e.pointerId); } }, true);
-            el.addEventListener('pointermove', e => { if (!down || !down.g) return;
+                if (!down.g && e.button === 0 && _lSelected && !_lPlaceSelected) { const p = se3Ground(e), k = 0.01 * _se3.sc, z = _lSelected;
+                    if (p && p.x / k >= z.x && p.x / k <= z.x + z.w && p.z / k >= z.y && p.z / k <= z.y + z.h) down.zm = { z, p0: p, ox: z.x, oy: z.y }; }
+                if (down.g || down.zm) { ctl.enabled = false; el.setPointerCapture(e.pointerId); } }, true);
+            el.addEventListener('pointermove', e => { if (down && down.zm) { const M = down.zm, p = se3Ground(e); if (!p) return;
+                    if (!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) return;
+                    if (!down.drag) { down.drag = true; sePushUndo(); el.style.cursor = 'grabbing'; }
+                    const k = 0.01 * _se3.sc, nx = Math.round((M.ox + (p.x - M.p0.x) / k) / 10) * 10, ny = Math.round((M.oy + (p.z - M.p0.z) / k) / 10) * 10;
+                    if (nx !== M.z.x || ny !== M.z.y) { const px = M.z.x, py = M.z.y; M.z.x = nx; M.z.y = ny; if (seZoneCollidesOthers(M.z)) { M.z.x = px; M.z.y = py; }
+                        else { const T = M.z, dx = T.x - px, dy = T.y - py; _layoutDisplays.forEach(d => { if (d.pos_x != null && (d.zone_id === T.id || (!d.zone_id && d.pos_x >= px && d.pos_x <= px + T.w && d.pos_y >= py && d.pos_y <= py + T.h))) { d.pos_x += dx; d.pos_y += dy; } });
+                            cancelAnimationFrame(_se3.zmRaf); _se3.zmRaf = requestAnimationFrame(() => se3Build()); } }
+                    return; }
+                if (!down || !down.g) return;
                 if (!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) return;
                 if (!down.drag) { down.drag = true; const m = document.getElementById('se3Menu'); if (m) m.remove(); el.style.cursor = 'grabbing'; }
                 const p = se3Ground(e); if (p) { down.g.position.x = p.x; down.g.position.z = p.z; se3Draw(); } });
             el.addEventListener('pointerup', e => { const D = down; down = null; ctl.enabled = true; el.style.cursor = '';
                 if (!D || D.b !== 0) return;
+                if (D.zm && D.drag) { const z = D.zm.z, dx = z.x - D.zm.ox, dy = z.y - D.zm.oy; // 미리 옮긴 의자를 되돌린 뒤 한 번에 저장
+                    _layoutDisplays.forEach(d => { if (d.pos_x != null && (d.zone_id === z.id || (!d.zone_id && d.pos_x >= z.x && d.pos_x <= z.x + z.w && d.pos_y >= z.y && d.pos_y <= z.y + z.h))) { d.pos_x -= dx; d.pos_y -= dy; } });
+                    seZoneShift(z, D.zm.ox, D.zm.oy); se3Build(); seLayoutDraw(); return; }
                 if (D.g && D.drag) return se3DropChair(D.g, e);
                 if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 5) se3Click(e, D.g); });
             R.domElement.addEventListener('contextmenu', e => e.preventDefault());
@@ -23653,6 +23666,11 @@ function se3Build() {
         part(LB + 0.04, 0.05, 0.66, 0.965, '#9a948b', 0.5);
     }
     _se3.faceOf = seFaceOf;
+    if (_lSelected && _layoutZones.includes(_lSelected)) { const z = _lSelected, y = 0.03; // 선택한 구역 테두리 (끌어서 옮기기)
+        const pts = [[z.x, z.y], [z.x + z.w, z.y], [z.x + z.w, z.y + z.h], [z.x, z.y + z.h], [z.x, z.y]].map(([a, b]) => new T.Vector3(a * K, y, b * K));
+        root.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: '#003EFF' })));
+        const m = new T.Mesh(new T.PlaneGeometry(z.w * K, z.h * K), new T.MeshBasicMaterial({ color: '#003EFF', transparent: true, opacity: 0.08, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.position.set((z.x + z.w / 2) * K, 0.02, (z.y + z.h / 2) * K); root.add(m); }
     // 피팅존: 칸마다 1인 모션 데스크 자동 배치 (의자 앞, 의자를 마주 봄)
     _layoutZones.filter(seTriFit).forEach(z => se3TriGeo(seTriFitZone(z)).forEach(([g, c]) => { const m = new T.Mesh(g, Mt(c, { roughness: 0.55 })); m.castShadow = m.receiveShadow = true; root.add(m); }));
     _layoutZones.filter(z => z.type === 'fitting' && !seTriFit(z)).forEach(z => {
@@ -23713,6 +23731,17 @@ function se3Paint(g) {
 function se3Ray(e) { const { THREE: T, R, cam } = _se3, r = R.domElement.getBoundingClientRect(), ray = new T.Raycaster();
     ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam); return ray; }
 function se3PickAt(e) { const hit = se3Ray(e).intersectObjects(_se3.pick, true)[0]; let o = hit && hit.object; while (o && !o.userData.d) o = o.parent; return o || null; }
+// 구역을 옮기면 그 안의 의자도 같이 옮김 (원래 자리 기준) + 구역 위치 바로 저장
+function seZoneShift(z, ox, oy) {
+    const dx = Math.round(z.x - ox), dy = Math.round(z.y - oy); if (!dx && !dy) return;
+    if (!SE_DESK_T(z.type)) _layoutDisplays.forEach(d => {
+        if (d.pos_x == null || d.pos_y == null) return;
+        const inOld = d.pos_x >= ox && d.pos_x <= ox + z.w && d.pos_y >= oy && d.pos_y <= oy + z.h;
+        if (d.zone_id === z.id || (!d.zone_id && inOld)) { d.pos_x += dx; d.pos_y += dy; seSaveVirtualItemPos(d); }
+    });
+    _layoutDirty = true;
+    if (_layoutStore && _layoutStore !== 'test' && typeof z.id === 'string' && z.id.length > 30) _sb.from('store_zones').update({ x: Math.round(z.x), y: Math.round(z.y) }).eq('id', z.id).then(r => { if (!r.error) _layoutDirty = false; });
+}
 function se3Ground(e) { const T = _se3.THREE, v = new T.Vector3(); return se3Ray(e).ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), v) ? v : null; }
 const se3ZoneAt = (x, y) => [..._layoutZones].reverse().find(z => !SE_DESK_T(z.type) && z.type !== 'entrance' && x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
 // 의자를 (x,y)에 놓기: 다른 구역이면 수량 1개일 때만 소속 구역을 바꾼다
@@ -23738,14 +23767,14 @@ function se3Click(e, g) {
     se3Menu(null); const p = se3Ground(e); if (!p) return;
     const x = p.x / (0.01 * _se3.sc), y = p.z / (0.01 * _se3.sc);
     if (_lPlaceSelected) { const d = _lPlaceSelected; if (se3PutAt(d, x, y)) { _lPlaceSelected = null; se3Build(); seRenderPlaceList(); se3Hint(); } return; }
-    const z = se3ZoneAt(x, y); if (z) { _lSelected = z; seRenderAssignPanel(z); se3Hint(); }
+    const z = se3ZoneAt(x, y); _lSelected = z || null; if (z) seRenderAssignPanel(z); se3Build(); se3Hint();
 }
 function se3Hint() {
     const m = document.getElementById('se3Msg'); if (!m) return;
     const nm = d => seEnName((SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name || '');
     m.style.color = _lPlaceSelected ? '#003EFF' : '#64748B'; m.style.fontWeight = _lPlaceSelected ? '700' : '400';
     m.textContent = _lPlaceSelected ? `바닥을 누르면 ${nm(_lPlaceSelected)} 을(를) 그 자리에 놓습니다`
-        : '빈 곳 드래그: 돌려보기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 끌기: 옮기기 · 의자 클릭: 방향·색·빼기 · 바닥 클릭: 구역 선택 → 오른쪽 목록에서 놓을 전시품 고르기';
+        : '빈 곳 드래그: 돌려보기 · 선택한 구역 끌기: 구역 옮기기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 끌기: 옮기기 · 의자 클릭: 방향·색·빼기 · 바닥 클릭: 구역 선택 → 오른쪽 목록에서 놓을 전시품 고르기';
 }
 function se3Menu(g, x, y) {
     let M = document.getElementById('se3Menu'); if (M) M.remove(); if (!g) return;
@@ -24097,7 +24126,7 @@ function seLayoutMouseUp(e) {
     }
     if (_lResize) { _layoutDirty = true; _lResize = null; seLayoutDraw(); return; }
     if (_lMove) {
-        _layoutDirty = true; _lMove = null;
+        seZoneShift(_lMove.zone, _lMove.origX, _lMove.origY); _layoutDirty = true; _lMove = null;
         _lCanvas.style.cursor = 'grab';
         seLayoutDraw(); return;
     }
