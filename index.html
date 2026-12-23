@@ -23416,9 +23416,11 @@ function seDrawFurn2D(ctx, z) {
  });
     }
     if (se3IsTier(z)) {
-        const S = se3Tier(z), y0 = z.y + z.h / 2 - Math.min(z.h, 70 / sc) / 2, hh = Math.min(z.h, 70 / sc);
-        ctx.strokeStyle = '#8A9099'; ctx.fillStyle = 'rgba(203,213,225,.35)'; ctx.fillRect(z.x, y0, z.w, hh); ctx.strokeRect(z.x, y0, z.w, hh);
-        for (let k = 1; k < S.c; k++) { const xx = z.x + k * z.w / S.c; ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y0 + hh); ctx.stroke(); }
+        const S = se3Tier(z), G = seShelfGeom(z), L = G.L, hh = Math.min(G.dep, 70 / sc);
+        ctx.save(); ctx.translate(G.cx, G.cy); ctx.rotate(G.a);
+        ctx.strokeStyle = '#8A9099'; ctx.fillStyle = 'rgba(203,213,225,.35)'; ctx.fillRect(-L / 2, -hh / 2, L, hh); ctx.strokeRect(-L / 2, -hh / 2, L, hh);
+        for (let k = 1; k < S.c; k++) { const xx = -L / 2 + k * L / S.c; ctx.beginPath(); ctx.moveTo(xx, -hh / 2); ctx.lineTo(xx, hh / 2); ctx.stroke(); }
+        ctx.restore();
         ctx.fillStyle = '#475569'; ctx.font = `700 ${Math.max(9, 10 / _lScale)}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
         ctx.fillText(`선반 ${S.c}열×${S.gf}단`, z.x + z.w - 4, z.y + z.h - 3);
     }
@@ -23643,10 +23645,12 @@ function se3Build() {
         if (z.type === 'desk_tri') { se3TriGeo(z).forEach(([g, c]) => { const m = new T.Mesh(g, Mt(c, { roughness: 0.55 })); m.castShadow = m.receiveShadow = true; root.add(m); }); return; }
         if (z.type !== 'entrance') box(w, 0.005, d, zx, 0.003, zz, z.type === 'storage' ? stf : ZONE_KEY[z.type] ? zf : zf2, false);
         const h = se3IsTier(z) ? 0 : seZoneH(z) * 0.01;
-        if (se3IsTier(z)) { const S = se3Tier(z), sm = Mt('#D6DAE0', { roughness: 0.6 }), pm = Mt('#8A9099'), H = S.gf * S.ls, dep = Math.min(d, 0.7);
-            for (let k = 0; k <= S.c; k++) { const xx = zx - w / 2 + 0.03 + k * (w - 0.06) / S.c; box(0.04, H, dep, xx, H / 2, zz, Mt('#C3C8D0', { transparent: true, opacity: k === 0 || k === S.c ? 0.9 : 0.5 })); }
-            for (let k = 1; k <= S.gf; k++) box(w, 0.04, dep, zx, k * S.ls - 0.02, zz, sm);
-            box(w, 0.04, dep, zx, 0.02, zz, sm, false); }
+        if (se3IsTier(z)) { const S = se3Tier(z), G = seShelfGeom(z), sm = Mt('#D6DAE0', { roughness: 0.6 }), H = S.gf * S.ls, dep = G.dep * K, L = G.L * K;
+            const sg = new T.Group(); sg.position.set(G.cx * K, 0, G.cy * K); sg.rotation.y = -G.a; root.add(sg); // 선반 방향
+            const sb = (bw, bh, bd, x, y, m) => { const o = new T.Mesh(new T.BoxGeometry(bw, bh, bd), m); o.position.set(x, y, 0); o.castShadow = o.receiveShadow = true; sg.add(o); };
+            for (let k = 0; k <= S.c; k++) sb(0.04, H, dep, -L / 2 + 0.03 + k * (L - 0.06) / S.c, H / 2, Mt('#C3C8D0', { transparent: true, opacity: k === 0 || k === S.c ? 0.9 : 0.5 }));
+            for (let k = 1; k <= S.gf; k++) sb(L, 0.04, dep, 0, k * S.ls - 0.02, sm);
+            sb(L, 0.04, dep, 0, 0.02, sm); }
         if (h > 0) { const t = 0.04, m = z.type === 'storage' ? stoM : wallM;
             [[w, h, t, zx, h / 2, z.y * K], [w, h, t, zx, h / 2, (z.y + z.h) * K], [t, h, d, z.x * K, h / 2, zz], [t, h, d, (z.x + z.w) * K, h / 2, zz]].forEach(a => box(...a, m, false)); }
         const cnt = _layoutDisplays.filter(dd => dd.zone_id === z.id && dd._idx === 0).reduce((t, dd) => t + (dd.quantity || 1), 0);
@@ -23704,7 +23708,8 @@ function se3Build() {
     _lPhoto = prevPhoto;
     items.forEach(({ d, v }) => {
         const zt = _lZoneOf(d), tier = se3IsTier(zt) ? se3Tier(zt) : null, lvl = tier ? tier.lvl(d) : 0;
-        const g = new T.Group(); g.position.set(v.cx * K, tier ? lvl * tier.ls + 0.02 : 0, tier ? (zt.y + zt.h / 2) * K : v.cy * K); g.userData.face = _se3.faceOf(v.cx, v.cy, _lZoneOf(d)); g.rotation.y = g.userData.face - (d.rot || 0) * Math.PI / 180; g.userData.d = d; root.add(g); _se3.pick.push(g);
+        const sp = tier ? seShelfPt(zt, v.cx) : [v.cx, v.cy];
+        const g = new T.Group(); g.position.set(sp[0] * K, tier ? lvl * tier.ls + 0.02 : 0, sp[1] * K); g.userData.face = _se3.faceOf(v.cx, v.cy, _lZoneOf(d)) - (tier && zt.shelf ? seShelfGeom(zt).a : 0); g.rotation.y = g.userData.face - (d.rot || 0) * Math.PI / 180; g.userData.d = d; root.add(g); _se3.pick.push(g);
         const key = se3Key(d.product_id);
         const fallback = () => { const url = seProdImg(d.product_id); const s = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.45, 20), Mt('#CBD5E1')); s.position.y = 0.225; s.castShadow = true; g.add(s);
             if (url) new T.TextureLoader().setCrossOrigin('anonymous').load(url, tx => { tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx })); const a = tx.image.width / tx.image.height; sp.scale.set(0.7 * Math.min(1, a), 0.7 / Math.max(1, a), 1); sp.position.y = 0.42; g.remove(s); g.add(sp); se3Draw(); }); };
@@ -23846,11 +23851,22 @@ function se3Draw() {
         const ppm = h * cam.zoom / (cam.top - cam.bottom), showTag = ppm > 55, zl = document.getElementById('seZoomLabel'); if (zl) zl.textContent = Math.round(cam.zoom / (_se3.fitZoom || 1) * 100) + '%';
         (_se3.labels || []).forEach(({ e, p, tag }) => { if (tag) { e.style.display = showTag ? '' : 'none'; if (!showTag) return; } const q = p.clone().project(cam); e.style.left = (q.x + 1) / 2 * w + 'px'; e.style.top = (1 - q.y) / 2 * h + 'px'; }); });
 }
-const seShelfStr = z => z.shelf && z.shelf.c > 0 && z.shelf.t > 0 ? `;s=${z.shelf.c},${z.shelf.t},${z.shelf.h || 110}` : '';
+const seShelfStr = z => z.shelf && z.shelf.c > 0 && z.shelf.t > 0 ? `;s=${z.shelf.c},${z.shelf.t},${z.shelf.h || 110}${z.shelf.r ? ',' + z.shelf.r : ''}` : '';
+// 선반 놓인 모양: 구역 가운데를 중심으로 r도 돌림, 구역 안에 들어가는 최대 길이
+function seShelfGeom(z) {
+    const r = (z.shelf && z.shelf.r) || 0, a = r * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+    const dep = Math.min(70, c > 0.99 ? z.h : s > 0.99 ? z.w : Math.min(z.w, z.h) * 0.4);
+    const L = s < 0.01 ? z.w : c < 0.01 ? z.h : Math.max(30, Math.min((z.w - dep * s) / c, (z.h - dep * c) / s));
+    return { r, a, L, dep, cx: z.x + z.w / 2, cy: z.y + z.h / 2 };
+}
+// 선반 위 의자 자리: 구역 가로 위치 비율 → 돌린 선반의 길이 방향 위치 (cm)
+function seShelfPt(z, px) { const G = seShelfGeom(z), u = Math.max(0, Math.min(1, (px - z.x) / z.w)), l = (u - 0.5) * G.L;
+    return [G.cx + l * Math.cos(G.a), G.cy + l * Math.sin(G.a)]; }
 function seShelfSet(id, key, v) {
     const z = _layoutZones.find(q => q.id === id); if (!z) return;
     const S = z.shelf || (z.shelf = { c: 0, t: 0, h: 110 });
     if (key === 'h') S.h = Math.max(30, Math.min(250, parseInt(v, 10) || 110));
+    else if (key === 'r') S.r = (((S.r || 0) + v) % 360 + 360) % 360;
     else { S[key] = Math.max(0, Math.min(key === 'c' ? 12 : 8, (S[key] || 0) + v)); if (S[key] > 0 && !S[key === 'c' ? 't' : 'c']) S[key === 'c' ? 't' : 'c'] = 1; }
     if (!S.c || !S.t) z.shelf = null;
     _layoutDirty = true; seRenderAssignPanel(z); seLayoutDraw();
@@ -24948,7 +24964,7 @@ async function seLayoutLoadStore() {
         _layoutZones = zonesRes.data.map(d => {
             const mk = /^\[(desk|desk_tri)\] /.exec(d.zone_name || '');
             if (mk) { d.zone_type = mk[1]; d.zone_name = d.zone_name.slice(mk[0].length); }
-            let shelf = null; const sg = /;s=(\d+),(\d+),(\d+)$/.exec(d.grid_type || ''), sn = /^\[s=(\d+),(\d+),(\d+)\] /.exec(d.zone_name || '');
+            let shelf = null; const sg = /;s=(\d+),(\d+),(\d+)(?:,(\d+))?$/.exec(d.grid_type || ''), sn = /^\[s=(\d+),(\d+),(\d+)(?:,(\d+))?\] /.exec(d.zone_name || '');
             if (sg) { shelf = sg; d.grid_type = d.grid_type.slice(0, sg.index); } else if (sn) { shelf = sn; d.zone_name = d.zone_name.slice(sn[0].length); }
             const zt = ZONE_TYPES.find(t => t.type === d.zone_type) || ZONE_TYPES[7];
             const rawLabel = d.zone_name === '포커스존' ? '포커스존 (VP 존)' : d.zone_name;
@@ -24956,7 +24972,7 @@ async function seLayoutLoadStore() {
                 x: d.x, y: d.y, w: d.w, h: d.h,
                 grid_cols: d.grid_cols || 3, grid_floors: d.grid_floors || 1,
                 grid_type: d.grid_type || 'grid', height_cm: d.height_cm ?? null,
-                shelf: shelf ? { c: +shelf[1], t: +shelf[2], h: +shelf[3] } : null };
+                shelf: shelf ? { c: +shelf[1], t: +shelf[2], h: +shelf[3], r: +(shelf[4] || 0) } : null };
         });
         _lHasHeight = zonesRes.data.length > 0 && 'height_cm' in zonesRes.data[0];
     }
@@ -25060,6 +25076,11 @@ function seRenderAssignPanel(zone) {
                         <button style="${btn}" onclick="seShelfSet('${zone.id}','t',1)">+</button>
                     </div>
                     ${zone.shelf ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
+                        <span style="font-size:0.72rem;color:var(--se-muted);">방향</span>
+                        <button style="${btn}" title="45° 왼쪽으로" onclick="seShelfSet('${zone.id}','r',-45)">↺</button>
+                        <span style="font-size:0.8rem;font-weight:700;min-width:30px;text-align:center;">${zone.shelf.r || 0}°</span>
+                        <button style="${btn}" title="45° 오른쪽으로" onclick="seShelfSet('${zone.id}','r',45)">↻</button></div>
+                    <div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
                         <span style="font-size:0.72rem;color:var(--se-muted);">단 높이</span>
                         <input type="number" min="30" max="250" step="10" value="${zone.shelf.h || 110}" onchange="seShelfSet('${zone.id}','h',this.value)"
                             style="width:58px;padding:2px 6px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text);">
