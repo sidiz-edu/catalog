@@ -24723,6 +24723,18 @@ function seLayoutDraw() {
         _lCtx.fillText(shortName, cx, cy);
         _lCtx.globalAlpha = 1;
     });
+    // 의자 방향 표시 (3D와 같은 기준: 기본 방향 + 직접 돌린 각도)
+    _layoutDisplays.forEach(d => {
+        if (d.pos_x == null || d.pos_y == null) return;
+        const { cx, cy, chipW, chipH } = seChipVisualPos(d), z = _lZoneOf(d), th = seFaceOf(cx, cy, z) - (d.rot || 0) * Math.PI / 180;
+        const r = Math.max(6, Math.min(chipW, chipH) * 0.16), bx = cx + chipW / 2 - r * 0.2, by = cy - chipH / 2 + r * 0.2;
+        _lCtx.save(); _lCtx.fillStyle = '#fff'; _lCtx.strokeStyle = '#1F2937'; _lCtx.lineWidth = Math.max(1, 1 / _lScale);
+        _lCtx.beginPath(); _lCtx.arc(bx, by, r, 0, Math.PI * 2); _lCtx.fill(); _lCtx.stroke();
+        const ux = Math.sin(th), uy = Math.cos(th), px = -uy, py = ux;
+        _lCtx.fillStyle = '#003EFF'; _lCtx.beginPath();
+        _lCtx.moveTo(bx + ux * r * 0.7, by + uy * r * 0.7); _lCtx.lineTo(bx - ux * r * 0.45 + px * r * 0.5, by - uy * r * 0.45 + py * r * 0.5); _lCtx.lineTo(bx - ux * r * 0.45 - px * r * 0.5, by - uy * r * 0.45 - py * r * 0.5);
+        _lCtx.closePath(); _lCtx.fill(); _lCtx.restore();
+    });
     _lCtx.restore(); // pan
 }
 
