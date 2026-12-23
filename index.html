@@ -23030,9 +23030,25 @@ const ZONE_TYPES = [
     { type:'custom',   label:'커스텀',          color:'#CC1177', desc:'위 유형에 해당하지 않는 자유 구역. 직접 용도를 정의해서 사용.' },
     { type:'desk',     label:'책상 추가',       color:'#64748B', desc:'피팅존 칸마다 책상은 자동으로 놓입니다. 그 밖의 자리(컨설팅룸 등)에 1인 전동 데스크를 더 놓을 때 쓰세요. 상자 크기가 곧 책상 크기(폭×깊이)입니다.' },
     { type:'desk_tri', label:'삼각 테이블',      color:'#64748B', desc:'삼각형 공용 테이블(스타필드형). 상자 안에 꽉 차는 삼각형으로 그려지며, 상자 크기를 바꾸면 테이블 크기도 같이 바뀝니다.' },
+    { type:'table_rect', label:'사각 테이블',   color:'#64748B', desc:'사각형 테이블. 왼쪽 패널에서 폭·깊이(cm)를 정하면 그 크기로 놓입니다. 높이 72cm(추정).' },
+    { type:'table_hex',  label:'원형 테이블',   color:'#64748B', desc:'삼각 테이블 6개를 붙여 원(육각형)을 만든 테이블. 왼쪽 패널에서 전체 지름(cm)을 정합니다.' },
     { type:'locker',   label:'사물함',           color:'#94A3B8', desc:'열·단을 고르면 칸 수에 맞게 크기가 바뀝니다. 한 칸 폭 38 · 깊이 45 · 한 단 높이 60cm(추정). 등은 가까운 벽 쪽, 문은 매장 안쪽을 봅니다.' },
 ];
-const SE_DESK_T = t => t === 'desk' || t === 'desk_tri' || t === 'locker';
+const SE_DESK_T = t => t === 'desk' || t === 'desk_tri' || t === 'locker' || t === 'table_rect' || t === 'table_hex';
+// 테이블 크기: 실제 cm ↔ 평면 단위 (평면 1 = 배율 sc cm)
+const seRealCm = v => Math.round(v * seFitScale());
+function seTableSize(id, key, v) {
+    const z = _layoutZones.find(q => q.id === id); if (!z) return; const n = parseInt(v, 10); if (!(n >= 30 && n <= 600)) return seRenderAssignPanel(z);
+    sePushUndo(); const sc = seFitScale(), cx = z.x + z.w / 2, cy = z.y + z.h / 2;
+    if (key === 'd') { z.w = z.h = n / sc; } else if (key === 'w') z.w = n / sc; else z.h = n / sc;
+    z.x = cx - z.w / 2; z.y = cy - z.h / 2; _layoutDirty = true; seRenderAssignPanel(z); if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw();
+}
+// 원형 테이블: 가운데를 꼭짓점으로 하는 삼각형 6개 (틈 gap만큼 안으로) — 평면 좌표
+function seHexTris(z, gap = 0) {
+    const cx = z.x + z.w / 2, cy = z.y + z.h / 2, R = Math.min(z.w, z.h) / 2, V = i => [cx + R * Math.cos(i * Math.PI / 3), cy + R * Math.sin(i * Math.PI / 3)];
+    return [0, 1, 2, 3, 4, 5].map(i => { const t = [[cx, cy], V(i), V(i + 1)], g = [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3], r = R / (2 * Math.sqrt(3)), k = Math.max(0.5, 1 - gap / r);
+        return t.map(p => [g[0] + (p[0] - g[0]) * k, g[1] + (p[1] - g[1]) * k]); });
+}
 // 사물함 (치수 추정): 한 칸 폭·깊이·한 단 높이·받침 (cm)
 const SE_LOCK = { cw: 38, d: 45, th: 60, base: 5 };
 function seLockerFit(z) { // 열 수에 맞춰 평면 크기 (긴 변 = 열 방향), 가운데 유지
@@ -23453,6 +23469,8 @@ function seDrawDesk2D(ctx, z) {
         ctx.strokeStyle = '#1F2937'; ctx.lineWidth = lw; ctx.beginPath(); // 문 쪽 굵게
         ({ b: () => { ctx.moveTo(z.x, z.y + z.h); ctx.lineTo(z.x + z.w, z.y + z.h); }, t: () => { ctx.moveTo(z.x, z.y); ctx.lineTo(z.x + z.w, z.y); }, r: () => { ctx.moveTo(z.x + z.w, z.y); ctx.lineTo(z.x + z.w, z.y + z.h); }, l: () => { ctx.moveTo(z.x, z.y); ctx.lineTo(z.x, z.y + z.h); } })[f](); ctx.stroke();
         ctx.restore(); return; }
+    if (z.type === 'table_rect') { ctx.fillStyle = '#EDE9E2'; ctx.fillRect(z.x, z.y, z.w, z.h); ctx.strokeRect(z.x, z.y, z.w, z.h); ctx.restore(); return; }
+    if (z.type === 'table_hex') { ctx.fillStyle = '#F1F1EF'; seHexTris(z, 1.5 / seFitScale()).forEach(t => { ctx.beginPath(); t.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); }); ctx.restore(); return; }
     if (z.type === 'desk') { const m = Math.min(z.w, z.h) * 0.06; ctx.fillRect(z.x + m, z.y + m, z.w - m * 2, z.h - m * 2); ctx.strokeRect(z.x + m, z.y + m, z.w - m * 2, z.h - m * 2); }
     else { const t = se3TriPts(z), tw = se3TriW(z), I = se3Inc(t), r = se3InR(t), k = Math.max(0.05, 1 - tw / r);
         ctx.beginPath(); t.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
@@ -23683,6 +23701,19 @@ function se3Build() {
                 o.scale.set(ww / 1.2, 1, dd / 0.65); if (rot) o.rotation.y = Math.PI / 2; o.position.set(zx, 0, zz); root.add(o); se3Draw(); });
             return;
         }
+        if (z.type === 'table_rect') { // 사각 테이블: 상판 + 다리 4개 (높이 72cm 추정)
+            const top = Mt('#E9E5DD', { roughness: 0.5 }), leg = Mt('#2E2F33', { roughness: 0.45, metalness: 0.3 }), i = Math.min(0.06, Math.min(w, d) * 0.12);
+            box(w, 0.03, d, zx, 0.705, zz, top);
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(0.045, 0.69, 0.045, zx + a * (w / 2 - i), 0.345, zz + b * (d / 2 - i), leg));
+            return; }
+        if (z.type === 'table_hex') { // 원형: 삼각 테이블 6개, 각자 가운데 기둥 하나
+            const top = Mt('#F1F1EF', { roughness: 0.5 }), leg = Mt('#3A3C40', { roughness: 0.45 }), ft = Mt('#1F2023');
+            seHexTris(z, 0.75 / _se3.sc).forEach(t => { const sh = new T.Shape(t.map(p => new T.Vector2(p[0] * K, -p[1] * K)));
+                const g = new T.ExtrudeGeometry(sh, { depth: 0.024, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.006, bevelSegments: 1 }); g.rotateX(-Math.PI / 2); g.translate(0, 0.71, 0);
+                const m = new T.Mesh(g, top); m.castShadow = m.receiveShadow = true; root.add(m);
+                const gx = (t[0][0] + t[1][0] + t[2][0]) / 3 * K, gz = (t[0][1] + t[1][1] + t[2][1]) / 3 * K;
+                box(0.05, 0.64, 0.05, gx, 0.39, gz, leg); box(0.28, 0.07, 0.28, gx, 0.035, gz, ft); });
+            return; }
         if (z.type === 'locker') { // 사물함: 흰 몸통 + 칸마다 문·검정 번호키 (치수 추정)
             const c = z.grid_cols || 5, t = z.grid_floors || 3, f = seLockerFace(z), cw = SE_LOCK.cw / 100, D = SE_LOCK.d / 100, th = SE_LOCK.th / 100, bs = SE_LOCK.base / 100, Wd = c * cw, H = t * th + bs;
             const lg = new T.Group(); lg.position.set(zx, 0, zz); lg.rotation.y = { b: 0, t: Math.PI, r: Math.PI / 2, l: -Math.PI / 2 }[f]; root.add(lg);
@@ -24264,6 +24295,7 @@ function seLayoutMouseUp(e) {
         const z = { id: crypto.randomUUID(), type: _lActiveType.type,
             label, color: _lActiveType.color, x, y, w, h, grid_cols: 3, grid_floors: 1, grid_type: 'grid' };
         if (z.type === 'locker') { z.grid_cols = 5; z.grid_floors = 3; seLockerFit(z); }
+        if (z.type === 'table_hex') { const sc = seFitScale(), cx = x + w / 2, cy = y + h / 2; z.w = z.h = 200 / sc; z.x = cx - z.w / 2; z.y = cy - z.h / 2; }
         if (_layoutZones.some(other => seZonesOverlap(z, other))) {
             _lDrag = null; seLayoutDraw(); return;
         }
@@ -24760,6 +24792,8 @@ function seLayoutDraw() {
             } else {
             _lCtx.beginPath(); _lCtx.moveTo(hx, hy); _lCtx.lineTo(hx + r * Math.cos(a0), hy + r * Math.sin(a0)); _lCtx.stroke();
             _lCtx.beginPath(); _lCtx.arc(hx, hy, r, a0, a1); _lCtx.stroke(); }
+        } else if (z.type === 'table_hex') { // 원형 테이블은 바깥 상자 대신 선택했을 때만 점선
+            if (isSel) { _lCtx.setLineDash([4, 3]); _lCtx.strokeStyle = '#003EFF'; _lCtx.lineWidth = wall; _lCtx.strokeRect(z.x, z.y, z.w, z.h); _lCtx.setLineDash([]); }
         } else {
             _lCtx.strokeStyle = isSel ? '#003EFF' : '#1F2937';
             _lCtx.lineWidth = isSel ? wall * 1.8 : wall;
@@ -24820,8 +24854,8 @@ function seLayoutDraw() {
             _lCtx.textAlign = 'left'; _lCtx.textBaseline = 'middle';
             lines.forEach((ln, i) => _lCtx.fillText(ln, z.x + 8, z.y + 8 + fs * 0.7 + i * fs * 1.2));
         }
-        // 그리드 오버레이
-        if (!isSmall) {
+        // 그리드 오버레이 (가구는 제외)
+        if (!isSmall && !SE_DESK_T(z.type)) {
             const gc = z.grid_cols || 3, gf = z.grid_floors || 1, gt = z.grid_type || 'grid';
             if (gc > 1 || gf > 1) {
                 const GH = 40, cellW = z.w / gc, cellH = (z.h - GH) / gf;
@@ -25056,7 +25090,7 @@ async function seLayoutLoadStore() {
     }
     if (zonesRes.data) {
         _layoutZones = zonesRes.data.map(d => {
-            const mk = /^\[(desk|desk_tri|locker)\] /.exec(d.zone_name || '');
+            const mk = /^\[(desk|desk_tri|locker|table_rect|table_hex)\] /.exec(d.zone_name || '');
             if (mk) { d.zone_type = mk[1]; d.zone_name = d.zone_name.slice(mk[0].length); }
             let shelf = null; const sg = /;s=(\d+),(\d+),(\d+)(?:,(\d+))?$/.exec(d.grid_type || ''), sn = /^\[s=(\d+),(\d+),(\d+)(?:,(\d+))?\] /.exec(d.zone_name || '');
             if (sg) { shelf = sg; d.grid_type = d.grid_type.slice(0, sg.index); } else if (sn) { shelf = sn; d.zone_name = d.zone_name.slice(sn[0].length); }
@@ -25143,13 +25177,17 @@ function seRenderAssignPanel(zone) {
                     <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--se-muted);">그리드</span>
                     <div style="display:flex;gap:4px;">${typeBtn('grid','⊞ 평면형','행×열 평면 배치 (바닥에 나란히)')}${typeBtn('tier','☰ 선반형','열×단 입체 배치 (선반/진열대)')}</div>
                 </div>
+                ${T === 'table_rect' || T === 'table_hex' ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:0.72rem;color:var(--se-muted);flex-wrap:wrap">
+                    ${T === 'table_hex' ? `지름 <input type="number" min="60" max="600" step="10" value="${seRealCm(Math.min(zone.w, zone.h))}" onchange="seTableSize('${zone.id}','d',this.value)" style="width:58px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> cm`
+                    : `폭 <input type="number" min="30" max="600" step="10" value="${seRealCm(zone.w)}" onchange="seTableSize('${zone.id}','w',this.value)" style="width:54px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> × 깊이 <input type="number" min="30" max="600" step="10" value="${seRealCm(zone.h)}" onchange="seTableSize('${zone.id}','h',this.value)" style="width:54px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> cm`}</div>
+                    <div style="font-size:0.68rem;color:var(--se-muted);margin-bottom:6px">${T === 'table_hex' ? '삼각 테이블 6개 · 한 변 ' + Math.round(seRealCm(Math.min(zone.w, zone.h)) / 2) + 'cm' : '높이 72cm (추정)'}</div>` : ''}
                 ${T === 'locker' ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
                     <span style="font-size:0.72rem;color:var(--se-muted);">열</span>
                     <button style="${btn}" onclick="seLockerSet('${zone.id}','c',-1)">−</button><b style="min-width:18px;text-align:center">${zone.grid_cols || 5}</b><button style="${btn}" onclick="seLockerSet('${zone.id}','c',1)">+</button>
                     <span style="font-size:0.72rem;color:var(--se-muted);margin-left:8px;">단</span>
                     <button style="${btn}" onclick="seLockerSet('${zone.id}','t',-1)">−</button><b style="min-width:18px;text-align:center">${zone.grid_floors || 3}</b><button style="${btn}" onclick="seLockerSet('${zone.id}','t',1)">+</button></div>
                     <div style="font-size:0.68rem;color:var(--se-muted);margin-bottom:6px;line-height:1.5">${(zone.grid_cols || 5) * (zone.grid_floors || 3)}칸 · 폭 ${(zone.grid_cols || 5) * SE_LOCK.cw} × 깊이 ${SE_LOCK.d} × 높이 ${(zone.grid_floors || 3) * SE_LOCK.th + SE_LOCK.base}cm (추정)<br>가로·세로 방향은 모서리를 끌어 바꿀 수 있어요</div>` : ''}
-                <div style="display:${T === 'entrance' || T === 'locker' ? 'none' : 'flex'};gap:6px;align-items:center;">
+                <div style="display:${T === 'entrance' || SE_DESK_T(T) ? 'none' : 'flex'};gap:6px;align-items:center;">
                     <span style="font-size:0.72rem;color:var(--se-muted);min-width:16px;">${dim1Label}</span>
                     <button style="${btn}" onclick="seAdjustGrid('${zone.id}','cols',-1)">−</button>
                     <span style="font-size:0.85rem;font-weight:700;color:var(--se-text);min-width:18px;text-align:center;">${cols}</span>
