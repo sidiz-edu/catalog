@@ -23388,11 +23388,15 @@ function seDrawDesk2D(ctx, z) {
         ctx.fill('evenodd'); ctx.stroke(); }
     ctx.restore();
 }
-const seExtra = d => ({ ...(d.rot ? { r: d.rot } : {}), ...(d.col ? { c: d.col } : {}), ...(d.frm ? { f: d.frm } : {}) });
-// 선반형 구역: 평면도의 행 = 단 (맨 위 행 = 맨 위 단)
-const se3IsTier = z => z && z.grid_type === 'tier' && (z.grid_floors || 1) > 1;
-function se3Tier(z) { const gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), ch = (z.h - GH) / gf, ls = z.height_cm ? Math.max(0.5, z.height_cm / 100 / gf) : 1.1;
-    return { gf, GH, ch, ls, row: y => Math.max(0, Math.min(gf - 1, Math.floor((y - z.y - GH) / ch))), rowY: r => z.y + GH + (r + 0.5) * ch }; }
+const seExtra = d => ({ ...(d.tier ? { t: d.tier } : {}), ...(d.rot ? { r: d.rot } : {}), ...(d.col ? { c: d.col } : {}), ...(d.frm ? { f: d.frm } : {}) });
+// 선반: 구역에 따로 넣은 선반(열·단·단높이) 또는 예전 '선반형' 그리드(평면도의 행 = 단, 맨 위 행 = 맨 위 단)
+const se3IsTier = z => !!(z && (z.shelf || (z.grid_type === 'tier' && (z.grid_floors || 1) > 1)));
+function se3Tier(z) {
+    if (z.shelf) { const t = z.shelf.t; return { c: z.shelf.c, gf: t, ls: (z.shelf.h || 110) / 100, lvl: d => Math.max(0, Math.min(t - 1, d.tier || 0)), legacy: false }; }
+    const gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), ch = (z.h - GH) / gf, ls = z.height_cm ? Math.max(0.5, z.height_cm / 100 / gf) : 1.1;
+    const row = y => Math.max(0, Math.min(gf - 1, Math.floor((y - z.y - GH) / ch)));
+    return { c: z.grid_cols || 1, gf, ls, legacy: true, row, rowY: r => z.y + GH + (r + 0.5) * ch, lvl: d => gf - 1 - row(d.pos_y) };
+}
 const se3TriPts = z => [[z.x, z.y + z.h], [z.x + z.w, z.y + z.h], [z.x + z.w / 2, z.y]];
 const se3TriW = z => Math.min(100, Math.min(z.w, z.h) * 0.22);
 function se3Inc(t) { const L = i => Math.hypot(t[(i + 1) % 3][0] - t[(i + 2) % 3][0], t[(i + 1) % 3][1] - t[(i + 2) % 3][1]); const a = L(0), b = L(1), c = L(2), p = a + b + c;
@@ -23516,13 +23520,13 @@ function se3Build() {
         if (z.type !== 'entrance') box(w, 0.005, d, zx, 0.003, zz, z.type === 'storage' ? stf : ZONE_KEY[z.type] ? zf : zf2, false);
         const h = se3IsTier(z) ? 0 : seZoneH(z) * K;
         if (se3IsTier(z)) { const S = se3Tier(z), sm = Mt('#D6DAE0', { roughness: 0.6 }), pm = Mt('#8A9099'), H = S.gf * S.ls, dep = Math.min(d, 0.7);
-            [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => box(0.05, H, 0.05, zx + a * (w / 2 - 0.03), H / 2, zz + b * (dep / 2 - 0.03), pm));
+            for (let k = 0; k <= S.c; k++) { const xx = zx - w / 2 + 0.03 + k * (w - 0.06) / S.c; box(0.04, H, dep, xx, H / 2, zz, Mt('#C3C8D0', { transparent: true, opacity: k === 0 || k === S.c ? 0.9 : 0.5 })); }
             for (let k = 1; k <= S.gf; k++) box(w, 0.04, dep, zx, k * S.ls - 0.02, zz, sm);
             box(w, 0.04, dep, zx, 0.02, zz, sm, false); }
         if (h > 0) { const t = 0.04, m = z.type === 'storage' ? stoM : wallM;
             [[w, h, t, zx, h / 2, z.y * K], [w, h, t, zx, h / 2, (z.y + z.h) * K], [t, h, d, z.x * K, h / 2, zz], [t, h, d, (z.x + z.w) * K, h / 2, zz]].forEach(a => box(...a, m, false)); }
         const cnt = _layoutDisplays.filter(dd => dd.zone_id === z.id && dd._idx === 0).reduce((t, dd) => t + (dd.quantity || 1), 0);
-        addLab(z.label + (cnt ? ` (${cnt}EA)` : ''), [z.x * K + Math.min(w / 2, 0.9), (se3IsTier(z) ? se3Tier(z).gf * se3Tier(z).ls : h) + 0.18, z.y * K + 0.1],
+        addLab(z.label + (cnt ? ` (${cnt}EA)` : '') + (se3IsTier(z) ? ` · 선반 ${se3Tier(z).c}열×${se3Tier(z).gf}단` : ''), [z.x * K + Math.min(w / 2, 0.9), (se3IsTier(z) ? se3Tier(z).gf * se3Tier(z).ls : h) + 0.18, z.y * K + 0.1],
             `background:rgba(255,255,255,.92);padding:2px 8px;border-radius:4px;font:900 12px 'Outfit',sans-serif;color:${zoneInk(z)};`);
     });
     const pano = _layoutZones.find(z => z.type === 'panorama'), FF = F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] : 0;
@@ -23559,7 +23563,7 @@ function se3Build() {
     const items = _layoutDisplays.filter(d => d.pos_x != null && d.pos_y != null).map(d => ({ d, v: seChipVisualPos(d) }));
     _lPhoto = prevPhoto;
     items.forEach(({ d, v }) => {
-        const zt = _lZoneOf(d), tier = se3IsTier(zt) ? se3Tier(zt) : null, lvl = tier ? tier.gf - 1 - tier.row(d.pos_y) : 0;
+        const zt = _lZoneOf(d), tier = se3IsTier(zt) ? se3Tier(zt) : null, lvl = tier ? tier.lvl(d) : 0;
         const g = new T.Group(); g.position.set(v.cx * K, tier ? lvl * tier.ls + 0.02 : 0, tier ? (zt.y + zt.h / 2) * K : v.cy * K); g.userData.face = _se3.faceOf(v.cx, v.cy, _lZoneOf(d)); g.rotation.y = g.userData.face - (d.rot || 0) * Math.PI / 180; g.userData.d = d; root.add(g); _se3.pick.push(g);
         const key = se3Key(d.product_id);
         const fallback = () => { const url = seProdImg(d.product_id); const s = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.45, 20), Mt('#CBD5E1')); s.position.y = 0.225; s.castShadow = true; g.add(s);
@@ -23613,7 +23617,7 @@ function se3PutAt(d, x, y) {
         zone = hit; d.zone_id = hit.id; _sb.from('store_displays').update({ zone_id: hit.id }).eq('id', d.id);
     }
     if (!zone) { if (!hit) return false; zone = hit; }
-    if (se3IsTier(zone) && d.pos_y != null && d.zone_id === zone.id && hit === zone) y = d.pos_y; // 선반: 끌어도 단은 유지
+    if (se3IsTier(zone) && se3Tier(zone).legacy && d.pos_y != null && d.zone_id === zone.id && hit === zone) y = d.pos_y; // 예전 선반형: 끌어도 단은 유지
     x = Math.max(zone.x + 10, Math.min(zone.x + zone.w - 10, x)); y = Math.max(zone.y + 10, Math.min(zone.y + zone.h - 10, y));
     const sp = seSnapToCell(seSnapCoord(x, _lSnapGrid), seSnapCoord(y, _lSnapGrid), zone);
     sePushUndo(); d.pos_x = Math.round(sp.cx); d.pos_y = Math.round(sp.cy); seSaveVirtualItemPos(d); return true;
@@ -23649,7 +23653,7 @@ function se3Menu(g, x, y) {
     M.style.cssText = `position:absolute;z-index:5;left:${Math.min(x + 12, _se3.wrap.clientWidth - 250)}px;top:${Math.min(y + 12, _se3.wrap.clientHeight - 210)}px;width:236px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:10px 12px;font:12px sans-serif;color:#1F2937;`;
     M.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">${nm}</b><button data-act="x" style="border:none;background:none;cursor:pointer;font-size:14px;color:#64748B">✕</button></div>
         <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">방향 ${btn('↺ 45°', 'r-45')}${btn('↻ 45°', 'r45')}<span style="color:#64748B">${d.rot || 0}°</span></div>
-        ${(() => { const z = _lZoneOf(d); if (!se3IsTier(z) || d.pos_y == null) return ''; const S = se3Tier(z), lv = S.gf - S.row(d.pos_y);
+        ${(() => { const z = _lZoneOf(d); if (!se3IsTier(z) || d.pos_y == null) return ''; const S = se3Tier(z), lv = S.lvl(d) + 1;
             return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">선반 ${btn('▼ 아래 단', 'tdn')}${btn('▲ 위 단', 'tup')}<span style="color:#64748B">${lv}단 / ${S.gf}단</span></div>`; })()}
         <div style="margin-bottom:4px">원단 색 <span style="color:#64748B">${d.col ? '(직접 선택)' : a.c ? '(색상코드 자동)' : '(기본)'}</span></div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${pal.map(([n, h], i) => sw(h, n, cur && cur.toLowerCase() === h.toLowerCase(), 'c' + i)).join('')}</div>
@@ -23660,8 +23664,9 @@ function se3Menu(g, x, y) {
     M.onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
         if (act === 'x') return M.remove();
         sePushUndo();
-        if (act === 'tup' || act === 'tdn') { const z = _lZoneOf(d), S = se3Tier(z), r = Math.max(0, Math.min(S.gf - 1, S.row(d.pos_y) + (act === 'tup' ? -1 : 1)));
-            d.pos_y = Math.round(S.rowY(r)); seSaveVirtualItemPos(d); const rx = parseFloat(M.style.left) - 12, ry = parseFloat(M.style.top) - 12; se3Build();
+        if (act === 'tup' || act === 'tdn') { const z = _lZoneOf(d), S = se3Tier(z), up = act === 'tup' ? 1 : -1;
+            if (S.legacy) d.pos_y = Math.round(S.rowY(Math.max(0, Math.min(S.gf - 1, S.row(d.pos_y) - up)))); else d.tier = Math.max(0, Math.min(S.gf - 1, (d.tier || 0) + up));
+            seSaveVirtualItemPos(d); const rx = parseFloat(M.style.left) - 12, ry = parseFloat(M.style.top) - 12; se3Build();
             const ng = _se3.pick.find(o => o.userData.d === d); if (ng) se3Menu(ng, rx, ry); return; }
         if (act === 'del') { d.pos_x = null; d.pos_y = null; seSaveVirtualItemPos(d); M.remove(); se3Build(); seRenderPlaceList(); return; }
         if (act === 'r45' || act === 'r-45') { d.rot = ((d.rot || 0) + (act === 'r45' ? 45 : 315)) % 360; g.rotation.y = g.userData.face - d.rot * Math.PI / 180; }
@@ -23678,6 +23683,15 @@ function se3Draw() {
         const w = _se3.wrap.clientWidth, h = _se3.wrap.clientHeight;
         const ppm = h * cam.zoom / (cam.top - cam.bottom), showTag = ppm > 55, zl = document.getElementById('seZoomLabel'); if (zl) zl.textContent = Math.round(cam.zoom / (_se3.fitZoom || 1) * 100) + '%';
         (_se3.labels || []).forEach(({ e, p, tag }) => { if (tag) { e.style.display = showTag ? '' : 'none'; if (!showTag) return; } const q = p.clone().project(cam); e.style.left = (q.x + 1) / 2 * w + 'px'; e.style.top = (1 - q.y) / 2 * h + 'px'; }); });
+}
+const seShelfStr = z => z.shelf && z.shelf.c > 0 && z.shelf.t > 0 ? `;s=${z.shelf.c},${z.shelf.t},${z.shelf.h || 110}` : '';
+function seShelfSet(id, key, v) {
+    const z = _layoutZones.find(q => q.id === id); if (!z) return;
+    const S = z.shelf || (z.shelf = { c: 0, t: 0, h: 110 });
+    if (key === 'h') S.h = Math.max(30, Math.min(250, parseInt(v, 10) || 110));
+    else { S[key] = Math.max(0, Math.min(key === 'c' ? 12 : 8, (S[key] || 0) + v)); if (S[key] > 0 && !S[key === 'c' ? 't' : 'c']) S[key === 'c' ? 't' : 'c'] = 1; }
+    if (!S.c || !S.t) z.shelf = null;
+    _layoutDirty = true; seRenderAssignPanel(z); seLayoutDraw();
 }
 function seSetZoneHeight(id, v) {
     const z = _layoutZones.find(q => q.id === id); if (!z) return;
@@ -24011,7 +24025,7 @@ const _undoStack = [];
 function sePushUndo() {
     _undoStack.push({
         zones: JSON.parse(JSON.stringify(_layoutZones)),
-        chips: _layoutDisplays.map(d => ({ _vid: d._vid, pos_x: d.pos_x, pos_y: d.pos_y, rot: d.rot || 0, col: d.col || null, frm: d.frm || null }))
+        chips: _layoutDisplays.map(d => ({ _vid: d._vid, pos_x: d.pos_x, pos_y: d.pos_y, rot: d.rot || 0, col: d.col || null, frm: d.frm || null, tier: d.tier || 0 }))
     });
     if (_undoStack.length > 30) _undoStack.shift();
 }
@@ -24021,7 +24035,7 @@ function seUndo() {
     _layoutZones = snap.zones;
     snap.chips.forEach(c => {
         const d = _layoutDisplays.find(x => x._vid === c._vid);
-        if (d) { d.pos_x = c.pos_x; d.pos_y = c.pos_y; d.rot = c.rot || 0; d.col = c.col || null; d.frm = c.frm || null; }
+        if (d) { d.pos_x = c.pos_x; d.pos_y = c.pos_y; d.rot = c.rot || 0; d.col = c.col || null; d.frm = c.frm || null; d.tier = c.tier || 0; }
     });
     _lSelected = null; _layoutDirty = true;
     seLayoutDraw(); seLayoutRefreshPalette(); seRenderPlaceList();
@@ -24177,7 +24191,7 @@ async function seSetGridType(zoneId, type) {
     zone.grid_type = type;
     seLayoutDraw();
     seRenderAssignPanel(zone);
-    await _sb.from('store_zones').update({ grid_type: type }).eq('id', zoneId);
+    await _sb.from('store_zones').update({ grid_type: type + seShelfStr(zone) }).eq('id', zoneId);
 }
 
 function seSelectPlaceItem(vid) {
@@ -24625,8 +24639,8 @@ async function seLayoutLoadStore() {
             const qty = d.quantity || 1;
             if (qty <= 1) {
                 let p0 = {}; try { p0 = JSON.parse(d.positions_json || '[]')[0] || {}; } catch {}
-                const v = {...d, _vid: d.id, _idx: 0, rot: +p0.r || 0, col: p0.c || null, frm: p0.f || null};
-                v._hadRot = !!seExtra(v).r || !!p0.c || !!p0.f; _layoutDisplays.push(v);
+                const v = {...d, _vid: d.id, _idx: 0, rot: +p0.r || 0, col: p0.c || null, frm: p0.f || null, tier: +p0.t || 0};
+                v._hadRot = Object.keys(seExtra(v)).length > 0; _layoutDisplays.push(v);
             } else {
                 let positions = [];
                 try { positions = JSON.parse(d.positions_json || '[]'); } catch {}
@@ -24634,7 +24648,7 @@ async function seLayoutLoadStore() {
                     const pos = positions[i] || {};
                     _layoutDisplays.push({...d, _vid: `${d.id}__${i}`, _idx: i,
                         pos_x: i === 0 ? d.pos_x : (pos.x ?? null),
-                        pos_y: i === 0 ? d.pos_y : (pos.y ?? null), rot: +pos.r || 0, col: pos.c || null, frm: pos.f || null});
+                        pos_y: i === 0 ? d.pos_y : (pos.y ?? null), rot: +pos.r || 0, col: pos.c || null, frm: pos.f || null, tier: +pos.t || 0});
                 }
             }
         });
@@ -24643,12 +24657,15 @@ async function seLayoutLoadStore() {
         _layoutZones = zonesRes.data.map(d => {
             const mk = /^\[(desk|desk_tri)\] /.exec(d.zone_name || '');
             if (mk) { d.zone_type = mk[1]; d.zone_name = d.zone_name.slice(mk[0].length); }
+            let shelf = null; const sg = /;s=(\d+),(\d+),(\d+)$/.exec(d.grid_type || ''), sn = /^\[s=(\d+),(\d+),(\d+)\] /.exec(d.zone_name || '');
+            if (sg) { shelf = sg; d.grid_type = d.grid_type.slice(0, sg.index); } else if (sn) { shelf = sn; d.zone_name = d.zone_name.slice(sn[0].length); }
             const zt = ZONE_TYPES.find(t => t.type === d.zone_type) || ZONE_TYPES[7];
             const rawLabel = d.zone_name === '포커스존' ? '포커스존 (VP 존)' : d.zone_name;
             return { id: d.id, type: d.zone_type, label: rawLabel, color: zt.color,
                 x: d.x, y: d.y, w: d.w, h: d.h,
                 grid_cols: d.grid_cols || 3, grid_floors: d.grid_floors || 1,
-                grid_type: d.grid_type || 'grid', height_cm: d.height_cm ?? null };
+                grid_type: d.grid_type || 'grid', height_cm: d.height_cm ?? null,
+                shelf: shelf ? { c: +shelf[1], t: +shelf[2], h: +shelf[3] } : null };
         });
         _lHasHeight = zonesRes.data.length > 0 && 'height_cm' in zonesRes.data[0];
     }
@@ -24733,6 +24750,24 @@ function seRenderAssignPanel(zone) {
                         style="width:64px;padding:2px 6px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text);">
                     <span style="font-size:0.72rem;color:var(--se-muted);">cm</span>
                     ${_lHasHeight ? '' : '<span style="font-size:0.65rem;color:#b45309;" title="DB에 높이 칸이 아직 없어 저장되지 않습니다">미저장</span>'}
+                </div>
+                <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--se-border);">
+                    <div style="font-size:0.62rem;letter-spacing:0.1em;color:var(--se-muted);margin-bottom:5px;">선반 (입체 보기) ${zone.shelf ? '' : '— 없음'}</div>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <span style="font-size:0.72rem;color:var(--se-muted);">열</span>
+                        <button style="${btn}" onclick="seShelfSet('${zone.id}','c',-1)">−</button>
+                        <span style="font-size:0.85rem;font-weight:700;min-width:14px;text-align:center;">${zone.shelf?.c || 0}</span>
+                        <button style="${btn}" onclick="seShelfSet('${zone.id}','c',1)">+</button>
+                        <span style="font-size:0.72rem;color:var(--se-muted);margin-left:4px;">단</span>
+                        <button style="${btn}" onclick="seShelfSet('${zone.id}','t',-1)">−</button>
+                        <span style="font-size:0.85rem;font-weight:700;min-width:14px;text-align:center;">${zone.shelf?.t || 0}</span>
+                        <button style="${btn}" onclick="seShelfSet('${zone.id}','t',1)">+</button>
+                    </div>
+                    ${zone.shelf ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
+                        <span style="font-size:0.72rem;color:var(--se-muted);">단 높이</span>
+                        <input type="number" min="30" max="250" step="10" value="${zone.shelf.h || 110}" onchange="seShelfSet('${zone.id}','h',this.value)"
+                            style="width:58px;padding:2px 6px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text);">
+                        <span style="font-size:0.72rem;color:var(--se-muted);">cm</span></div>` : ''}
                 </div>`;
         } else {
             gc.style.display = 'none';
@@ -24751,7 +24786,7 @@ async function seLayoutSave() {
             x: Math.round(z.x), y: Math.round(z.y),
             w: Math.round(z.w), h: Math.round(z.h),
             grid_cols: z.grid_cols || 3, grid_floors: z.grid_floors || 1,
-            grid_type: z.grid_type || 'grid',
+            grid_type: (z.grid_type || 'grid') + seShelfStr(z),
             ...(_lHasHeight ? { height_cm: z.height_cm ?? null } : {}),
             updated_by: 'SE'
         }));
@@ -24759,6 +24794,11 @@ async function seLayoutSave() {
         if (error && rows.some(r => SE_DESK_T(r.zone_type))) {
             // DB가 새 구역 종류를 받지 않으면 custom + 이름 표식으로 저장
             rows.forEach(r => { if (SE_DESK_T(r.zone_type)) { r.zone_name = `[${r.zone_type}] ` + r.zone_name; r.zone_type = 'custom'; } });
+        }
+        if (error && rows.some(r => r.grid_type.includes(';s='))) {
+            // grid_type에 선반 정보를 못 넣으면 이름 앞 표식으로 저장
+            rows.forEach(r => { const i = r.grid_type.indexOf(';s='); if (i >= 0) { r.zone_name = `[s=${r.grid_type.slice(i + 3)}] ` + r.zone_name; r.grid_type = r.grid_type.slice(0, i); } });
+            ({ error } = await _sb.from('store_zones').insert(rows));
             ({ error } = await _sb.from('store_zones').insert(rows));
         }
         if (error) { alert('저장 실패: ' + error.message); return; }
