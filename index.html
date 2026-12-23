@@ -25891,7 +25891,7 @@ function seRotHandleHit(p, z) {
 function seOverlay2D() {
     if (!_lCtx || _l3D) return;
     const c = _lCtx, S = _lScale; c.save(); c.translate(_lPanX, _lPanY); c.scale(S, S);
-    if (_lMeta.room) seDoorDraw2D(c, true);
+    if (_lMeta.room) { seColsDraw2D(c); seDoorDraw2D(c, true); }
     seStaffDraw2D(c);
     const L = seSel();
     if (L.length > 1) L.forEach(z => { c.save(); seZoneXform(c, z); c.setLineDash([6 / S, 4 / S]); c.strokeStyle = '#003EFF'; c.lineWidth = 2 / S; c.strokeRect(z.x - 3 / S, z.y - 3 / S, z.w + 6 / S, z.h + 6 / S); c.restore(); });
@@ -26029,9 +26029,16 @@ function seRoomDraw2D(c) {
         else { c.setLineDash([7 / S, 5 / S]); c.strokeStyle = '#94A3B8'; c.lineWidth = Math.max(1.5, 1.5 / S); c.stroke(); } }
     c.setLineDash([]);
     seDoorDraw2D(c);
-    (R.cols || []).forEach(([x, y, w, h]) => { c.fillStyle = '#475569'; c.fillRect(x, y, w, h); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1 / S;
-        c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y + h); c.moveTo(x + w, y); c.lineTo(x, y + h); c.stroke(); });
     c.restore();
+}
+function seColsDraw2D(c) { // 기둥: 구역 위에 그려서 가려지지 않게
+    const R = _lMeta.room; if (!R || !R.cols) return; const S = _lScale, mn = 12 / S;
+    R.cols.forEach(([x, y, w, h]) => { const cx = x + w / 2, cy = y + h / 2, W = Math.max(w, mn), H = Math.max(h, mn), X = cx - W / 2, Y = cy - H / 2;
+        c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 4 / S; c.fillStyle = '#1F2937'; c.fillRect(X, Y, W, H); c.restore();
+        c.save(); c.beginPath(); c.rect(X, Y, W, H); c.clip(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.2 / S;
+        for (let k = -H; k < W; k += 6 / S) { c.beginPath(); c.moveTo(X + k, Y + H); c.lineTo(X + k + H, Y); c.stroke(); } c.restore();
+        c.strokeStyle = '#fff'; c.lineWidth = 1.5 / S; c.strokeRect(X, Y, W, H);
+        if (W * S >= 30) { c.fillStyle = '#fff'; c.font = `700 ${10 / S}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('기둥', cx, cy); } });
 }
 function seWallOverlay(c) {
     const R = _lMeta.room, P = R.pts, n = P.length, S = _lScale, s = _lWallSel;
@@ -26050,7 +26057,7 @@ function seWallHit(p) {
     let i = seRoomDoors().findIndex(d => { const G = seDoorGeom(d); return seSegDist(p, G.p0, G.p1) < tol; }); if (i >= 0) return { t: 'd', i };
     i = P.findIndex(q => Math.hypot(q[0] - p.x, q[1] - p.y) < tol); if (i >= 0) return { t: 'v', i };
     for (i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; if (Math.hypot((a[0] + b[0]) / 2 - p.x, (a[1] + b[1]) / 2 - p.y) < tol) return { t: 'm', i }; }
-    i = (R.cols || []).findIndex(q => p.x >= q[0] && p.x <= q[0] + q[2] && p.y >= q[1] && p.y <= q[1] + q[3]); if (i >= 0) return { t: 'c', i };
+    i = (R.cols || []).findIndex(q => { const m = Math.max(0, (14 / _lScale - Math.min(q[2], q[3])) / 2); return p.x >= q[0] - m && p.x <= q[0] + q[2] + m && p.y >= q[1] - m && p.y <= q[1] + q[3] + m; }); if (i >= 0) return { t: 'c', i };
     for (i = 0; i < n; i++) if (seSegDist(p, P[i], P[(i + 1) % n]) < tol) return { t: 'e', i };
     return null;
 }
@@ -26093,8 +26100,11 @@ function seWallDelete() {
 }
 function seWallAddCol() {
     const R = seRoomEnsure(), xs = R.pts.map(q => q[0]), ys = R.pts.map(q => q[1]), sz = Math.round(60 / seFitScale());
-    sePushUndo(); (R.cols ||= []).push([Math.round((Math.min(...xs) + Math.max(...xs)) / 2 - sz / 2), Math.round((Math.min(...ys) + Math.max(...ys)) / 2 - sz / 2), sz, sz]);
-    _lWallSel = { t: 'c', i: R.cols.length - 1 }; seMetaSave(); seLog('기둥 추가'); seLayoutDraw();
+    const cW = _lCanvas.width / _lDpr, cH = _lCanvas.height / _lDpr, X0 = (cW / 2 - _lPanX) / _lScale, Y0 = (cH / 2 - _lPanY) / _lScale; // 화면 가운데에서 가까운 빈 바닥
+    const h2 = sz / 2 + 2, free = (x, y) => ![[0, 0], [-h2, -h2], [h2, -h2], [-h2, h2], [h2, h2]].some(([dx, dy]) => _layoutZones.some(z => seInZone(z, x + dx, y + dy))) && !(R.cols || []).some(q => Math.abs(q[0] + q[2] / 2 - x) < sz && Math.abs(q[1] + q[3] / 2 - y) < sz);
+    let px = X0, py = Y0; for (let r = 0, ok = free(px, py); !ok && r < 2000; r += 10) for (let k = 0; k < 16 && !ok; k++) { const a = k / 16 * Math.PI * 2; px = X0 + Math.cos(a) * r; py = Y0 + Math.sin(a) * r; ok = free(px, py); }
+    sePushUndo(); (R.cols ||= []).push([Math.round(px - sz / 2), Math.round(py - sz / 2), sz, sz]);
+    _lWallSel = { t: 'c', i: R.cols.length - 1 }; seMetaSave(); seLog('기둥 추가'); seLayoutToast('기둥을 놓았어요 — 끌어서 자리를 옮기고 ± 로 크기 조절'); seLayoutDraw();
 }
 function seWallColSize(d) {
     const s = _lWallSel, q = s && s.t === 'c' && _lMeta.room.cols[s.i]; if (!q) return; const st = 10 / seFitScale(), cx = q[0] + q[2] / 2, cy = q[1] + q[3] / 2;
