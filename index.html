@@ -14875,6 +14875,23 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 #seSideMenu .sm-row .sm-b { justify-content:center; padding:6px 4px; }
                 #seSideMenu .sm-main { background:#003EFF; border-color:#003EFF; color:#fff; font-weight:700; justify-content:center; padding:8px 9px; }
                 #seSideMenu .sm-main:hover { background:#0033D6; border-color:#0033D6; }
+                #seLayoutBody.se-view-only .sm-edit, #seLayoutBody.se-view-only > #seZoneAssignPanel { display:none !important; }
+                #seLayoutBody.se-view-only #seViewOnlyBtn { background:#003EFF; color:#fff; border-color:#003EFF; }
+                #seWallBtn.on { background:#1F2937; color:#fff; border-color:#1F2937; }
+                #seZoneBar { position:absolute; z-index:20; display:none; align-items:center; gap:2px; padding:3px; background:#1F2937; border-radius:8px; box-shadow:0 6px 18px rgba(15,23,42,.28); font-family:'Outfit',sans-serif; white-space:nowrap; }
+                #seZoneBar button { border:none; background:none; color:#fff; font-size:13px; padding:5px 8px; border-radius:5px; cursor:pointer; line-height:1; }
+                #seZoneBar button:hover { background:rgba(255,255,255,.16); }
+                #seZoneBar button.on { background:#003EFF; }
+                #seZoneBar .nm { color:#CBD5E1; font-size:11.5px; padding:0 8px 0 6px; max-width:140px; overflow:hidden; text-overflow:ellipsis; }
+                #seZoneBar .sp { width:1px; height:16px; background:rgba(255,255,255,.2); margin:0 2px; }
+                .se-modal { position:fixed; inset:0; z-index:1000; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
+                .se-modal > div { background:#fff; border-radius:12px; max-width:min(1100px,96vw); width:100%; max-height:90vh; overflow:auto; padding:18px 20px; box-shadow:0 20px 50px rgba(0,0,0,.3); font-size:13px; color:#1F2937; }
+                .se-modal h3 { margin:0 0 12px; font-size:16px; display:flex; align-items:center; gap:8px; }
+                .se-modal table { width:100%; border-collapse:collapse; font-size:12.5px; }
+                .se-modal td, .se-modal th { padding:6px 8px; border-bottom:1px solid #EEF2F7; text-align:left; }
+                .se-modal th { color:#64748B; font-weight:600; font-size:11.5px; }
+                .se-modal .btn { padding:4px 10px; border:1px solid #CBD5E1; border-radius:6px; background:#fff; cursor:pointer; font-size:12px; }
+                .se-modal .btn.main { background:#003EFF; border-color:#003EFF; color:#fff; font-weight:700; }
                 #seZonePalette .zp { display:flex; align-items:center; gap:8px; width:100%; padding:5px 8px; margin-bottom:2px; font-size:0.78rem; border:1px solid transparent; border-radius:6px; background:none; cursor:pointer; text-align:left; color:#334155; }
                 #seZonePalette .zp:hover { background:#F1F5F9; }
                 #seZonePalette .zp .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
@@ -14889,13 +14906,27 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                         <div style="display:flex;border:1px solid #003EFF;border-radius:6px;overflow:hidden;margin-bottom:4px;">
                             <button id="seSeg2D" onclick="if(_l3D) seToggle3D()" style="flex:1;padding:6px 0;font-size:0.78rem;border:none;cursor:pointer;font-weight:700;">▦ 평면</button>
                             <button id="seSeg3D" onclick="if(!_l3D) seToggle3D()" style="flex:1;padding:6px 0;font-size:0.78rem;border:none;cursor:pointer;font-weight:700;">🧊 입체</button></div>
-                        <button id="seBigBtn" class="sm-b" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)"><span class="ic">⛶</span>크게 보기</button>
+                        <div class="sm-row">
+                            <button id="seBigBtn" class="sm-b" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)">⛶ 크게</button>
+                            <button id="seViewOnlyBtn" class="sm-b" onclick="seSetViewOnly(!_lViewOnly)" title="편집 메뉴를 숨기고 보기만 (휴대폰용)">👁 보기 전용</button></div>
+                        <div class="sm-row">
+                            <button class="sm-b" onclick="seExport('png')" title="지금 화면(평면/입체)을 그림 파일로 저장">🖼 이미지</button>
+                            <button class="sm-b" onclick="seExport('pdf')" title="인쇄 창을 열어 PDF로 저장">📄 PDF</button></div>
+                        <div class="se-3d-only" style="display:none;flex-direction:column;">
+                            <button class="sm-b" onclick="se3SaveView()" title="지금 보는 각도·확대를 저장해 두고 한 번에 돌아오기">📷 지금 시점 저장</button>
+                            <div id="se3Views" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px"></div></div>
 
                         <div class="sm-t">전시품</div>
+                        <div style="position:relative;margin-bottom:6px;">
+                            <input id="seFindInput" type="search" placeholder="🔍 제품 찾기 (이름·코드)" oninput="seFindRun()" onfocus="seFindRun()" autocomplete="off"
+                                style="width:100%;box-sizing:border-box;padding:6px 9px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:6px;background:#fff;color:var(--se-text);">
+                            <div id="seFindList" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:35;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.15);max-height:260px;overflow-y:auto;"></div></div>
+                        <div class="sm-edit">
                         <button id="sePickBtn" class="sm-b sm-main" onclick="sePickOpen()">＋ 전시품 놓기</button>
                         <div class="sm-row">
                             <button class="sm-b" onclick="seAutoPlaceAll()" title="구역마다 칸에 맞춰 전시품을 다시 정렬">자동 정렬</button>
                             <button class="sm-b" onclick="seUndo()" title="되돌리기 (Ctrl+Z) — 되돌린 내용도 자동 저장">↩ 되돌리기</button></div>
+                        </div>
 
 
                         <div class="sm-t">화면</div>
@@ -14905,14 +14936,22 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                             <button onclick="seZoomStep(1.25)" title="확대" style="padding:4px 10px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">＋</button></div>
                         <div class="sm-row">
                             <button class="sm-b" onclick="seZoomToFit()" title="전체가 보이게 맞춤">⊡ 전체</button>
-                            <button id="sePanBtn" class="sm-b" onclick="seTogglePan()" title="왼쪽 드래그로 화면 이동">🖐 이동</button>
                             <button class="sm-b" onclick="seRotateLayout()" title="보는 방향 90° 회전">↻ 회전</button></div>
                         <div class="se-2d-only" style="display:flex;flex-direction:column;">
                             <button id="seSnapBtn" class="sm-b" onclick="seToggleSnap()" title="놓을 때 20cm 간격에 맞춤">칸 맞춤 끔</button>
                             <button id="sePhotoBtn" class="sm-b" onclick="seTogglePhoto()" title="전시품을 사진/글자로 보기">🔤 글자로 보기</button></div>
 
+                        <div class="sm-edit">
+                        <div class="sm-t">매장 벽</div>
+                        <button id="seWallBtn" class="sm-b" onclick="seWallMode(!_lWallMode)" title="벽 모양, 벽/창문/뚫림, 기둥을 편집">🧱 벽·창문 편집</button>
+                        <div id="seWallTools" style="display:none;flex-direction:column;">
+                            <div style="font-size:0.68rem;color:var(--se-muted);line-height:1.5;margin:0 2px 6px">• 꼭짓점을 끌어 모양 바꾸기<br>• 변 가운데 ＋를 끌어 꺾기<br>• 변을 눌러 벽/창문/뚫림 고르기<br>• 꼭짓점·기둥 선택 후 Delete</div>
+                            <div class="sm-row"><button class="sm-b" onclick="seWallAddCol()">⬛ 기둥 추가</button><button class="sm-b" onclick="seWallReset()" title="구역을 감싸는 사각형으로 다시">▭ 사각형</button></div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.66rem;color:var(--se-muted);margin:0 2px 4px"><span><b style="display:inline-block;width:14px;height:4px;background:#1F2937;vertical-align:middle"></b> 벽</span><span><b style="display:inline-block;width:14px;height:4px;background:#38BDF8;vertical-align:middle"></b> 창문</span><span><b style="display:inline-block;width:14px;border-top:2px dashed #94A3B8;vertical-align:middle"></b> 뚫림</span></div>
+                        </div>
                         <div class="sm-t">구역 · 가구 <span style="font-weight:400;letter-spacing:0;text-transform:none">— 눌러서 그리기·선택</span></div>
                         <div id="seZonePalette"></div>
+                        </div>
                     </div>
                     <div style="border-top:1px solid var(--se-border);padding:8px 10px;display:flex;align-items:center;gap:6px;position:relative;background:#FAFBFC;">
                         <span id="seSaveState" title="배치도는 바꾸는 즉시 자동 저장됩니다" style="flex:1;font-size:0.72rem;color:#047857;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✓ 자동 저장</span>
@@ -14920,6 +14959,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                         <div id="seMoreMenu" style="display:none;position:absolute;left:6px;bottom:calc(100% + 4px);z-index:30;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.15);padding:6px;min-width:180px;" onclick="this.style.display='none'">
                             <button onclick="seLayoutSave()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">💾 지금 전부 다시 저장</button>
                             <button onclick="seShowSpaceOverview()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">🗺 구역 한눈에 보기</button>
+                            <button onclick="seVersionsOpen()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">🗂 배치 버전 저장·비교</button>
+                            <button onclick="seLogOpen()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">🕘 변경 기록</button>
+                            <button onclick="seAuditOpen()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">🩺 전 매장 점검</button>
+                            <button onclick="seKeysOpen()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">⌨ 조작법·단축키</button>
                             <div style="height:1px;background:#E2E8F0;margin:4px 0;"></div>
                             <button onclick="seLayoutClear()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;color:#DC2626;">🗑 구역 전체 지우기</button></div>
                     </div>
@@ -19034,7 +19077,7 @@ async function seRenderList(storeId) {
         await Promise.all([seAccEnsure(), seReqPriceEnsure()]);
         const [displaysRes, zonesRes, reqItemsRes, notesRes, issuesRes, recRes, traRes] = await Promise.all([
             _sb.from('store_displays').select('*').eq('store_id', storeId).order('display_since', { ascending: false }),
-            _sb.from('store_zones').select('id,zone_name').eq('store_id', storeId).order('zone_name'),
+            _sb.from('store_zones').select('id,zone_name').eq('store_id', storeId).not('zone_type', 'in', '(meta,version)').order('zone_name'),
             _sb.from('outgoing_request_items')
                .select('item_code,color_code,product_name,qty,memo,outgoing_requests(id,title,request_date,doc_no,ep_url,order_no,delivery_date)')
                .eq('store_id', storeId),
@@ -23349,7 +23392,7 @@ function _lGetHandle(p, z) {
         { id:'sw', x:z.x,        y:z.y+z.h    },
         { id:'w',  x:z.x,        y:z.y+z.h/2  },
     ];
-    return handles.find(h => Math.abs(p.x-h.x)<=_lHR && Math.abs(p.y-h.y)<=_lHR) || null;
+    const hr = 10 / _lScale; return handles.find(h => Math.abs(p.x-h.x)<=hr && Math.abs(p.y-h.y)<=hr) || null;
 }
 const _lHandleCursor = { nw:'nw-resize', n:'n-resize', ne:'ne-resize', e:'e-resize',
                           se:'se-resize', s:'s-resize', sw:'sw-resize', w:'w-resize' };
@@ -23463,7 +23506,9 @@ function seLayoutNotice() {
 }
 function seViewSeg() {
     [['seSeg2D', !_l3D], ['seSeg3D', _l3D]].forEach(([id, on]) => { const b = document.getElementById(id); if (b) { b.style.background = on ? '#003EFF' : '#fff'; b.style.color = on ? '#fff' : '#003EFF'; } });
-    document.querySelectorAll('.se-2d-only').forEach(e => e.style.display = _l3D ? 'none' : 'inline-flex');
+    document.querySelectorAll('.se-2d-only').forEach(e => e.style.display = _l3D ? 'none' : 'flex');
+    document.querySelectorAll('.se-3d-only').forEach(e => e.style.display = _l3D ? 'flex' : 'none');
+    if (_l3D && typeof _lWallMode !== 'undefined' && _lWallMode) seWallMode(false);
 }
 function seToggle3D() {
     _l3D = !_l3D; _l3dZoom = 1; _l3dPan = { x: 0, y: 0 };
@@ -23726,8 +23771,8 @@ function se3Show() {
             ctl.addEventListener('change', se3Draw); if (_lPanMode) ctl.mouseButtons.LEFT = THREE.MOUSE.PAN;
             Object.assign(_se3, { R, S, sun, cam, ctl, ready: true, root: null, loader: new L.GLTFLoader().setMeshoptDecoder(L.MeshoptDecoder) });
             const el = R.domElement; let down = null;
-            el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, b: e.button, g: e.button === 0 ? se3PickAt(e) : null, drag: false };
-                if (!down.g && e.button === 0 && _lSelected && !_lPlaceSelected) { const p = se3Ground(e), k = 0.01 * _se3.sc, z = _lSelected;
+            el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, b: e.button, g: e.button === 0 && !_lViewOnly ? se3PickAt(e) : null, drag: false };
+                if (!down.g && e.button === 0 && _lSelected && !_lPlaceSelected && !_lViewOnly) { const p = se3Ground(e), k = 0.01 * _se3.sc, z = _lSelected;
                     if (p && seInZone(z, p.x / k, p.z / k)) down.zm = { z, p0: p, ox: z.x, oy: z.y, G: seGrab(z) }; }
                 if (down.g || down.zm) { ctl.enabled = false; el.setPointerCapture(e.pointerId); } }, true);
             el.addEventListener('pointermove', e => { if (down && down.zm) { const M = down.zm, p = se3Ground(e); if (!p) return;
@@ -23851,11 +23896,12 @@ function se3Build() {
     if (!_layoutZones.length) { se3Draw(); return; }
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     _layoutZones.forEach(z => { x0 = Math.min(x0, z.x); y0 = Math.min(y0, z.y); x1 = Math.max(x1, z.x + z.w); y1 = Math.max(y1, z.y + z.h); });
-    const pad = 14; x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    const pad = 14; (_lMeta.room?.pts || []).forEach(([x, y]) => { x0 = Math.min(x0, x + pad); y0 = Math.min(y0, y + pad); x1 = Math.max(x1, x - pad); y1 = Math.max(y1, y - pad); });
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
     const cx = (x0 + x1) / 2 * K, cz = (y0 + y1) / 2 * K, W = (x1 - x0) * K, D = (y1 - y0) * K;
     _se3.center = [cx, cz]; _se3.span = Math.max(W, D) * 0.62; _se3.bounds = [x0 * K, y0 * K, x1 * K, y1 * K];
-    box(W, 0.02, D, cx, -0.01, cz, Mt('#FFFFFF'), false);
-    const edge = Mt('#1F2937'); [[W, 0.06, 0.06, cx, 0.03, y0 * K], [W, 0.06, 0.06, cx, 0.03, y1 * K], [0.06, 0.06, D, x0 * K, 0.03, cz], [0.06, 0.06, D, x1 * K, 0.03, cz]].forEach(a => box(...a, edge, false));
+    if (_lMeta.room) se3Room(T, root, K, Mt, box); else { box(W, 0.02, D, cx, -0.01, cz, Mt('#FFFFFF'), false);
+    const edge = Mt('#1F2937'); [[W, 0.06, 0.06, cx, 0.03, y0 * K], [W, 0.06, 0.06, cx, 0.03, y1 * K], [0.06, 0.06, D, x0 * K, 0.03, cz], [0.06, 0.06, D, x1 * K, 0.03, cz]].forEach(a => box(...a, edge, false)); }
     const F = seFront();
     if (F) { const fm = Mt('#003EFF'), o = 0.25, X0 = x0 * K, X1 = x1 * K, Y0 = y0 * K, Y1 = y1 * K;
         const S = { b: [W, 0.02, 0.12, cx, 0.01, Y1 + o, F.cx * K, Y1 + o + 0.3], t: [W, 0.02, 0.12, cx, 0.01, Y0 - o, F.cx * K, Y0 - o - 0.3],
@@ -24037,6 +24083,8 @@ function seZoneShift(z, ox, oy) {
 let _lKeyMove = null;
 document.addEventListener('keydown', e => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (k && (_lViewOnly || _lWallMode)) return;
+    if (k && seSel().length > 1 && seLayoutActive() && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '')) return seMultiNudge(k, e);
     const z = _lSelected; if (!k || !z || !_layoutZones.includes(z)) return;
     const t = document.getElementById('seTabLayout'); if (!t || t.style.display === 'none' || !t.offsetParent && !t.classList.contains('se-layout-big')) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable) return;
@@ -24191,9 +24239,10 @@ function seLayoutSetupCanvas() {
     _lCtx.scale(_lDpr, _lDpr);
     seLayoutDraw();
     if (!c._ro && window.ResizeObserver) { c._ro = new ResizeObserver(() => seLayoutResize()); c._ro.observe(c.parentElement); }
-    c.onmousedown = seLayoutMouseDown;
-    c.onmousemove = seLayoutMouseMove;
-    c.onmouseup   = seLayoutMouseUp;
+    c.style.touchAction = 'none';
+    c.onpointerdown = e => { _lPtrs.add(e.pointerId); if (_lPtrs.size > 1) { seLayoutCancel(); return; } try { c.setPointerCapture(e.pointerId); } catch {} seLayoutMouseDown(e); };
+    c.onpointermove = e => { if (_lPtrs.size > 1) return; seLayoutMouseMove(e); };
+    c.onpointerup = c.onpointercancel = e => { const many = _lPtrs.size > 1; _lPtrs.delete(e.pointerId); if (!many) seLayoutMouseUp(e); };
     c.ondblclick  = seLayoutDblClick;
     c.oncontextmenu = e => { e.preventDefault(); seLayoutRightClick(e); };
     c.onmouseleave = () => seUpdateChipTooltip(null, null);
@@ -24306,17 +24355,15 @@ function seLayoutMouseDown(e) {
     }
     const p = seLayoutPos(e);
     const cW = _lCanvas.width / _lDpr, cH = _lCanvas.height / _lDpr;
+    if (_lWallMode) return seWallDown(e, p);
+    if (_lViewOnly || _lSpace) { _lPanDrag = { sx: e.clientX, sy: e.clientY, ox: _lPanX, oy: _lPanY, click: _lViewOnly ? p : null }; _lCanvas.style.cursor = 'grabbing'; return; }
 
-    // 0. resize handle 우선 — 단, 칩이 같은 위치에 있으면 칩 우선
-    if (_lSelected) {
+    // 0. 선택한 구역의 회전·크기 손잡이가 가장 먼저
+    if (_lSelected && seSel().length === 1) {
+        if (seRotHandleHit(p, _lSelected)) { const z = _lSelected; _lRotDrag = { z, c: [z.x + z.w / 2, z.y + z.h / 2], over: seOverlapArea(z) }; return; }
         const h = _lGetHandle(p, _lSelected);
         if (h) {
-            const chipAtHandle = _layoutDisplays.find(d => {
-                if (d.pos_x == null) return false;
-                const { cx, cy, chipW, chipH } = seChipVisualPos(d);
-                return Math.abs(p.x-cx) < chipW/2+2 && Math.abs(p.y-cy) < chipH/2+2;
-            });
-            if (!chipAtHandle) {
+            {
                 sePushUndo();
                 const Z = _lSelected, A = seZA(Z);
                 _lResize = { zone: Z, handle: h.id,
@@ -24337,21 +24384,22 @@ function seLayoutMouseDown(e) {
         const { cx, cy, chipW, chipH } = seChipVisualPos(d), [qx, qy] = seToLocal(_lZoneOf(d), p.x, p.y);
         return Math.abs(qx - cx) < chipW/2+2 && Math.abs(qy - cy) < chipH/2+2;
     });
-    if (hitD) {
-        _lPlaceSelected = hitD;
+    if (hitD && !e.shiftKey) {
+        _lPlaceSelected = hitD; _lPlaceArm = false;
         const { cx: hcx, cy: hcy } = seChipVisualPos(hitD), [hx, hy] = seToLocal(_lZoneOf(hitD), p.x, p.y);
-        _lPlaceDrag = { display: hitD, ox: hx - hcx, oy: hy - hcy };
-        seRenderPlaceList(); return;
+        _lPlaceDrag = { display: hitD, ox: hx - hcx, oy: hy - hcy, pend: [e.clientX, e.clientY] };
+        seRenderPlaceList(); seLayoutDraw(); return;
     }
 
-    // 2. 전시품 선택됨 → 클릭 위치에 배치 (단, zone 클릭은 zone 선택 우선)
+    // 2. 목록에서 고른(또는 아직 안 놓은) 전시품 → 클릭 위치에 배치 (단, zone 클릭은 zone 선택 우선)
+    if (_lPlaceSelected && !(_lPlaceSelected.pos_x == null || _lPlaceArm)) _lPlaceSelected = null;
     if (_lPlaceSelected) {
         const zoneHit = [..._layoutZones].reverse().find(z => !SE_DESK_T(z.type) && seInZone(z, p.x, p.y));
         if (zoneHit && zoneHit.id !== _lPlaceSelected.zone_id && (!_lPlaceSelected.zone_id || _lPlaceSelected.pos_x == null)) seAssignZone(_lPlaceSelected, zoneHit);
         if (zoneHit && zoneHit.id !== _lPlaceSelected.zone_id) {
             // 다른 zone 클릭 → zone 선택으로 전환
-            _lPlaceSelected = null; _lSelected = zoneHit;
-            _lMove = { zone: zoneHit, ox: p.x - zoneHit.x, oy: p.y - zoneHit.y, origX: zoneHit.x, origY: zoneHit.y, G: seGrab(zoneHit) };
+            _lPlaceSelected = null; seSelectOnly(zoneHit);
+            _lMove = { zone: zoneHit, ox: p.x - zoneHit.x, oy: p.y - zoneHit.y, origX: zoneHit.x, origY: zoneHit.y, G: seGrab(zoneHit), pend: [e.clientX, e.clientY] };
             seRenderAssignPanel(zoneHit); seLayoutDraw(); return;
         }
         const zone = _layoutZones.find(z => z.id === _lPlaceSelected.zone_id);
@@ -24366,31 +24414,41 @@ function seLayoutMouseDown(e) {
         _lPlaceSelected.pos_x = Math.round(cx);
         _lPlaceSelected.pos_y = Math.round(cy);
         const placed = _lPlaceSelected;
-        _lPlaceSelected = null; // 배치 후 즉시 해제 → zone 선택 가능
+        _lPlaceSelected = null; _lPlaceArm = false; // 배치 후 즉시 해제 → zone 선택 가능
         seLayoutDraw();
         seRenderPlaceList();
         seSaveVirtualItemPos(placed);
         return;
     }
 
-    // 3. 구역 선택/이동
+    // 3. 구역 선택/이동 (누르면 선택, 4px 이상 끌어야 이동)
     const hit = [..._layoutZones].reverse().find(z => seInZone(z, p.x, p.y));
-    if (hit) {
-        sePushUndo();
-        _lSelected = hit;
-        _lMove = { zone: hit, ox: p.x - hit.x, oy: p.y - hit.y, origX: hit.x, origY: hit.y, G: seGrab(hit) };
-        seRenderAssignPanel(hit); seZoneCardRender();
+    if (e.shiftKey && !_lDrawArmed) { // Shift: 여러 개 선택 / 빈 곳 끌면 범위 선택
+        if (hit) seMultiToggle(hit); else _lMarq = { sx: p.x, sy: p.y, ex: p.x, ey: p.y };
         seLayoutDraw(); return;
     }
-    _lSelected = null;
+    if (hit) {
+        if (_lMulti.size > 1 && _lMulti.has(hit) && _lMulti.has(_lSelected)) {
+            _lGMove = { pend: [e.clientX, e.clientY], p0: p, hit, items: seSel().map(z => ({ z, ox: z.x, oy: z.y, G: seGrab(z), over: seOverlapArea(z) > 0 })) };
+            seLayoutDraw(); return;
+        }
+        seSelectOnly(hit);
+        _lMove = { zone: hit, ox: p.x - hit.x, oy: p.y - hit.y, origX: hit.x, origY: hit.y, G: seGrab(hit), pend: [e.clientX, e.clientY] };
+        seLayoutDraw(); return;
+    }
+    if (!_lDrawArmed) { // 빈 곳: 끌면 화면 이동, 그냥 누르면 선택 해제
+        _lPanDrag = { sx: e.clientX, sy: e.clientY, ox: _lPanX, oy: _lPanY, click: true }; _lCanvas.style.cursor = 'grabbing'; return;
+    }
+    _lSelected = null; _lMulti.clear();
     seRenderAssignPanel(null); seZoneCardRender();
-    if (!_lDrawArmed) { seLayoutDraw(); return; } // 위 구역 버튼에서 '그리기 시작'을 눌렀을 때만 그림
     _lDrag = { sx: p.x, sy: p.y, ex: p.x, ey: p.y };
     seLayoutDraw();
 }
 function seLayoutMouseMove(e) {
     if (_l3D) { if (_l3dDrag) { _l3dPan = { x: _l3dDrag.px + e.clientX - _l3dDrag.x, y: _l3dDrag.py + e.clientY - _l3dDrag.y }; seLayoutDraw(); } return; }
     if (_lPanDrag) {
+        if (!_lPanDrag.moved && Math.hypot(e.clientX - _lPanDrag.sx, e.clientY - _lPanDrag.sy) < 4) return;
+        _lPanDrag.moved = true;
         _lPanX = _lPanDrag.ox + (e.clientX - _lPanDrag.sx);
         _lPanY = _lPanDrag.oy + (e.clientY - _lPanDrag.sy);
         _lCanvas.style.cursor = 'grabbing';
@@ -24398,9 +24456,29 @@ function seLayoutMouseMove(e) {
         seLayoutDraw(); return;
     }
     const p = seLayoutPos(e);
+    if (_lWallMode) return seWallMove(e, p);
+    if (_lRotDrag) {
+        const R = _lRotDrag, z = R.z; let a = Math.atan2(p.y - R.c[1], p.x - R.c[0]) * 180 / Math.PI + 90;
+        a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a); a = ((a % 360) + 540) % 360 - 180;
+        for (const t of [0, 90, -90, 180, -180]) if (Math.abs(a - t) < 4) a = t; if (a === -180) a = 180;
+        if (!R.pushed) { sePushUndo(); R.pushed = true; R.a0 = z.zr || 0; }
+        const old = z.zr || 0; z.zr = a; if (seOverlapArea(z) > R.over + 0.5) z.zr = old; if (!z.zr) delete z.zr;
+        _lCanvas.style.cursor = 'grabbing'; seLayoutDraw(); return;
+    }
+    if (_lMarq) { _lMarq.ex = p.x; _lMarq.ey = p.y; seLayoutDraw(); return; }
+    if (_lGMove) {
+        const G = _lGMove; if (G.pend) { if (Math.hypot(e.clientX - G.pend[0], e.clientY - G.pend[1]) < 4) return; delete G.pend; sePushUndo(); }
+        let dx = p.x - G.p0.x, dy = p.y - G.p0.y; if (_lSnapGrid) { dx = Math.round(dx / _lSnapGrid) * _lSnapGrid; dy = Math.round(dy / _lSnapGrid) * _lSnapGrid; }
+        const set = new Set(G.items.map(i => i.z)), prev = G.items.map(i => [i.z.x, i.z.y]);
+        G.items.forEach(i => { i.z.x = Math.round(i.ox + dx); i.z.y = Math.round(i.oy + dy); });
+        if (G.items.some(i => !i.over && _layoutZones.some(o => !set.has(o) && seZonesOverlap(i.z, o)))) G.items.forEach((i, k) => { i.z.x = prev[k][0]; i.z.y = prev[k][1]; });
+        G.items.forEach(i => { seLiveChairs(i, i.z); seGrabMove(i.G); });
+        _lCanvas.style.cursor = 'grabbing'; seUpdateChipTooltip(null, null); seLayoutDraw(); return;
+    }
 
     // 배치 모드 드래그 이동 (구역 내로 제한 + 스냅)
     if (_lPlaceDrag) {
+        if (_lPlaceDrag.pend) { if (Math.hypot(e.clientX - _lPlaceDrag.pend[0], e.clientY - _lPlaceDrag.pend[1]) < 4) return; delete _lPlaceDrag.pend; sePushUndo(); }
         const cW = _lCanvas.width / _lDpr, cH = _lCanvas.height / _lDpr;
         const zone = _layoutZones.find(z => z.id === _lPlaceDrag.display.zone_id);
         const sc = _lPlaceDrag.display.chip_scale || 1;
@@ -24437,7 +24515,9 @@ function seLayoutMouseMove(e) {
     }
     if (_lMove) {
         const z = _lMove.zone;
+        if (_lMove.pend) { if (Math.hypot(e.clientX - _lMove.pend[0], e.clientY - _lMove.pend[1]) < 4) return; delete _lMove.pend; sePushUndo(); }
         if (!seZoneTry(z, { x: p.x - _lMove.ox, y: p.y - _lMove.oy })) { seZoneTry(z, { x: p.x - _lMove.ox }); seZoneTry(z, { y: p.y - _lMove.oy }); } // 막히면 벽 따라 미끄러지게
+        _lMove.it ||= { ox: _lMove.origX, oy: _lMove.origY }; seLiveChairs(_lMove.it, z);
         seGrabMove(_lMove.G);
         _lCanvas.style.cursor = 'grabbing';
         seUpdateChipTooltip(null, null);
@@ -24456,29 +24536,53 @@ function seLayoutMouseMove(e) {
         return Math.abs(p.x-cx) < chipW/2+2 && Math.abs(p.y-cy) < chipH/2+2;
     });
     seUpdateChipTooltip(hovChip, e);
-    if (_lSelected) {
+    if (_lSelected && seSel().length === 1 && !_lViewOnly) {
+        if (seRotHandleHit(p, _lSelected)) { _lCanvas.style.cursor = 'grab'; return; }
         const h = _lGetHandle(p, _lSelected);
-        if (h) { _lCanvas.style.cursor = _lHandleCursor[h.id]; return; }
+        if (h) { _lCanvas.style.cursor = _lSelected.zr ? 'move' : _lHandleCursor[h.id]; return; }
     }
     const hover = [..._layoutZones].reverse().find(z => seInZone(z, p.x, p.y));
-    _lCanvas.style.cursor = _lPanMode ? 'grab' : hovChip ? 'default' : hover ? 'grab' : 'crosshair';
+    _lCanvas.style.cursor = _lSpace || _lViewOnly ? 'grab' : hovChip ? 'pointer' : _lDrawArmed ? 'crosshair' : hover ? 'move' : 'grab';
 }
 function seLayoutMouseUp(e) {
     if (_l3D) { _l3dDrag = null; _lCanvas.style.cursor = 'grab'; return; }
     if (_lPanDrag) {
-        _lPanDrag = null;
-        _lCanvas.style.cursor = _lPanMode ? 'grab' : 'default';
+        const P = _lPanDrag; _lPanDrag = null;
+        _lCanvas.style.cursor = 'grab';
+        if (!P.moved && P.click) { // 그냥 누름: 보기 전용이면 그 구역 선택, 아니면 선택 해제
+            if (_lViewOnly) { const z = [..._layoutZones].reverse().find(q => seInZone(q, P.click.x, P.click.y)); _lSelected = z || null; _lMulti = new Set(z ? [z] : []); seLayoutDraw(); }
+            else if (!_lWallMode) seClearSel();
+        } else seLayoutDraw();
         return;
+    }
+    if (_lWallMode && seWallUp()) return;
+    if (_lRotDrag) { const R = _lRotDrag; _lRotDrag = null; if (R.pushed && (R.z.zr || 0) !== R.a0) { _layoutDirty = true; seLog(`각도 변경: ${seZName(R.z)} ${R.a0}° → ${R.z.zr || 0}°`); seRenderAssignPanel(R.z); } seLayoutDraw(); return; }
+    if (_lMarq) {
+        const m = _lMarq; _lMarq = null; const x0 = Math.min(m.sx, m.ex), x1 = Math.max(m.sx, m.ex), y0 = Math.min(m.sy, m.ey), y1 = Math.max(m.sy, m.ey);
+        const got = _layoutZones.filter(z => { const C = seCorners(z), X = C.map(q => q[0]), Y = C.map(q => q[1]); return Math.min(...X) < x1 && Math.max(...X) > x0 && Math.min(...Y) < y1 && Math.max(...Y) > y0; });
+        got.forEach(z => _lMulti.add(z)); if (got.length && !_lMulti.has(_lSelected)) _lSelected = got[0];
+        if (_lMulti.size === 1) seSelectOnly(_lSelected); else seRenderAssignPanel(null);
+        seLayoutDraw(); return;
+    }
+    if (_lGMove) {
+        const G = _lGMove; _lGMove = null;
+        if (G.pend) { seSelectOnly(G.hit); seLayoutDraw(); return; } // 그냥 누름 → 그 구역만 선택
+        G.items.forEach(i => { seLiveChairsUndo(i, i.z); seZoneShift(i.z, i.ox, i.oy); seGrabMove(i.G, true); });
+        _layoutDirty = true; seLog(`구역 ${G.items.length}개 이동`); seLayoutDraw(); return;
     }
     if (_lPlaceDrag) {
         const d = _lPlaceDrag.display;
+        if (_lPlaceDrag.pend) { _lPlaceDrag = null; seLayoutDraw(); seRenderPlaceList(); return; } // 그냥 누름 → 선택만
         seSaveVirtualItemPos(d);
-        _lPlaceDrag = null;
+        _lPlaceDrag = null; _lPlaceSelected = null;
         _lCanvas.style.cursor = 'crosshair';
         seLayoutDraw(); seRenderPlaceList(); return;
     }
-    if (_lResize) { const rz = _lResize.zone; if (_lResize.ch) _lResize.ch.forEach(([d]) => seSaveVirtualItemPos(d)); if (rz && rz.type === 'locker') { seLockerFit(rz); seRenderAssignPanel(rz); } seGrabMove(_lResize.G, true); _layoutDirty = true; _lResize = null; seLayoutDraw(); return; }
+    if (_lResize) { const rz = _lResize.zone; if (rz && (rz.w !== _lResize.ow || rz.h !== _lResize.oh)) seLog(`크기 조절: ${seZName(rz)}`); if (_lResize.ch) _lResize.ch.forEach(([d]) => seSaveVirtualItemPos(d)); if (rz && rz.type === 'locker') { seLockerFit(rz); seRenderAssignPanel(rz); } seGrabMove(_lResize.G, true); _layoutDirty = true; _lResize = null; seLayoutDraw(); return; }
     if (_lMove) {
+        if (_lMove.pend) { _lMove = null; seLayoutDraw(); return; } // 그냥 누름 → 선택만
+        if (_lMove.it) seLiveChairsUndo(_lMove.it, _lMove.zone);
+        if (_lMove.zone.x !== _lMove.origX || _lMove.zone.y !== _lMove.origY) seLog(`구역 이동: ${seZName(_lMove.zone)}`);
         seZoneShift(_lMove.zone, _lMove.origX, _lMove.origY); seGrabMove(_lMove.G, true); _layoutDirty = true; _lMove = null;
         _lCanvas.style.cursor = 'grab';
         seLayoutDraw(); return;
@@ -24505,7 +24609,7 @@ function seLayoutMouseUp(e) {
         if (_layoutZones.some(other => seZonesOverlap(z, other))) {
             seLayoutToast('다른 구역과 겹쳐서 그릴 수 없어요. 빈 곳에 그려 주세요'); _lDrag = null; seLayoutDraw(); return;
         }
-        _layoutZones.push(z); _lSelected = z; _layoutDirty = true; _lDrawArmed = false; seSeatNewTable(z);
+        _layoutZones.push(z); _lSelected = z; _lMulti = new Set([z]); _layoutDirty = true; _lDrawArmed = false; seSeatNewTable(z); seLog(`구역 추가: ${seZName(z)}`);
         seRenderAssignPanel(z); seLayoutRefreshPalette();
     }
     _lDrag = null; seLayoutDraw();
@@ -24702,7 +24806,7 @@ async function seSetGridType(zoneId, type) {
 }
 
 function seSelectPlaceItem(vid) {
-    _lPlaceSelected = _layoutDisplays.find(d => d._vid === vid) || null;
+    _lPlaceSelected = _layoutDisplays.find(d => d._vid === vid) || null; _lPlaceArm = true;
     seRenderPlaceList();
     seLayoutDraw();
     if (_lCanvas) _lCanvas.style.cursor = _lPlaceSelected ? 'crosshair' : 'default';
@@ -24854,14 +24958,20 @@ function seZoneStartDraw(t) {
     if (_l3D) seToggle3D(); seLayoutRefreshPalette(); seLayoutDraw();
 }
 function seLayoutDblClick(e) {
-    if (_l3D) return;
+    if (_l3D || _lViewOnly || _lWallMode) return;
     const p = seLayoutPos(e);
     const hit = [..._layoutZones].reverse().find(z => seInZone(z, p.x, p.y));
     if (!hit) return;
     seRenameZone(hit.id);
 }
+function seLayoutCancel() {
+    if (_lMove || _lGMove || _lPlaceDrag || _lResize || _lRotDrag || _lWallDrag) { const f = { clientX: 0, clientY: 0, button: 0 };
+        if (_lMove && _lMove.pend) _lMove = null; if (_lGMove && _lGMove.pend) _lGMove = null; if (_lPlaceDrag && _lPlaceDrag.pend) _lPlaceDrag = null; if (_lWallDrag && _lWallDrag.pend) _lWallDrag = null;
+        if (_lMove || _lGMove || _lPlaceDrag || _lResize || _lRotDrag || _lWallDrag) seLayoutMouseUp(f); }
+    _lPanDrag = null; _lMarq = null; _lDrag = null; seLayoutDraw();
+}
 function seLayoutRightClick(e) {
-    if (_l3D) return;
+    if (_l3D || _lViewOnly || _lWallMode) return;
     const p = seLayoutPos(e);
     const cW = _lCanvas.width / _lDpr, cH = _lCanvas.height / _lDpr;
     // 배치된 칩 우클릭 → 위치 제거
@@ -24874,12 +24984,12 @@ function seLayoutRightClick(e) {
         sePushUndo();
         hitChip.pos_x = null; hitChip.pos_y = null;
         seSaveVirtualItemPos(hitChip);
-        seLayoutDraw(); seRenderPlaceList();
+        seLayoutDraw(); seRenderPlaceList(); seLayoutToast('배치도에서 뺐어요 — Ctrl+Z로 되돌리기');
         return;
     }
-    // 구역 우클릭 → 구역 삭제
-    const idx = _layoutZones.findIndex(z => seInZone(z, p.x, p.y));
-    if (idx >= 0) { sePushUndo(); _layoutZones.splice(idx, 1); _lSelected = null; _layoutDirty = true; seLayoutDraw(); seLayoutRefreshPalette(); }
+    // 구역 우클릭 → 선택 + 도구막대 (삭제는 도구막대·Delete 키로)
+    const z = [..._layoutZones].reverse().find(q => seInZone(q, p.x, p.y));
+    if (z) { if (!_lMulti.has(z)) seSelectOnly(z); seLayoutDraw(); }
 }
 
 function seUpdateChipTooltip(chip, e) {
@@ -24976,7 +25086,7 @@ function seLayoutDraw() {
         _layoutZones.forEach(z => { x0 = Math.min(x0, z.x); y0 = Math.min(y0, z.y); x1 = Math.max(x1, z.x + z.w); y1 = Math.max(y1, z.y + z.h); });
         const pad = 14;
         _lCtx.strokeStyle = '#1F2937'; _lCtx.lineWidth = Math.max(4, 3 / _lScale);
-        _lCtx.strokeRect(x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2);
+        if (_lMeta.room) seRoomDraw2D(_lCtx); else _lCtx.strokeRect(x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2);
         const F = seFront(), fs = Math.max(12, 13 / _lScale);
         _lCtx.save(); _lCtx.font = `900 ${fs}px 'Outfit',sans-serif`; _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
         if (F) {
@@ -25170,7 +25280,7 @@ function seLayoutDraw() {
     seDrawSeats2D(_lCtx);
     // zones — pass 2: resize handles
     _layoutZones.forEach(z => {
-        const isSel = z === _lSelected;
+        const isSel = z === _lSelected && seSel().length === 1 && !_lViewOnly && !_lWallMode;
         if (isSel) {
             _lCtx.save(); seZoneXform(_lCtx, z);
             const hpts = [
@@ -25181,9 +25291,9 @@ function seLayoutDraw() {
             hpts.forEach(h => {
                 _lCtx.fillStyle = '#fff';
                 _lCtx.strokeStyle = z.color;
-                _lCtx.lineWidth = 1.5;
+                _lCtx.lineWidth = 1.5 / _lScale;
                 _lCtx.beginPath();
-                _lCtx.arc(h.x, h.y, _lHR/2+1, 0, Math.PI*2);
+                _lCtx.rect(h.x - 5 / _lScale, h.y - 5 / _lScale, 10 / _lScale, 10 / _lScale);
                 _lCtx.fill(); _lCtx.stroke();
             });
             _lCtx.restore();
@@ -25312,6 +25422,8 @@ async function seLayoutLoadStore() {
     const storeId = document.getElementById('seStoreSelect').value;
     if (!storeId) return;
     if (_layoutDirty && _layoutStore) await seZonesPersist(); // 매장 바꾸기 전에 남은 변경 저장
+    await seMetaFlush(); if (_lWallMode) seWallMode(false); _lMulti.clear(); _lClip = _lClip; _undoStack.length = 0;
+    if (!_lWho) _sb.auth.getUser().then(r => { _lWho = ((r.data && r.data.user && r.data.user.email) || '').split('@')[0]; });
     seSaveState('✓ 자동 저장');
     _layoutStore = storeId; _layoutZones = []; _lSelected = null; _layoutDirty = false;
     _layoutDisplays = []; _lPanX = 0; _lPanY = 0; _lScale = 1;
@@ -25343,6 +25455,8 @@ async function seLayoutLoadStore() {
             }
         });
     }
+    seMetaLoad(zonesRes.data || []);
+    if (zonesRes.data) zonesRes.data = zonesRes.data.filter(d => !SE_META_T(d.zone_type));
     if (zonesRes.data) {
         _layoutZones = zonesRes.data.map(d => {
             const mk = /^\[(desk|desk_tri|locker|table_rect|table_hex|ldlw|muuve_vp|kids)\] /.exec(d.zone_name || '');
@@ -25388,6 +25502,8 @@ async function seLayoutLoadStore() {
     }
 
     seLayoutRefreshPalette();
+    se3ViewsRender();
+    if (seSetViewOnly._auto === undefined) { seSetViewOnly._auto = true; if (window.innerWidth < 700) seSetViewOnly(true); }
     seLayoutDraw();
     if (_layoutZones.length) setTimeout(() => seZoomToFit(), 50);
 }
@@ -25530,7 +25646,7 @@ async function seZonesPersist() {
                 ({ error } = await _sb.from('store_zones').upsert(rows)); }
         }
         if (!error) { // 지운 구역만 삭제
-            let q = _sb.from('store_zones').delete().eq('store_id', _layoutStore);
+            let q = _sb.from('store_zones').delete().eq('store_id', _layoutStore).not('zone_type', 'in', '(meta,version)');
             if (rows.length) q = q.not('id', 'in', `(${rows.map(r => r.id).join(',')})`);
             ({ error } = await q);
         }
@@ -25575,10 +25691,10 @@ function seZoomToFit() {
     const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr;
     const pad = 24;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    _layoutZones.forEach(z => {
-        minX = Math.min(minX, z.x); minY = Math.min(minY, z.y);
-        maxX = Math.max(maxX, z.x + z.w); maxY = Math.max(maxY, z.y + z.h);
-    });
+    _layoutZones.forEach(z => seCorners(z).forEach(([x, y]) => {
+        minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+    }));
+    (_lMeta.room?.pts || []).forEach(([x, y]) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); });
     const bW = maxX - minX, bH = maxY - minY;
     _lScale = Math.max(0.1, Math.min(4, Math.min((W - pad*2) / bW, (H - pad*2) / bH)));
     _lPanX = (W - bW * _lScale) / 2 - minX * _lScale;
@@ -25607,6 +25723,575 @@ function seLayoutClear() {
     if (prompt(`${nm}의 구역 ${_layoutZones.length}개를 모두 지웁니다. 바로 저장되어 되돌리기 어렵습니다.\n계속하려면 '삭제'라고 입력하세요.`) !== '삭제') return;
     sePushUndo(); _layoutZones = []; _lSelected = null; _layoutDirty = true; seLayoutDraw(); seLayoutRefreshPalette();
 }
+
+// ════════ 배치도 편의 기능: 선택·도구막대·복사·치수·벽/창문·버전·검색·보기전용·점검·기록 ════════
+const seH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const seRedraw = () => { if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw(); };
+let _lMulti = new Set(), _lGMove = null, _lMarq = null, _lRotDrag = null, _lPlaceArm = false, _lSpace = false, _lFlash = null, _lClip = null;
+let _lViewOnly = false, _lWallMode = false, _lWallSel = null, _lWallDrag = null, _lPtrs = new Set();
+let _lMeta = { id: null, room: null, views: [], log: [] }, _lVersions = [], _lWho = '';
+const SE_META_T = t => t === 'meta' || t === 'version';
+const SE_MULTI_OK = t => ['custom', 'entrance', 'muuve_vp', 'ldlw', 'kids'].includes(t) || SE_DESK_T(t);
+
+// ── 선택 ──
+function seSel() {
+    const live = z => z && _layoutZones.includes(z);
+    if (_lMulti.size > 1 && _lMulti.has(_lSelected)) return [..._lMulti].filter(live);
+    return live(_lSelected) ? [_lSelected] : [];
+}
+function seSelectOnly(z) {
+    _lSelected = z || null; _lMulti = new Set(z ? [z] : []); _lPlaceSelected = null;
+    seRenderAssignPanel(z || null); seZoneCardRender();
+}
+function seMultiToggle(z) {
+    if (!_lMulti.size && _lSelected) _lMulti.add(_lSelected);
+    if (_lMulti.has(z)) _lMulti.delete(z); else _lMulti.add(z);
+    _lSelected = _lMulti.has(z) ? z : [..._lMulti].pop() || null;
+    seRenderAssignPanel(_lMulti.size === 1 ? _lSelected : null); seZoneCardRender();
+}
+function seSelAll() { _lMulti = new Set(_layoutZones); _lSelected = _layoutZones[0] || null; seRenderAssignPanel(null); seRedraw(); }
+function seClearSel() { _lSelected = null; _lMulti.clear(); _lPlaceSelected = null; _lWallSel = null; seRenderAssignPanel(null); seZoneCardRender(); seRedraw(); }
+
+// ── 메타(벽·시점·기록) 저장: store_zones에 zone_type 'meta' 한 줄 ──
+function seMetaLoad(rows) {
+    _lMeta = { id: null, room: null, views: [], log: [] }; _lVersions = [];
+    rows.forEach(r => {
+        if (r.zone_type === 'meta') { try { Object.assign(_lMeta, JSON.parse((r.grid_type || '').replace(/^meta;/, ''))); } catch {} _lMeta.id = r.id; }
+        else if (r.zone_type === 'version') _lVersions.push({ id: r.id, name: r.zone_name, raw: r.grid_type || '', at: r.updated_at || '' });
+    });
+    _lMeta.views ||= []; _lMeta.log ||= [];
+    _lVersions.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+let _lMetaDirty = false, _lMetaT = 0;
+function seMetaSave() { _lMetaDirty = true; clearTimeout(_lMetaT); _lMetaT = setTimeout(seMetaFlush, 700); }
+async function seMetaFlush() {
+    clearTimeout(_lMetaT); if (!_lMetaDirty || !_layoutStore) return; _lMetaDirty = false;
+    if (!_lMeta.id) _lMeta.id = crypto.randomUUID();
+    const { error } = await _sb.from('store_zones').upsert({ id: _lMeta.id, store_id: _layoutStore, zone_type: 'meta', zone_name: '배치도 설정', color: '#000000',
+        x: 0, y: 0, w: 1, h: 1, grid_cols: 1, grid_floors: 1, grid_type: 'meta;' + JSON.stringify({ room: _lMeta.room, views: _lMeta.views, log: _lMeta.log }), updated_by: 'SE' });
+    if (error) { _lMetaDirty = true; console.warn('배치도 설정 저장 실패', error); }
+}
+function seLog(a) {
+    _lMeta.log.push({ t: Date.now(), u: _lWho || '?', a });
+    if (_lMeta.log.length > 300) _lMeta.log.splice(0, _lMeta.log.length - 300);
+    seMetaSave();
+}
+const seZName = z => (z && (z.label || (ZONE_TYPES.find(t => t.type === z.type) || {}).label)) || '구역';
+
+// 되돌리기에 벽 정보도 포함
+{ const P = sePushUndo, U = seUndo;
+  sePushUndo = function () { P(); const top = _undoStack[_undoStack.length - 1]; if (top) top.room = JSON.stringify(_lMeta.room); };
+  seUndo = function () { const top = _undoStack[_undoStack.length - 1]; U();
+      if (top && 'room' in top && top.room !== JSON.stringify(_lMeta.room)) { _lMeta.room = JSON.parse(top.room); seMetaSave(); }
+      _lMulti.clear(); _lWallSel = null; seRedraw(); }; }
+{ const RN = seRenameZone; seRenameZone = function (id) { const z = _layoutZones.find(q => q.id === id), old = z && z.label; RN(id);
+      const z2 = _layoutZones.find(q => q.id === id); if (z2 && old !== z2.label) seLog(`이름 변경: ${old} → ${z2.label}`); }; }
+{ const SR = seSetZoneRot; seSetZoneRot = function (id, dv) { const z = _layoutZones.find(q => q.id === id), o = z && (z.zr || 0); SR(id, dv);
+      if (z && (z.zr || 0) !== o) seLog(`각도 변경: ${seZName(z)} ${o}° → ${z.zr || 0}°`); }; }
+{ const LC = seLayoutClear; seLayoutClear = function () { const n = _layoutZones.length; LC(); if (n && !_layoutZones.length) seLog(`구역 전체 지우기 (${n}개)`); }; }
+{ const ZS = seZoneStartDraw; seZoneStartDraw = function (t) { if (_lWallMode) seWallMode(false); if (_lViewOnly) return; ZS(t); }; }
+
+// ── 삭제·복사·붙여넣기·복제 ──
+function seDelSel() {
+    const L = seSel(); if (!L.length) return;
+    sePushUndo(); _layoutZones = _layoutZones.filter(z => !L.includes(z)); _lSelected = null; _lMulti.clear(); _layoutDirty = true;
+    seLog(`구역 삭제: ${L.map(seZName).join(', ')}`);
+    seLayoutToast(`${L.length > 1 ? L.length + '개 ' : ''}삭제했어요 — Ctrl+Z로 되돌리기`);
+    seRenderAssignPanel(null); seLayoutRefreshPalette(); seRedraw();
+}
+const seZClone = z => JSON.parse(JSON.stringify(z, (k, v) => k === '_pg' || k === '_ls' ? undefined : v));
+function seCopy() { const L = seSel(); if (!L.length) return; _lClip = L.map(seZClone); seLayoutToast(`${L.length}개 복사했어요 — Ctrl+V로 붙여넣기`); }
+function sePaste(src0) {
+    const src = (src0 || _lClip || []).filter(z => SE_MULTI_OK(z.type) || !_layoutZones.some(q => q.type === z.type));
+    if (!(src0 || _lClip || []).length) return;
+    if (!src.length) return seLayoutToast('이 구역은 매장에 하나만 둘 수 있어요');
+    let X0 = Infinity, Y0 = Infinity, X1 = -Infinity, Y1 = -Infinity;
+    src.forEach(z => { X0 = Math.min(X0, z.x); Y0 = Math.min(Y0, z.y); X1 = Math.max(X1, z.x + z.w); Y1 = Math.max(Y1, z.y + z.h); });
+    const bw = X1 - X0, bh = Y1 - Y0, offs = [[bw + 10, 0], [0, bh + 10], [-(bw + 10), 0], [0, -(bh + 10)]];
+    for (let k = 1; k <= 30; k++) offs.push([20 * k, 20 * k]);
+    const names = new Set(_layoutZones.map(z => z.label));
+    const uniq = l => { if (!names.has(l)) return l; let i = 2; while (names.has(`${l} ${i}`)) i++; return `${l} ${i}`; };
+    for (const [dx, dy] of offs) {
+        const C = src.map(z => ({ ...seZClone(z), id: crypto.randomUUID(), x: Math.round(z.x + dx), y: Math.round(z.y + dy) }));
+        if (C.some(c => _layoutZones.some(o => seZonesOverlap(c, o)) || C.some(o => o !== c && seZonesOverlap(c, o)))) continue;
+        sePushUndo();
+        C.forEach(c => { if (!SE_DESK_T(c.type) && c.type !== 'entrance') { c.label = uniq(c.label); names.add(c.label); } });
+        _layoutZones.push(...C); _layoutZones.sort((a, b) => SE_DESK_T(a.type) - SE_DESK_T(b.type));
+        _lMulti = new Set(C); _lSelected = C[0]; _layoutDirty = true;
+        seLog(`구역 복제: ${C.map(seZName).join(', ')}`);
+        seRenderAssignPanel(C.length === 1 ? C[0] : null); seLayoutRefreshPalette(); seRedraw(); return;
+    }
+    seLayoutToast('옆에 빈 자리가 없어 붙여넣지 못했어요. 공간을 비운 뒤 다시 해 주세요');
+}
+function seDup() { const L = seSel(); if (L.length) sePaste(L.map(seZClone)); }
+
+// 여러 개 화살표 이동
+let _lMultiKey = null;
+function seMultiNudge(k, e) {
+    e.preventDefault(); const L = seSel(), st = e.shiftKey ? 50 : 10, [dx, dy] = [k[0] * st, k[1] * st], set = new Set(L);
+    if (!_lMultiKey) { sePushUndo(); _lMultiKey = { G: L.map(z => seGrab(z)) }; }
+    L.forEach(z => { z.x += dx; z.y += dy; });
+    if (L.some(z => _layoutZones.some(o => !set.has(o) && seZonesOverlap(z, o)))) { L.forEach(z => { z.x -= dx; z.y -= dy; }); return; }
+    L.forEach(z => { if (!SE_DESK_T(z.type)) _layoutDisplays.forEach(d => { if (d.zone_id === z.id && d.pos_x != null) { d.pos_x += dx; d.pos_y += dy; } }); });
+    _lMultiKey.G.forEach(G => seGrabMove(G));
+    clearTimeout(_lMultiKey.t); const M = _lMultiKey;
+    M.t = setTimeout(() => { M.G.forEach(G => seGrabMove(G, true)); L.forEach(z => _layoutDisplays.forEach(d => { if (d.zone_id === z.id && d.pos_x != null) seSaveVirtualItemPos(d); }));
+        _layoutDirty = true; _lMultiKey = null; seLog(`구역 ${L.length}개 이동`); }, 500);
+    seRedraw();
+}
+// 끄는 동안 의자도 같이 보이게: 적용한 만큼만 더 옮김 (끝나면 되돌리고 seZoneShift로 한 번에 저장)
+function seLiveChairs(it, z) {
+    if (SE_DESK_T(z.type)) return; const ax = z.x - it.ox, ay = z.y - it.oy, [px, py] = it.ap || [0, 0], dx = ax - px, dy = ay - py; if (!dx && !dy) return;
+    _layoutDisplays.forEach(d => { if (d.zone_id === z.id && d.pos_x != null) { d.pos_x += dx; d.pos_y += dy; } }); it.ap = [ax, ay];
+}
+function seLiveChairsUndo(it, z) { const [px, py] = it.ap || [0, 0]; if (px || py) _layoutDisplays.forEach(d => { if (d.zone_id === z.id && d.pos_x != null) { d.pos_x -= px; d.pos_y -= py; } }); it.ap = null; }
+
+// ── 회전 손잡이 ──
+const seRotHandlePt = z => [z.x + z.w / 2, z.y - 26 / _lScale];
+function seRotHandleHit(p, z) {
+    if (!z || !seRotatable(z) || _lViewOnly) return false;
+    const [u, v] = seToLocal(z, p.x, p.y), [hx, hy] = seRotHandlePt(z); return Math.hypot(u - hx, v - hy) < 11 / _lScale;
+}
+
+// ── 화면 위 덧그림: 여러 선택·치수·회전 손잡이·범위 선택·검색 깜빡임·벽 편집 ──
+function seOverlay2D() {
+    if (!_lCtx || _l3D) return;
+    const c = _lCtx, S = _lScale; c.save(); c.translate(_lPanX, _lPanY); c.scale(S, S);
+    const L = seSel();
+    if (L.length > 1) L.forEach(z => { c.save(); seZoneXform(c, z); c.setLineDash([6 / S, 4 / S]); c.strokeStyle = '#003EFF'; c.lineWidth = 2 / S; c.strokeRect(z.x - 3 / S, z.y - 3 / S, z.w + 6 / S, z.h + 6 / S); c.restore(); });
+    if (L.length === 1 && !_lWallMode) seDrawDims(c, L[0]);
+    if (L.length === 1 && !_lWallMode && seRotatable(L[0]) && !_lViewOnly) {
+        const z = L[0], [hx, hy] = seRotHandlePt(z); c.save(); seZoneXform(c, z);
+        c.strokeStyle = '#003EFF'; c.lineWidth = 1.5 / S; c.beginPath(); c.moveTo(z.x + z.w / 2, z.y); c.lineTo(hx, hy + 7 / S); c.stroke();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(hx, hy, 8 / S, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#003EFF'; c.font = `700 ${11 / S}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('↻', hx, hy + 0.5 / S);
+        if (_lRotDrag) { c.font = `700 ${12 / S}px 'Outfit',sans-serif`; c.fillStyle = '#1F2937'; c.fillText(`${z.zr || 0}°`, hx + 26 / S, hy); }
+        c.restore();
+    }
+    if (_lMarq) { const m = _lMarq, x = Math.min(m.sx, m.ex), y = Math.min(m.sy, m.ey); c.fillStyle = 'rgba(0,62,255,.08)'; c.fillRect(x, y, Math.abs(m.ex - m.sx), Math.abs(m.ey - m.sy));
+        c.setLineDash([5 / S, 3 / S]); c.strokeStyle = '#003EFF'; c.lineWidth = 1.2 / S; c.strokeRect(x, y, Math.abs(m.ex - m.sx), Math.abs(m.ey - m.sy)); c.setLineDash([]); }
+    if (_lFlash) { const k = ((performance.now() - _lFlash.t0) % 900) / 900;
+        [0, 0.5].forEach(o => { const q = (k + o) % 1; c.strokeStyle = `rgba(245,158,11,${1 - q})`; c.lineWidth = 3 / S; c.beginPath(); c.arc(_lFlash.x, _lFlash.y, (18 + 46 * q) / S, 0, Math.PI * 2); c.stroke(); }); }
+    if (_lWallMode && _lMeta.room) seWallOverlay(c);
+    c.restore();
+}
+function seDrawDims(c, z) {
+    const S = _lScale, sc = seFitScale(), cm = v => `${Math.round(v * sc)}cm`;
+    const tag = (t, x, y, bg = '#1F2937') => { c.font = `600 ${11 / S}px 'Outfit',sans-serif`; const w = c.measureText(t).width + 10 / S, h = 16 / S;
+        c.fillStyle = bg; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, 4 / S); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + 0.5 / S); };
+    c.save(); seZoneXform(c, z);
+    tag(cm(z.w), z.x + z.w / 2, z.y + z.h + 13 / S); c.font = `600 ${11 / S}px 'Outfit',sans-serif`; tag(cm(z.h), z.x + z.w + 11 / S + c.measureText(cm(z.h)).width / 2, z.y + z.h / 2);
+    c.restore();
+    if (z.zr) return;
+    const desk = SE_DESK_T(z.type), O = _layoutZones.filter(o => o !== z && !o.zr && SE_DESK_T(o.type) === desk);
+    const best = { l: null, r: null, t: null, b: null };
+    O.forEach(o => {
+        const vy = o.y < z.y + z.h && o.y + o.h > z.y, hx = o.x < z.x + z.w && o.x + o.w > z.x;
+        if (vy && o.x + o.w <= z.x + 0.5) { const g = z.x - (o.x + o.w); if (!best.l || g < best.l.g) best.l = { g, o }; }
+        if (vy && o.x >= z.x + z.w - 0.5) { const g = o.x - (z.x + z.w); if (!best.r || g < best.r.g) best.r = { g, o }; }
+        if (hx && o.y + o.h <= z.y + 0.5) { const g = z.y - (o.y + o.h); if (!best.t || g < best.t.g) best.t = { g, o }; }
+        if (hx && o.y >= z.y + z.h - 0.5) { const g = o.y - (z.y + z.h); if (!best.b || g < best.b.g) best.b = { g, o }; }
+    });
+    c.save(); c.strokeStyle = '#DC2626'; c.lineWidth = 1.2 / S; c.setLineDash([4 / S, 3 / S]);
+    Object.entries(best).forEach(([k, v]) => {
+        if (!v || v.g <= 1 || v.g > 800) return; const o = v.o;
+        if (k === 'l' || k === 'r') { const y = (Math.max(z.y, o.y) + Math.min(z.y + z.h, o.y + o.h)) / 2, a = k === 'l' ? o.x + o.w : z.x + z.w, b = k === 'l' ? z.x : o.x;
+            c.beginPath(); c.moveTo(a, y); c.lineTo(b, y); c.stroke(); c.setLineDash([]); tag(cm(v.g), (a + b) / 2, y - 11 / S, '#DC2626'); c.setLineDash([4 / S, 3 / S]); }
+        else { const x = (Math.max(z.x, o.x) + Math.min(z.x + z.w, o.x + o.w)) / 2, a = k === 't' ? o.y + o.h : z.y + z.h, b = k === 't' ? z.y : o.y;
+            c.beginPath(); c.moveTo(x, a); c.lineTo(x, b); c.stroke(); c.setLineDash([]); tag(cm(v.g), x + 22 / S, (a + b) / 2, '#DC2626'); c.setLineDash([4 / S, 3 / S]); }
+    });
+    c.restore();
+}
+{ const D = seLayoutDraw; seLayoutDraw = function () { D(); if (!_l3D && _lCtx) seOverlay2D(); seZoneBarUpdate(); }; }
+{ const B3 = se3Build; se3Build = function () { B3(); seZoneBarUpdate(); }; }
+
+// ── 떠 있는 도구막대 ──
+function seZoneBarUpdate() {
+    const W = document.getElementById('seLayoutCanvasWrap'); if (!W || !_lCanvas || !_lCanvas.isConnected) return;
+    let B = document.getElementById('seZoneBar'); if (!B) { B = document.createElement('div'); B.id = 'seZoneBar'; B.onpointerdown = e => e.stopPropagation(); W.appendChild(B); }
+    const dragging = (_lMove && !_lMove.pend) || (_lGMove && !_lGMove.pend) || _lResize || _lRotDrag || (_lPanDrag && _lPanDrag.moved) || (_lPlaceDrag && !_lPlaceDrag.pend) || _lMarq || (_lWallDrag && !_lWallDrag.pend) || _lDrag;
+    const L = seSel(); let html = '', key = '', anchor = null;
+    const btn = (ic, js, t, cls = '') => `<button class="${cls}" onclick="${js}" title="${t}">${ic}</button>`, sp = '<span class="sp"></span>';
+    if (_lWallMode && _lWallSel && _lMeta.room) {
+        const R = _lMeta.room, s = _lWallSel;
+        if (s.t === 'e') { const t = R.e[s.i] || 'w'; key = 'e' + s.i + t;
+            html = `<span class="nm">이 변은</span>${btn('▬ 벽', `seWallSetEdge('w')`, '막힌 벽', t === 'w' ? 'on' : '')}${btn('🪟 창문', `seWallSetEdge('g')`, '유리창', t === 'g' ? 'on' : '')}${btn('┄ 뚫림', `seWallSetEdge('o')`, '벽 없이 열린 곳', t === 'o' ? 'on' : '')}`;
+            const a = R.pts[s.i], b = R.pts[(s.i + 1) % R.pts.length]; anchor = [[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]; }
+        else if (s.t === 'v') { key = 'v' + s.i; html = `<span class="nm">꼭짓점</span>${btn('🗑 삭제', 'seWallDelete()', '꼭짓점 지우기 (Delete)')}`; anchor = [R.pts[s.i]]; }
+        else if (s.t === 'c') { const q = R.cols[s.i]; key = 'c' + s.i; if (q) { html = `<span class="nm">기둥 ${Math.round(q[2] * seFitScale())}cm</span>${btn('－', 'seWallColSize(-1)', '작게')}${btn('＋', 'seWallColSize(1)', '크게')}${sp}${btn('🗑', 'seWallDelete()', '기둥 지우기 (Delete)')}`; anchor = [[q[0] + q[2] / 2, q[1]]]; } }
+    } else if (L.length && !_lWallMode) {
+        const z = L[0], one = L.length === 1; key = L.map(q => q.id).join() + (z.zr || 0) + _lViewOnly;
+        if (_lViewOnly) { const n = _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === z).length; html = `<span class="nm" style="color:#fff">${seH(seZName(z))}${SE_DESK_T(z.type) ? '' : ` · 전시품 ${n}개`}</span>`; }
+        else html = `<span class="nm">${one ? seH(seZName(z)) : `${L.length}개 선택`}</span>`
+            + (one && seRotatable(z) ? btn('↺', `seSetZoneRot('${z.id}',-15)`, '왼쪽으로 15° (Shift+R)') + btn('↻', `seSetZoneRot('${z.id}',15)`, '오른쪽으로 15° (R)') + sp : '')
+            + btn('⧉', 'seDup()', '복제 (Ctrl+D)') + (one ? btn('✏️', `seRenameZone('${z.id}')`, '이름 바꾸기') : '') + sp + btn('🗑', 'seDelSel()', '삭제 (Delete)');
+        anchor = L.flatMap(q => seCorners(q));
+    }
+    if (!html || dragging) { B.style.display = 'none'; return; }
+    if (B._k !== key) { B.innerHTML = html; B._k = key; }
+    B.style.display = 'flex';
+    const ww = W.clientWidth, wh = W.clientHeight, bw = B.offsetWidth, bh = B.offsetHeight;
+    let x, y;
+    if (_l3D) { x = (ww - bw) / 2; y = 8; }
+    else { const X = anchor.map(a => a[0] * _lScale + _lPanX), Y = anchor.map(a => a[1] * _lScale + _lPanY);
+        x = (Math.min(...X) + Math.max(...X)) / 2 - bw / 2; y = Math.min(...Y) - bh - (L.length === 1 && seRotatable(L[0]) && !_lWallMode && !_lViewOnly ? 46 : 12);
+        if (y < 4) y = Math.max(...Y) + 30; }
+    B.style.left = Math.max(4, Math.min(ww - bw - 4, x)) + 'px'; B.style.top = Math.max(4, Math.min(wh - bh - 4, y)) + 'px';
+}
+
+// ── 키보드 ──
+const seLayoutActive = () => { const t = document.getElementById('seTabLayout'); return !!t && t.style.display !== 'none' && (!!t.offsetParent || t.classList.contains('se-layout-big')) && !!_layoutStore; };
+document.addEventListener('keydown', e => {
+    if (!seLayoutActive() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '') || e.target.isContentEditable) return;
+    if (e.key === ' ') { e.preventDefault(); if (!_lSpace) { _lSpace = true; if (_lCanvas && !_l3D) _lCanvas.style.cursor = 'grab'; } return; }
+    if (e.key === 'Escape') { if (_lWallMode && !_lWallSel) return seWallMode(false); _lDrawArmed = false; seLayoutRefreshPalette(); return seClearSel(); }
+    if (_lViewOnly) return;
+    const ctl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (_lWallMode) { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); seWallDelete(); } return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (seSel().length) { e.preventDefault(); seDelSel(); } return; }
+    if (ctl && k === 'c') { if (seSel().length) { e.preventDefault(); seCopy(); } return; }
+    if (ctl && k === 'v') { if (_lClip) { e.preventDefault(); sePaste(); } return; }
+    if (ctl && k === 'd') { e.preventDefault(); seDup(); return; }
+    if (ctl && k === 'a') { e.preventDefault(); seSelAll(); return; }
+    if (!ctl && k === 'r') { const L = seSel(); if (L.length === 1 && seRotatable(L[0])) { e.preventDefault(); seSetZoneRot(L[0].id, e.shiftKey ? -15 : 15); } return; }
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') { _lSpace = false; if (_lCanvas && !_l3D && !_lPanDrag) _lCanvas.style.cursor = 'default'; } });
+
+// ── 매장 벽: 모양·벽/창문/뚫림·기둥 ──
+function seRoomBounds() {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    _layoutZones.forEach(z => seCorners(z).forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }));
+    if (!isFinite(x0)) return [0, 0, 600, 400]; return [x0 - 14, y0 - 14, x1 + 14, y1 + 14].map(Math.round);
+}
+function seRoomEnsure() {
+    if (_lMeta.room) return _lMeta.room; const [x0, y0, x1, y1] = seRoomBounds();
+    _lMeta.room = { pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], e: ['w', 'w', 'w', 'w'], cols: [] }; return _lMeta.room;
+}
+function seWallMode(on) {
+    if (on && _lViewOnly) return;
+    _lWallMode = !!on; _lWallSel = null; _lWallDrag = null;
+    if (on) { if (_l3D) seToggle3D(); _lDrawArmed = false; if (!_lMeta.room) { sePushUndo(); seRoomEnsure(); seMetaSave(); seLog('매장 벽 만들기'); } _lSelected = null; _lMulti.clear(); seRenderAssignPanel(null); }
+    const b = document.getElementById('seWallBtn'); if (b) { b.classList.toggle('on', _lWallMode); b.innerHTML = _lWallMode ? '✓ 벽 편집 끝내기' : '🧱 벽·창문 편집'; }
+    const t = document.getElementById('seWallTools'); if (t) t.style.display = _lWallMode ? 'flex' : 'none';
+    seRedraw();
+}
+function seRoomDraw2D(c) {
+    const R = _lMeta.room, P = R.pts, n = P.length, S = _lScale, lw = Math.max(4, 3 / S);
+    c.save(); c.beginPath(); P.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = '#FCFCFD'; c.fill(); c.lineCap = 'square';
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], t = R.e[i] || 'w';
+        c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]);
+        if (t === 'w') { c.setLineDash([]); c.strokeStyle = '#1F2937'; c.lineWidth = lw; c.stroke(); }
+        else if (t === 'g') { c.setLineDash([]); c.strokeStyle = '#38BDF8'; c.lineWidth = lw; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = lw * 0.34; c.stroke(); }
+        else { c.setLineDash([7 / S, 5 / S]); c.strokeStyle = '#94A3B8'; c.lineWidth = Math.max(1.5, 1.5 / S); c.stroke(); } }
+    c.setLineDash([]);
+    (R.cols || []).forEach(([x, y, w, h]) => { c.fillStyle = '#475569'; c.fillRect(x, y, w, h); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1 / S;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y + h); c.moveTo(x + w, y); c.lineTo(x, y + h); c.stroke(); });
+    c.restore();
+}
+function seWallOverlay(c) {
+    const R = _lMeta.room, P = R.pts, n = P.length, S = _lScale, s = _lWallSel;
+    if (s && s.t === 'e') { const a = P[s.i], b = P[(s.i + 1) % n]; c.strokeStyle = 'rgba(0,62,255,.35)'; c.lineWidth = 14 / S; c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        c.fillStyle = '#fff'; c.strokeStyle = '#94A3B8'; c.lineWidth = 1.2 / S; c.beginPath(); c.arc(mx, my, 6 / S, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#64748B'; c.font = `700 ${10 / S}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('+', mx, my + 0.5 / S);
+        c.fillStyle = '#64748B'; c.font = `600 ${10 / S}px 'Outfit',sans-serif`; const len = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * seFitScale());
+        const nx = -(b[1] - a[1]), ny = b[0] - a[0], nl = Math.hypot(nx, ny) || 1; c.fillText(`${len}cm`, mx + nx / nl * 14 / S, my + ny / nl * 14 / S); }
+    P.forEach((q, i) => { const on = s && s.t === 'v' && s.i === i; c.fillStyle = on ? '#003EFF' : '#fff'; c.strokeStyle = '#003EFF'; c.lineWidth = 1.8 / S; const r = 6 / S; c.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); c.strokeRect(q[0] - r, q[1] - r, 2 * r, 2 * r); });
+    (R.cols || []).forEach((q, i) => { if (s && s.t === 'c' && s.i === i) { c.strokeStyle = '#003EFF'; c.lineWidth = 2 / S; c.strokeRect(q[0] - 3 / S, q[1] - 3 / S, q[2] + 6 / S, q[3] + 6 / S); } });
+}
+function seSegDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / l)); return Math.hypot(p.x - a[0] - t * dx, p.y - a[1] - t * dy); }
+function seWallHit(p) {
+    const R = _lMeta.room; if (!R) return null; const P = R.pts, n = P.length, tol = 10 / _lScale;
+    let i = P.findIndex(q => Math.hypot(q[0] - p.x, q[1] - p.y) < tol); if (i >= 0) return { t: 'v', i };
+    for (i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; if (Math.hypot((a[0] + b[0]) / 2 - p.x, (a[1] + b[1]) / 2 - p.y) < tol) return { t: 'm', i }; }
+    i = (R.cols || []).findIndex(q => p.x >= q[0] && p.x <= q[0] + q[2] && p.y >= q[1] && p.y <= q[1] + q[3]); if (i >= 0) return { t: 'c', i };
+    for (i = 0; i < n; i++) if (seSegDist(p, P[i], P[(i + 1) % n]) < tol) return { t: 'e', i };
+    return null;
+}
+function seWallDown(e, p) {
+    const h = seWallHit(p);
+    if (!h) { _lWallSel = null; _lPanDrag = { sx: e.clientX, sy: e.clientY, ox: _lPanX, oy: _lPanY }; seLayoutDraw(); return; }
+    _lWallSel = h.t === 'm' ? null : { t: h.t, i: h.i };
+    if (h.t !== 'e') { const q = h.t === 'c' ? _lMeta.room.cols[h.i] : null; _lWallDrag = { ...h, pend: [e.clientX, e.clientY], ox: q ? p.x - q[0] : 0, oy: q ? p.y - q[1] : 0 }; }
+    seLayoutDraw();
+}
+function seWallMove(e, p) {
+    const D = _lWallDrag, R = _lMeta.room;
+    if (!D) { const h = seWallHit(p); _lCanvas.style.cursor = !h ? 'grab' : h.t === 'e' ? 'pointer' : h.t === 'm' ? 'copy' : 'move'; return; }
+    if (D.pend) { if (Math.hypot(e.clientX - D.pend[0], e.clientY - D.pend[1]) < 4) return; delete D.pend; sePushUndo();
+        if (D.t === 'm') { const a = R.pts[D.i], b = R.pts[(D.i + 1) % R.pts.length]; R.pts.splice(D.i + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); R.e.splice(D.i + 1, 0, R.e[D.i] || 'w'); D.t = 'v'; D.i = D.i + 1; _lWallSel = { t: 'v', i: D.i }; } }
+    if (D.t === 'v') { const P = R.pts, n = P.length, pr = P[(D.i - 1 + n) % n], nx = P[(D.i + 1) % n], tol = 8 / _lScale; let x = Math.round(p.x), y = Math.round(p.y);
+        for (const q of [pr, nx]) { if (Math.abs(x - q[0]) < tol) x = q[0]; if (Math.abs(y - q[1]) < tol) y = q[1]; }
+        if (e.shiftKey) { if (Math.abs(x - pr[0]) < Math.abs(y - pr[1])) x = pr[0]; else y = pr[1]; }
+        P[D.i] = [x, y]; }
+    else if (D.t === 'c') { const q = R.cols[D.i]; q[0] = Math.round(p.x - D.ox); q[1] = Math.round(p.y - D.oy); }
+    _lCanvas.style.cursor = 'grabbing'; seLayoutDraw();
+}
+function seWallUp() {
+    const D = _lWallDrag; if (!D) return false; _lWallDrag = null;
+    if (!D.pend) { seMetaSave(); seLog(D.t === 'c' ? '기둥 옮김' : '벽 모양 바꿈'); }
+    seLayoutDraw(); return true;
+}
+function seWallSetEdge(t) {
+    const s = _lWallSel, R = _lMeta.room; if (!s || s.t !== 'e' || !R || R.e[s.i] === t) return;
+    sePushUndo(); R.e[s.i] = t; seMetaSave(); seLog(`벽 표시: ${{ w: '벽', g: '창문', o: '뚫림' }[t]}`); seLayoutDraw();
+}
+function seWallDelete() {
+    const s = _lWallSel, R = _lMeta.room; if (!s || !R) return;
+    if (s.t === 'v') { if (R.pts.length <= 3) return seLayoutToast('꼭짓점은 3개보다 적게 지울 수 없어요'); sePushUndo(); R.pts.splice(s.i, 1); R.e.splice(s.i, 1); }
+    else if (s.t === 'c') { sePushUndo(); R.cols.splice(s.i, 1); } else return;
+    _lWallSel = null; seMetaSave(); seLog(s.t === 'c' ? '기둥 삭제' : '꼭짓점 삭제'); seLayoutDraw();
+}
+function seWallAddCol() {
+    const R = seRoomEnsure(), xs = R.pts.map(q => q[0]), ys = R.pts.map(q => q[1]), sz = Math.round(60 / seFitScale());
+    sePushUndo(); (R.cols ||= []).push([Math.round((Math.min(...xs) + Math.max(...xs)) / 2 - sz / 2), Math.round((Math.min(...ys) + Math.max(...ys)) / 2 - sz / 2), sz, sz]);
+    _lWallSel = { t: 'c', i: R.cols.length - 1 }; seMetaSave(); seLog('기둥 추가'); seLayoutDraw();
+}
+function seWallColSize(d) {
+    const s = _lWallSel, q = s && s.t === 'c' && _lMeta.room.cols[s.i]; if (!q) return; const st = 10 / seFitScale(), cx = q[0] + q[2] / 2, cy = q[1] + q[3] / 2;
+    sePushUndo(); q[2] = q[3] = Math.max(st, Math.round(q[2] + d * st)); q[0] = Math.round(cx - q[2] / 2); q[1] = Math.round(cy - q[3] / 2); B_k_reset(); seMetaSave(); seLayoutDraw();
+}
+const B_k_reset = () => { const B = document.getElementById('seZoneBar'); if (B) B._k = ''; };
+function seWallReset() {
+    if (_lMeta.room && !confirm('매장 벽을 지금 구역을 감싸는 사각형으로 다시 만들까요? (창문·기둥 표시도 지워져요. Ctrl+Z로 되돌릴 수 있어요)')) return;
+    sePushUndo(); _lMeta.room = null; seRoomEnsure(); _lWallSel = null; seMetaSave(); seLog('매장 벽 사각형으로 다시 만듦'); seLayoutDraw();
+}
+// 입체: 바닥·벽·창문·기둥
+function se3Room(T, root, K, Mt, box) {
+    const R = _lMeta.room, P = R.pts, n = P.length, sh = new T.Shape();
+    P.forEach(([x, y], i) => i ? sh.lineTo(x * K, -y * K) : sh.moveTo(x * K, -y * K));
+    const fl = new T.Mesh(new T.ShapeGeometry(sh), Mt('#FFFFFF', { side: T.DoubleSide })); fl.rotation.x = -Math.PI / 2; fl.position.y = -0.005; fl.receiveShadow = true; root.add(fl);
+    const wallM = Mt('#475569'), glassM = Mt('#7DD3FC', { transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false }), sillM = Mt('#64748B', { roughness: 0.4, metalness: 0.4 }), openM = Mt('#CBD5E1');
+    for (let i = 0; i < n; i++) {
+        const a = P[i], b = P[(i + 1) % n], dx = (b[0] - a[0]) * K, dz = (b[1] - a[1]) * K, L = Math.hypot(dx, dz); if (L < 0.01) continue;
+        const mx = (a[0] + b[0]) / 2 * K, mz = (a[1] + b[1]) / 2 * K, ang = Math.atan2(dz, dx), t = R.e[i] || 'w';
+        const seg = (h, y, th, m, s = true) => { const o = new T.Mesh(new T.BoxGeometry(L + (t === 'w' ? th : 0), h, th), m); o.position.set(mx, y, mz); o.rotation.y = -ang; o.castShadow = s; o.receiveShadow = true; root.add(o); };
+        if (t === 'w') seg(0.5, 0.25, 0.1, wallM);
+        else if (t === 'g') { seg(0.12, 0.06, 0.1, sillM); seg(1.1, 0.67, 0.03, glassM, false); seg(0.04, 1.24, 0.06, sillM, false); }
+        else seg(0.01, 0.005, 0.05, openM, false);
+    }
+    (R.cols || []).forEach(([x, y, w, h]) => box(w * K, 2.4, h * K, (x + w / 2) * K, 1.2, (y + h / 2) * K, Mt('#94A3B8')));
+}
+
+// ── 보기 전용 (휴대폰) ──
+function seSetViewOnly(on) {
+    _lViewOnly = !!on; document.getElementById('seLayoutBody')?.classList.toggle('se-view-only', _lViewOnly);
+    if (_lViewOnly) { if (_lWallMode) seWallMode(false); _lDrawArmed = false; _lPlaceSelected = null; } se3ViewsRender();
+    setTimeout(() => { seLayoutResize(); if (_l3D && _se3 && _se3.ready) se3Size(); seRedraw(); }, 30);
+}
+
+// ── 제품 찾기 → 위치 깜빡임 ──
+const seDispName = d => (SE_PRODUCTS.find(p => p.id === d.product_id) || {}).name || d.product_id || '';
+function seFindRun() {
+    const inp = document.getElementById('seFindInput'), L = document.getElementById('seFindList'); if (!inp || !L) return;
+    const q = inp.value.trim().toLowerCase(); if (!q) { L.style.display = 'none'; return; }
+    const res = _layoutDisplays.filter(d => (seDispName(d) + ' ' + seEnName(seDispName(d)) + ' ' + (d.sku || '') + ' ' + (d.color_code || '')).toLowerCase().includes(q)).slice(0, 40);
+    L.innerHTML = res.length ? res.map(d => `<button onclick="seFindGo('${d._vid}')" style="display:block;width:100%;text-align:left;padding:6px 9px;border:none;border-bottom:1px solid #F1F5F9;background:#fff;cursor:pointer;font-size:12px;color:#1F2937">
+        <b>${seH(seDispName(d))}</b>${(d.quantity || 1) > 1 ? ` (${d._idx + 1})` : ''}<br><span style="color:${d.pos_x == null ? '#D97706' : '#64748B'};font-size:11px">${d.pos_x == null ? '아직 안 놓음' : seH(seZName(_lZoneOf(d)))}${d.sku ? ' · ' + seH(d.sku) : ''}</span></button>`).join('')
+        : '<div style="padding:8px 10px;color:#94A3B8;font-size:12px">찾는 제품이 없어요</div>';
+    L.style.display = 'block';
+}
+document.addEventListener('pointerdown', e => { const L = document.getElementById('seFindList'); if (L && L.style.display !== 'none' && !e.target.closest('#seFindList,#seFindInput')) L.style.display = 'none'; });
+function seFindGo(vid) {
+    const d = _layoutDisplays.find(x => x._vid === vid), L = document.getElementById('seFindList'); if (L) L.style.display = 'none'; if (!d) return;
+    if (d.pos_x == null) return seLayoutToast('아직 배치도에 놓지 않은 제품이에요. ＋ 전시품 놓기에서 놓아 주세요');
+    if (_l3D && _se3 && _se3.ready) return se3Flash(d);
+    const z = _lZoneOf(d), v = seChipVisualPos(d), [wx, wy] = seToWorld(z, v.cx, v.cy), W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr;
+    _lScale = Math.max(_lScale, 1.1); _lPanX = W / 2 - wx * _lScale; _lPanY = H / 2 - wy * _lScale; seUpdateZoomLabel();
+    _lPlaceSelected = d; _lPlaceArm = false; _lFlash = { x: wx, y: wy, t0: performance.now() }; seRenderPlaceList();
+    const tick = () => { if (!_lFlash) return; if (performance.now() - _lFlash.t0 > 2700 || _l3D) { _lFlash = null; seLayoutDraw(); return; } seLayoutDraw(); requestAnimationFrame(tick); }; tick();
+}
+function se3Flash(d) {
+    const T = _se3.THREE, { cam, ctl, S } = _se3; let g = null; _se3.root.traverse(o => { if (!g && o.userData && o.userData.d === d) g = o; });
+    if (!g) return seLayoutToast('입체 화면에서 이 제품을 찾지 못했어요');
+    const p = g.getWorldPosition(new T.Vector3()), dv = p.clone().sub(ctl.target).setY(0); cam.position.add(dv); ctl.target.add(dv);
+    cam.zoom = Math.max(cam.zoom, (_se3.fitZoom || 1) * 1.8); cam.updateProjectionMatrix(); ctl.update(); _se3.moved = true;
+    const ring = new T.Mesh(new T.RingGeometry(0.32, 0.42, 48), new T.MeshBasicMaterial({ color: 0xF59E0B, transparent: true, side: T.DoubleSide, depthTest: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.03, p.z); ring.renderOrder = 99; S.add(ring); const t0 = performance.now();
+    const tick = () => { const k = (performance.now() - t0) / 2700; if (k >= 1) { S.remove(ring); ring.geometry.dispose(); se3Draw(); return; }
+        const q = (k * 3) % 1; ring.scale.setScalar(1 + q * 1.6); ring.material.opacity = 1 - q; se3Draw(); requestAnimationFrame(tick); }; tick();
+}
+
+// ── 3D 시점 저장 ──
+function se3SaveView() {
+    if (!_se3 || !_se3.ready) return; const n = prompt('시점 이름 (예: 입구에서 본 모습)', `시점 ${_lMeta.views.length + 1}`); if (!n || !n.trim()) return;
+    const { cam, ctl } = _se3, r = a => a.map(v => +v.toFixed(3));
+    _lMeta.views.push({ n: n.trim(), p: r(cam.position.toArray()), t: r(ctl.target.toArray()), z: +cam.zoom.toFixed(3) }); seMetaSave(); se3ViewsRender(); seLog(`시점 저장: ${n.trim()}`);
+}
+function se3GoView(i) { const v = _lMeta.views[i]; if (!v || !_se3 || !_se3.ready) return; const { cam, ctl } = _se3; cam.position.fromArray(v.p); ctl.target.fromArray(v.t); cam.zoom = v.z; cam.updateProjectionMatrix(); ctl.update(); _se3.moved = true; se3Draw(); }
+function se3DelView(i) { if (!confirm(`'${_lMeta.views[i].n}' 시점을 지울까요?`)) return; _lMeta.views.splice(i, 1); seMetaSave(); se3ViewsRender(); }
+function se3ViewsRender() {
+    const el = document.getElementById('se3Views'); if (!el) return;
+    el.innerHTML = _lMeta.views.map((v, i) => `<span style="display:inline-flex;align-items:center;border:1px solid #CBD5E1;border-radius:999px;background:#fff;overflow:hidden">
+        <button onclick="se3GoView(${i})" style="border:none;background:none;padding:3px 3px 3px 9px;cursor:pointer;font-size:11px;color:#1F2937">${seH(v.n)}</button>
+        ${_lViewOnly ? '' : `<button onclick="se3DelView(${i})" title="지우기" style="border:none;background:none;padding:3px 7px 3px 3px;cursor:pointer;color:#94A3B8;font-size:11px">✕</button>`}</span>`).join('');
+}
+
+// ── 그림(PNG)·PDF 저장 ──
+function seFitTo(W, H, pad) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+    _layoutZones.forEach(z => seCorners(z).forEach(q => add(...q))); (_lMeta.room?.pts || []).forEach(q => add(...q));
+    if (!isFinite(x0)) return; x0 -= 40; y0 -= 40; x1 += 40; y1 += 60;
+    _lScale = Math.min((W - pad * 2) / (x1 - x0), (H - pad * 2) / (y1 - y0)); _lPanX = (W - (x1 - x0) * _lScale) / 2 - x0 * _lScale; _lPanY = (H - (y1 - y0) * _lScale) / 2 - y0 * _lScale;
+    return (y1 - y0) / (x1 - x0);
+}
+// 다른 상태(버전)나 큰 그림을 따로 그리기: 전역을 잠시 바꿔 평면도를 그린 뒤 되돌림
+function seRenderPlan(st, W, H) {
+    const sv = { z: _layoutZones, room: _lMeta.room, cv: _lCanvas, ctx: _lCtx, dpr: _lDpr, s: _lScale, px: _lPanX, py: _lPanY, sel: _lSelected, mu: _lMulti, l3: _l3D, ps: _lPlaceSelected, wm: _lWallMode, fl: _lFlash,
+        dp: _layoutDisplays.map(d => [d, d.pos_x, d.pos_y, d.rot, d.col, d.frm, d.tier, d.zone_id]) };
+    try {
+        if (st) { _layoutZones = st.zones.map(seZClone); _lMeta.room = st.room || null; const M = new Map(st.chips.map(c => [c.v, c]));
+            _layoutDisplays.forEach(d => { const c = M.get(d._vid); if (!c) { d.pos_x = d.pos_y = null; return; } Object.assign(d, { pos_x: c.x, pos_y: c.y, rot: c.r, col: c.c, frm: c.f, tier: c.t, zone_id: c.z }); }); }
+        const cv = document.createElement('canvas'); _l3D = false; _lSelected = null; _lMulti = new Set(); _lPlaceSelected = null; _lWallMode = false; _lFlash = null; _lDpr = 1;
+        const ratio = (() => { _lCanvas = { width: W, height: H }; return seFitTo(W, 1e9, 30); })();
+        const h = H || Math.round(Math.min(2800, Math.max(700, W * (ratio || 0.7)))); cv.width = W; cv.height = h; _lCanvas = cv; _lCtx = cv.getContext('2d'); seFitTo(W, h, 30);
+        seLayoutDraw(); return cv;
+    } finally {
+        _layoutZones = sv.z; _lMeta.room = sv.room; _lCanvas = sv.cv; _lCtx = sv.ctx; _lDpr = sv.dpr; _lScale = sv.s; _lPanX = sv.px; _lPanY = sv.py; _lSelected = sv.sel; _lMulti = sv.mu; _l3D = sv.l3; _lPlaceSelected = sv.ps; _lWallMode = sv.wm; _lFlash = sv.fl;
+        sv.dp.forEach(([d, x, y, r, c, f, t, z]) => Object.assign(d, { pos_x: x, pos_y: y, rot: r, col: c, frm: f, tier: t, zone_id: z }));
+        setTimeout(() => seLayoutDraw());
+    }
+}
+function se3Capture() {
+    const { R, S, cam, wrap } = _se3, pr = R.getPixelRatio(); R.setPixelRatio(Math.max(pr, 2.5)); R.setSize(wrap.clientWidth || 600, wrap.clientHeight || 400, false);
+    R.render(S, cam); const src = R.domElement, k = src.width / (wrap.clientWidth || 1);
+    const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const c = cv.getContext('2d'); c.drawImage(src, 0, 0);
+    R.setPixelRatio(pr); se3Size(); se3Draw();
+    (_se3.labels || []).forEach(({ e }) => { if (e.style.display === 'none' || !e.textContent) return; const cs = getComputedStyle(e), x = parseFloat(e.style.left) * k, y = parseFloat(e.style.top) * k;
+        if (!isFinite(x) || !isFinite(y)) return; c.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`; const tw = c.measureText(e.textContent).width, pw = (parseFloat(cs.paddingLeft) || 0) * k, ph = (parseFloat(cs.paddingTop) || 0) * k, fh = parseFloat(cs.fontSize) * k;
+        if (cs.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) { c.fillStyle = cs.backgroundColor; c.beginPath(); c.roundRect(x - tw / 2 - pw, y - fh / 2 - ph, tw + pw * 2, fh + ph * 2, 4 * k); c.fill(); }
+        c.fillStyle = cs.color; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e.textContent, x, y); });
+    return cv;
+}
+function seExport(fmt) {
+    if (!_layoutStore || !_layoutZones.length) return alert('저장할 배치도가 없어요.');
+    const body = _l3D && _se3 && _se3.ready ? se3Capture() : seRenderPlan(null, 2200, 0);
+    const nm = document.getElementById('seStoreSelect')?.selectedOptions[0]?.textContent?.trim() || _layoutStore, now = new Date(), ymd = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+    const hh = Math.round(body.width * 0.045), cv = document.createElement('canvas'); cv.width = body.width; cv.height = body.height + hh; const c = cv.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(body, 0, hh);
+    c.fillStyle = '#1b2a4a'; c.fillRect(0, 0, cv.width, hh); c.fillStyle = '#fff'; c.textBaseline = 'middle';
+    c.font = `800 ${hh * 0.42}px 'Outfit',sans-serif`; c.fillText(`${nm} 배치도 (${_l3D ? '입체' : '평면'})`, hh * 0.4, hh / 2);
+    c.font = `500 ${hh * 0.3}px 'Outfit',sans-serif`; c.textAlign = 'right'; c.fillText(ymd, cv.width - hh * 0.4, hh / 2);
+    const url = cv.toDataURL('image/png'), file = `${nm}_배치도_${ymd.replace(/\./g, '')}`;
+    if (fmt === 'pdf') {
+        const w = window.open('', '_blank'); if (!w) return alert('팝업이 막혀 있어요. 팝업을 허용한 뒤 다시 눌러 주세요.');
+        w.document.write(`<!DOCTYPE html><html><head><title>${seH(file)}</title><style>@page{size:A4 landscape;margin:8mm}html,body{margin:0}img{width:100%;height:auto;display:block}</style></head><body><img src="${url}" onload="setTimeout(()=>print(),300)"></body></html>`); w.document.close();
+    } else { const a = document.createElement('a'); a.href = url; a.download = file + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
+    seLog(`배치도 ${fmt === 'pdf' ? 'PDF' : '이미지'} 저장`);
+}
+
+// ── 모달 공통 ──
+function seModal(id, html) {
+    let m = document.getElementById(id); if (!m) { m = document.createElement('div'); m.id = id; m.className = 'se-modal'; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+    m.innerHTML = `<div>${html}</div>`; return m;
+}
+const seModalHead = (t, id) => `<h3>${t}<span style="flex:1"></span><button class="btn" onclick="document.getElementById('${id}').remove()">닫기</button></h3>`;
+const seWhen = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+// ── 배치 버전 저장·비교·되돌리기 ──
+function seSnapState() {
+    return { zones: _layoutZones.map(seZClone), room: _lMeta.room ? JSON.parse(JSON.stringify(_lMeta.room)) : null,
+        chips: _layoutDisplays.filter(d => d.pos_x != null).map(d => ({ v: d._vid, z: d.zone_id || null, x: d.pos_x, y: d.pos_y, r: d.rot || 0, c: d.col || null, f: d.frm || null, t: d.tier || 0 })) };
+}
+const seVerData = v => { try { return JSON.parse(v.raw.replace(/^ver;/, '')); } catch { return null; } };
+async function seVersionSave(name, quiet) {
+    if (!_layoutStore) return; await seZonesPersist();
+    const id = crypto.randomUUID(), raw = 'ver;' + JSON.stringify({ ...seSnapState(), who: _lWho });
+    const { error } = await _sb.from('store_zones').insert({ id, store_id: _layoutStore, zone_type: 'version', zone_name: name, color: '#000000', x: 0, y: 0, w: 1, h: 1, grid_cols: 1, grid_floors: 1, grid_type: raw, updated_by: 'SE' });
+    if (error) { alert('버전 저장 실패: ' + error.message); return false; }
+    _lVersions.unshift({ id, name, raw, at: new Date().toISOString() }); seLog(`버전 저장: ${name}`); if (!quiet) seVersionsOpen(); return true;
+}
+function seVersionsOpen() {
+    const def = (() => { const d = new Date(); return `${d.getMonth() + 1}월 ${d.getDate()}일 배치`; })();
+    const rows = _lVersions.map(v => { const d = seVerData(v); return `<tr><td><b>${seH(v.name)}</b></td><td>${seWhen(v.at)}</td><td>${seH(d?.who || '')}</td><td>${d ? d.zones.length : '-'}개</td>
+        <td style="white-space:nowrap;text-align:right"><button class="btn" onclick="seVersionCompare('${v.id}')">비교</button> <button class="btn" onclick="seVersionRestore('${v.id}')">이 버전으로 되돌리기</button> <button class="btn" style="color:#DC2626" onclick="seVersionDelete('${v.id}')">삭제</button></td></tr>`; }).join('');
+    seModal('seVerModal', seModalHead('🗂 배치 버전', 'seVerModal') + `
+        <div style="color:#64748B;margin-bottom:10px">지금 배치를 이름 붙여 저장해 두면, 나중에 비교하거나 그대로 되돌릴 수 있어요.</div>
+        <div style="display:flex;gap:6px;margin-bottom:14px"><input id="seVerName" placeholder="${seH(def)}" style="flex:1;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px">
+            <button class="btn main" onclick="seVersionSave(document.getElementById('seVerName').value.trim() || '${seH(def)}')">지금 배치 저장</button></div>
+        ${_lVersions.length ? `<table><tr><th>이름</th><th>저장한 때</th><th>계정</th><th>구역</th><th></th></tr>${rows}</table>` : '<div style="color:#94A3B8;padding:14px 0">아직 저장한 버전이 없어요.</div>'}
+        <div id="seVerCmp" style="margin-top:14px"></div>`);
+}
+function seVersionCompare(id) {
+    const v = _lVersions.find(x => x.id === id), d = v && seVerData(v), el = document.getElementById('seVerCmp'); if (!d || !el) return;
+    const A = new Map(d.zones.map(z => [z.id, z])), B = new Map(_layoutZones.map(z => [z.id, z]));
+    const gone = d.zones.filter(z => !B.has(z.id)), added = _layoutZones.filter(z => !A.has(z.id)), moved = _layoutZones.filter(z => { const o = A.get(z.id); return o && ['x', 'y', 'w', 'h'].some(k => Math.abs(o[k] - z[k]) > 1) || o && (o.zr || 0) !== (z.zr || 0); });
+    const CM = new Map(d.chips.map(c => [c.v, c])), chairs = _layoutDisplays.filter(x => { const c = CM.get(x._vid); return c ? (x.pos_x == null || Math.abs(c.x - x.pos_x) > 2 || Math.abs(c.y - x.pos_y) > 2) : x.pos_x != null; }).length;
+    const a = seRenderPlan(d, 900, 640).toDataURL(), b = seRenderPlan(null, 900, 640).toDataURL();
+    const li = (t, L) => L.length ? `<div><b>${t}</b> ${L.map(z => seH(seZName(z))).join(', ')}</div>` : '';
+    el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><div style="font-weight:700;margin-bottom:4px">${seH(v.name)} <span style="color:#64748B;font-weight:400">(${seWhen(v.at)})</span></div><img src="${a}" style="width:100%;border:1px solid #E2E8F0;border-radius:8px"></div>
+        <div><div style="font-weight:700;margin-bottom:4px">지금</div><img src="${b}" style="width:100%;border:1px solid #E2E8F0;border-radius:8px"></div></div>
+        <div style="margin-top:10px;line-height:1.8;font-size:12.5px">${li('➕ 새로 생긴 구역:', added)}${li('➖ 없어진 구역:', gone)}${li('↔ 옮기거나 크기·각도 바뀐 구역:', moved)}
+        <div><b>🪑 자리가 바뀐 전시품:</b> ${chairs}개</div>${!added.length && !gone.length && !moved.length && !chairs ? '<div style="color:#047857">달라진 점이 없어요.</div>' : ''}</div>`;
+}
+async function seVersionRestore(id) {
+    const v = _lVersions.find(x => x.id === id), d = v && seVerData(v); if (!d) return;
+    if (!confirm(`'${v.name}' 버전으로 되돌릴까요?\n\n되돌리기 전에 지금 배치를 '되돌리기 전 자동 저장' 버전으로 남겨 둡니다.`)) return;
+    if (!(await seVersionSave(`되돌리기 전 자동 저장 (${seWhen(Date.now())})`, true))) return;
+    sePushUndo(); _layoutZones = d.zones.map(seZClone); _layoutZones.sort((a, b) => SE_DESK_T(a.type) - SE_DESK_T(b.type)); _lMeta.room = d.room || null;
+    const CM = new Map(d.chips.map(c => [c.v, c]));
+    _layoutDisplays.forEach(x => { const c = CM.get(x._vid); if (!c) return;
+        if (c.z && c.z !== x.zone_id) { const zz = _layoutZones.find(q => q.id === c.z); if (zz) seAssignZone(x, zz); }
+        if (x.pos_x === c.x && x.pos_y === c.y && (x.rot || 0) === c.r && (x.tier || 0) === c.t) return;
+        Object.assign(x, { pos_x: c.x, pos_y: c.y, rot: c.r, col: c.c, frm: c.f, tier: c.t }); seSaveVirtualItemPos(x); });
+    _lSelected = null; _lMulti.clear(); _layoutDirty = true; seMetaSave(); seLog(`버전으로 되돌림: ${v.name}`);
+    seLayoutRefreshPalette(); seRenderPlaceList(); seRedraw(); setTimeout(seZoomToFit, 50); seVersionsOpen(); seLayoutToast(`'${v.name}' 버전으로 되돌렸어요`);
+}
+async function seVersionDelete(id) {
+    const v = _lVersions.find(x => x.id === id); if (!v || !confirm(`'${v.name}' 버전을 지울까요? 지운 버전은 되살릴 수 없어요.`)) return;
+    const { error } = await _sb.from('store_zones').delete().eq('id', id).eq('zone_type', 'version'); if (error) return alert('삭제 실패: ' + error.message);
+    _lVersions = _lVersions.filter(x => x.id !== id); seLog(`버전 삭제: ${v.name}`); seVersionsOpen();
+}
+
+// ── 변경 기록 ──
+function seLogOpen() {
+    const L = [..._lMeta.log].reverse();
+    seModal('seLogModal', seModalHead('🕘 변경 기록', 'seLogModal') + (L.length ? `<table><tr><th style="width:110px">언제</th><th style="width:90px">계정</th><th>무엇을</th></tr>${L.map(r => `<tr><td>${seWhen(r.t)}</td><td>${seH(r.u)}</td><td>${seH(r.a)}</td></tr>`).join('')}</table>`
+        : '<div style="color:#94A3B8;padding:10px 0">아직 기록이 없어요. 이제부터 바꾸는 내용이 여기에 남아요.</div>') + '<div style="color:#94A3B8;font-size:11.5px;margin-top:10px">최근 300건까지 보관합니다.</div>');
+}
+// ── 조작법 ──
+function seKeysOpen() {
+    const r = (k, t) => `<tr><td style="white-space:nowrap"><b>${k}</b></td><td>${t}</td></tr>`;
+    seModal('seKeysModal', seModalHead('⌨ 조작법·단축키', 'seKeysModal') + `<table>
+        ${r('빈 곳 끌기 / Space+끌기', '화면 이동')}${r('휠 · 두 손가락', '확대·축소')}${r('구역 클릭', '선택 (위에 도구막대가 떠요)')}${r('구역 끌기', '옮기기')}
+        ${r('모서리 □ 끌기', '크기 조절 (돌린 구역도 가능)')}${r('위쪽 ↻ 끌기', '자유 회전 (Shift: 15° 단위)')}${r('Shift+클릭 / Shift+빈 곳 끌기', '여러 개 선택')}
+        ${r('Delete', '선택한 구역 삭제')}${r('Ctrl+C / Ctrl+V / Ctrl+D', '복사 / 붙여넣기 / 복제')}${r('Ctrl+A', '전부 선택')}${r('R / Shift+R', '15° 돌리기')}
+        ${r('화살표 (Shift)', '10씩 (50씩) 옮기기')}${r('Ctrl+Z', '되돌리기')}${r('Esc', '선택 해제')}${r('우클릭 (구역)', '선택 + 도구막대')}</table>`);
+}
+
+// ── 전 매장 점검 ──
+async function seAuditOpen() {
+    seModal('seAuditModal', seModalHead('🩺 전 매장 점검', 'seAuditModal') + '<div style="padding:20px 0;color:#64748B">모든 매장 배치도를 확인하는 중…</div>');
+    const sel = document.getElementById('seStoreSelect'), stores = [...sel.options].filter(o => o.value && o.value !== 'test').map(o => ({ id: o.value, nm: o.textContent.trim() }));
+    const [zr, dr] = await Promise.all([sbAll(() => _sb.from('store_zones').select('id,store_id,zone_type,zone_name,x,y,w,h,grid_type,grid_cols,grid_floors,updated_at').order('id')),
+        sbAll(() => _sb.from('store_displays').select('*').order('id'))]);
+    if (zr.error || dr.error) return seModal('seAuditModal', seModalHead('🩺 전 매장 점검', 'seAuditModal') + `<div style="color:#DC2626">불러오기 실패: ${seH((zr.error || dr.error).message)}</div>`);
+    const keep = _layoutZones, out = [];
+    try {
+        stores.forEach(s => {
+            const Z = zr.data.filter(r => r.store_id === s.id && !SE_META_T(r.zone_type)).map(r => { const m = /^\[(\w+)\] /.exec(r.zone_name || ''), zr2 = /;zr=(-?\d+)/.exec(r.grid_type || '');
+                return { id: r.id, type: m ? m[1] : r.zone_type, x: r.x, y: r.y, w: r.w, h: r.h, grid_cols: r.grid_cols, grid_floors: r.grid_floors, ...(zr2 && +zr2[1] ? { zr: +zr2[1] } : {}), ...(/;m(?=;|$)/.test(r.grid_type || '') ? { main: true } : {}), at: r.updated_at }; });
+            _layoutZones = Z; const sc = Z.length ? seFitScale() : 1;
+            let ov = 0; Z.forEach((a, i) => Z.slice(i + 1).forEach(b => { if (seZonesOverlap(a, b)) ov++; }));
+            let un = 0, tot = 0; dr.data.filter(d => d.store_id === s.id && !d.sold && !seIsAcc(d)).forEach(d => { const q = d.quantity || 1; tot += q; let ps = []; try { ps = JSON.parse(d.positions_json || '[]'); } catch {}
+                let placed = d.pos_x != null ? 1 : 0; for (let i = 1; i < q; i++) if (ps[i] && ps[i].x != null) placed++; un += q - Math.min(q, placed); });
+            const pano = Z.find(z => z.type === 'panorama'); let pd = null;
+            if (pano) { const P = sePanoInfo(); if (P) pd = ((P.side === 't' || P.side === 'b') ? P.pano.h : P.pano.w) * sc / 100; }
+            const last = Z.reduce((m, z) => z.at > m ? z.at : m, '');
+            out.push({ ...s, n: Z.length, ent: Z.some(z => z.type === 'entrance'), ov, un, tot, pd, last });
+        });
+    } finally { _layoutZones = keep; }
+    const bad = o => !o.n || !o.ent || o.ov || o.un || (o.pd != null && o.pd < 1.9);
+    const cell = (ok, t) => `<td style="color:${ok ? '#047857' : '#DC2626'};font-weight:${ok ? 400 : 700}">${t}</td>`;
+    const rows = out.sort((a, b) => bad(b) - bad(a)).map(o => `<tr><td><b>${seH(o.nm)}</b></td>${o.n ? `<td>${o.n}</td>` + cell(o.ent, o.ent ? '✓' : '없음') + cell(!o.ov, o.ov ? `${o.ov}곳` : '✓') + cell(!o.un, o.un ? `${o.un} / ${o.tot}대` : `✓ ${o.tot}대`)
+        + (o.pd == null ? '<td style="color:#94A3B8">-</td>' : cell(o.pd >= 1.9, o.pd.toFixed(1) + 'm')) : `<td colspan="5" style="color:#DC2626;font-weight:700">배치도 없음</td>`}
+        <td style="color:#64748B">${o.last ? seWhen(o.last) : ''}</td><td style="text-align:right"><button class="btn" onclick="seAuditGo('${o.id}')">열기</button></td></tr>`).join('');
+    seModal('seAuditModal', seModalHead('🩺 전 매장 점검', 'seAuditModal') + `<div style="color:#64748B;margin-bottom:10px">문제 있는 매장 ${out.filter(bad).length}곳 / 전체 ${out.length}곳 · 빨간 칸을 먼저 고쳐 주세요.</div>
+        <table><tr><th>매장</th><th>구역</th><th>출입문</th><th>겹친 구역</th><th>안 놓은 전시품</th><th>파노라마 깊이</th><th>마지막 수정</th><th></th></tr>${rows}</table>`);
+}
+function seAuditGo(id) { document.getElementById('seAuditModal')?.remove(); const sel = document.getElementById('seStoreSelect'); sel.value = id; sel.dispatchEvent(new Event('change')); }
 
 function seShowSpaceOverview() {
     const modal = document.getElementById('seSpaceOverviewModal');
