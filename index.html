@@ -14865,43 +14865,41 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
             <div id="seZoneModeControls" style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
                 <div id="seZonePalette" style="display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding-bottom:2px;scrollbar-width:thin;"></div>
                 <div id="seZoneCard" style="display:none;"></div>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                    <div style="flex:1;"></div>
-                    <span style="font-size:0.7rem;color:var(--se-muted);">간격</span>
-                    <button id="seSnapBtn" onclick="seToggleSnap()"
-                        style="padding:2px 8px;font-size:0.68rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-muted);">OFF</button>
-                    <button id="sePickBtn" onclick="sePickOpen()"
-                        style="padding:2px 10px;font-size:0.72rem;border:1px solid #003EFF;border-radius:3px;cursor:pointer;background:#fff;color:#003EFF;font-weight:700;">＋ 전시품 놓기</button>
-                    <button onclick="seAutoPlaceAll()"
-                        style="padding:2px 8px;font-size:0.68rem;border:1px solid var(--se-gold);border-radius:3px;cursor:pointer;background:var(--se-gold);color:#fff;">자동배치</button>
-                    <button onclick="seUndo()" title="되돌리기 (Ctrl+Z)"
-                        style="padding:2px 8px;font-size:0.68rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">↩ 되돌리기</button>
-                    <button id="sePanBtn" onclick="seTogglePan()" title="지도 이동 모드 (중간 마우스로도 이동 가능)"
-                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">🖐 이동</button>
-                    <button onclick="seRotateLayout()" title="90° 회전"
-                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">↻ 회전</button>
-                    <button onclick="seZoomToFit()" title="전체 구역이 캔버스에 맞게 줌"
-                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">⊡ 전체보기</button>
-                    <div style="display:flex;align-items:center;border:1px solid var(--se-border);border-radius:3px;overflow:hidden;background:var(--se-raised);">
-                        <button onclick="seZoomStep(1/1.25)" title="축소 (스크롤 다운)" style="padding:2px 7px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">－</button>
+                <div id="seLayoutTools" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <div style="display:inline-flex;border:1px solid #003EFF;border-radius:6px;overflow:hidden;">
+                        <button id="seSeg2D" onclick="if(_l3D) seToggle3D()" style="padding:3px 12px;font-size:0.76rem;border:none;cursor:pointer;font-weight:700;">▦ 평면</button>
+                        <button id="seSeg3D" onclick="if(!_l3D) seToggle3D()" style="padding:3px 12px;font-size:0.76rem;border:none;cursor:pointer;font-weight:700;">🧊 입체</button></div>
+                    <button id="sePickBtn" onclick="sePickOpen()" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;border-color:#003EFF;background:#fff;color:#003EFF;font-weight:700;">＋ 전시품 놓기</button>
+                    <button onclick="seAutoPlaceAll()" title="구역마다 칸에 맞춰 전시품을 다시 정렬" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">자동 정렬</button>
+                    <button onclick="seUndo()" title="되돌리기 (Ctrl+Z) — 되돌린 내용도 자동 저장" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">↩ 되돌리기</button>
+                    <span style="width:1px;height:18px;background:var(--se-border);"></span>
+                    <button onclick="seZoomToFit()" title="전체가 보이게 맞춤" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">⊡ 전체보기</button>
+                    <div style="display:flex;align-items:center;border:1px solid var(--se-border);border-radius:5px;overflow:hidden;background:var(--se-raised);">
+                        <button onclick="seZoomStep(1/1.25)" title="축소" style="padding:2px 7px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">－</button>
                         <span id="seZoomLabel" style="min-width:38px;text-align:center;font-size:0.72rem;color:var(--se-muted);pointer-events:none;">100%</span>
-                        <button onclick="seZoomStep(1.25)" title="확대 (스크롤 업)" style="padding:2px 7px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">＋</button>
-                    </div>
-                    <button id="sePhotoBtn" onclick="seTogglePhoto()" title="전시품을 사진 카드로 보기"
-                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">🔤 글자로 보기</button>
-                    <button id="se3dBtn" onclick="seToggle3D()" title="입체 도면으로 보기 (보기 전용)"
-                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">🧊 입체로 보기</button>
-                    <button id="seBigBtn" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)"
-                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">⛶ 크게 보기</button>
-                    <button onclick="seShowSpaceOverview()" title="공간 한 눈에 보기"
-                        style="padding:2px 10px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-text);">🗺 한눈에</button>
-                    <button class="se-save-btn" onclick="seLayoutSave()">저장</button>
-                    <button class="se-save-btn" onclick="seLayoutClear()" style="background:transparent;color:var(--se-danger);border:1px solid rgba(220,38,38,0.3);">초기화</button>
+                        <button onclick="seZoomStep(1.25)" title="확대" style="padding:2px 7px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">＋</button></div>
+                    <button id="sePanBtn" onclick="seTogglePan()" title="왼쪽 드래그로 화면 이동" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">🖐 이동</button>
+                    <button onclick="seRotateLayout()" title="보는 방향 90° 회전" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">↻ 회전</button>
+                    <span class="se-2d-only" style="display:inline-flex;gap:6px;align-items:center;">
+                        <button id="seSnapBtn" onclick="seToggleSnap()" title="놓을 때 20cm 간격에 맞춤" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">칸 맞춤 끔</button>
+                        <button id="sePhotoBtn" onclick="seTogglePhoto()" title="전시품을 사진/글자로 보기" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">🔤 글자로 보기</button></span>
+                    <button id="seBigBtn" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">⛶ 크게 보기</button>
+                    <span style="flex:1"></span>
+                    <span id="seSaveState" title="배치도는 바꾸는 즉시 자동 저장됩니다" style="font-size:0.72rem;color:#047857;white-space:nowrap;">✓ 자동 저장</span>
+                    <div style="position:relative;">
+                        <button onclick="const m=document.getElementById('seMoreMenu');m.style.display=m.style.display==='block'?'none':'block'" title="더 보기" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">⋯</button>
+                        <div id="seMoreMenu" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.15);padding:6px;min-width:180px;" onclick="this.style.display='none'">
+                            <button onclick="seLayoutSave()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">💾 지금 전부 다시 저장</button>
+                            <button onclick="seShowSpaceOverview()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">🗺 구역 한눈에 보기</button>
+                            <div style="height:1px;background:#E2E8F0;margin:4px 0;"></div>
+                            <button onclick="seLayoutClear()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;color:#DC2626;">🗑 구역 전체 지우기</button></div></div>
                 </div>
+                <div id="seLayoutNotice" style="display:none;"></div>
             </div>
             <!-- 캔버스 + 사이드 패널 -->
-            <div style="flex:1; min-height:0; display:flex; gap:12px;">
-                <div style="flex:1; position:relative; background:#f0f2ff; border:1px solid rgba(13,59,255,0.12); border-radius:4px; overflow:hidden;">
+            <style>@media (max-width: 900px) { #seLayoutBody { flex-direction: column; } #seLayoutBody > #seZoneAssignPanel { width: auto !important; max-height: 260px; order: 1 !important; } #seLayoutCanvasWrap { min-height: 380px; } }</style>
+            <div id="seLayoutBody" style="flex:1; min-height:0; display:flex; gap:12px;">
+                <div id="seLayoutCanvasWrap" style="flex:1; position:relative; background:#f0f2ff; border:1px solid rgba(13,59,255,0.12); border-radius:4px; overflow:hidden;">
                     <canvas id="seLayoutCanvas" style="display:block; width:100%; height:100%;"></canvas>
                 </div>
                 <div id="seChipTooltip" style="display:none;position:fixed;background:#1e293b;color:#f1f5f9;border-radius:8px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,0.35);pointer-events:none;z-index:9999;min-width:160px;max-width:220px;font-family:'Outfit',sans-serif;font-size:13px;line-height:1.4;"></div>
@@ -23030,7 +23028,7 @@ const ZONE_TYPES = [
     { type:'storage',  label:'창고',            color:'#343638', desc:'재고·비전시 제품을 보관하는 창고 공간.' },
     { type:'entrance', label:'출입문',           color:'#1B2A4A', desc:'매장 출입구 및 동선 안내 구역.' },
     { type:'custom',   label:'커스텀',          color:'#CC1177', desc:'위 유형에 해당하지 않는 자유 구역. 직접 용도를 정의해서 사용.' },
-    { type:'desk',     label:'1인 데스크',       color:'#64748B', desc:'1기둥 전동 높이조절 데스크(더 프로그레시브형). 상자 크기가 곧 책상 크기(폭×깊이)입니다. 여러 개 놓을 수 있습니다.' },
+    { type:'desk',     label:'책상 추가',       color:'#64748B', desc:'피팅존 칸마다 책상은 자동으로 놓입니다. 그 밖의 자리(컨설팅룸 등)에 1인 전동 데스크를 더 놓을 때 쓰세요. 상자 크기가 곧 책상 크기(폭×깊이)입니다.' },
     { type:'desk_tri', label:'삼각 테이블',      color:'#64748B', desc:'삼각형 공용 테이블(스타필드형). 상자 안에 꽉 차는 삼각형으로 그려지며, 상자 크기를 바꾸면 테이블 크기도 같이 바뀝니다.' },
 ];
 const SE_DESK_T = t => t === 'desk' || t === 'desk_tri';
@@ -23168,6 +23166,7 @@ function seLayoutInit() {
     seLayoutRefreshPalette();
     seLayoutSetupCanvas();
     if (!_l3D) seToggle3D(); // 배치도는 입체 보기로 먼저 연다
+    seViewSeg();
     const pb = document.getElementById('sePhotoBtn'); if (pb) pb.textContent = _lPhoto ? '🔤 글자로 보기' : '🖼 사진으로 보기';
 }
 
@@ -23258,9 +23257,19 @@ function seLayoutBig() {
 let _l3D = false, _l3dRot = 0, _l3dZoom = 1, _l3dPan = { x: 0, y: 0 }, _l3dDrag = null, _lHasHeight = false;
 const SE_ZONE_H_DEF = { storage: 60, entrance: 0, info: 100, desk: 0, desk_tri: 0 };
 const seZoneH = z => z.height_cm != null && z.height_cm !== '' ? +z.height_cm : (SE_ZONE_H_DEF[z.type] ?? 120);
+function seLayoutNotice() {
+    const n = document.getElementById('seLayoutNotice'); if (!n) return;
+    const miss = _layoutStore && _layoutZones.length && !_layoutZones.some(z => z.type === 'entrance');
+    n.style.cssText = miss ? 'display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:0.76rem;' : 'display:none';
+    n.innerHTML = miss ? `🚪 출입문 구역이 없어 매장 앞(입구) 방향을 정할 수 없어요. 의자·LED 방향이 어긋날 수 있습니다. <button onclick="seZoneCardOpen('entrance');seZoneStartDraw('entrance')" style="padding:2px 10px;border-radius:5px;border:1px solid #EA580C;background:#fff;color:#EA580C;font-weight:700;cursor:pointer;font-size:0.74rem">출입문 그리기</button>` : '';
+}
+function seViewSeg() {
+    [['seSeg2D', !_l3D], ['seSeg3D', _l3D]].forEach(([id, on]) => { const b = document.getElementById(id); if (b) { b.style.background = on ? '#003EFF' : '#fff'; b.style.color = on ? '#fff' : '#003EFF'; } });
+    document.querySelectorAll('.se-2d-only').forEach(e => e.style.display = _l3D ? 'none' : 'inline-flex');
+}
 function seToggle3D() {
     _l3D = !_l3D; _l3dZoom = 1; _l3dPan = { x: 0, y: 0 };
-    const b = document.getElementById('se3dBtn'); if (b) { b.textContent = _l3D ? '▦ 평면으로 보기' : '🧊 입체로 보기'; b.style.background = _l3D ? '#003EFF' : 'var(--se-raised)'; b.style.color = _l3D ? '#fff' : 'var(--se-text)'; }
+    seViewSeg(); seRenderPlaceList();
     if (_lCanvas) _lCanvas.style.cursor = _l3D ? 'grab' : 'default';
     if (!_l3D) se3Hide();
     seLayoutDraw();
@@ -23746,8 +23755,7 @@ function seZoneShift(z, ox, oy) {
         const inOld = d.pos_x >= ox && d.pos_x <= ox + z.w && d.pos_y >= oy && d.pos_y <= oy + z.h;
         if (d.zone_id === z.id || (!d.zone_id && inOld)) { d.pos_x += dx; d.pos_y += dy; seSaveVirtualItemPos(d); }
     });
-    _layoutDirty = true;
-    if (_layoutStore && _layoutStore !== 'test' && typeof z.id === 'string' && z.id.length > 30) _sb.from('store_zones').update({ x: Math.round(z.x), y: Math.round(z.y) }).eq('id', z.id).then(r => { if (!r.error) _layoutDirty = false; });
+    _layoutDirty = true; // 구역은 자동 저장
 }
 function se3Ground(e) { const T = _se3.THREE, v = new T.Vector3(); return se3Ray(e).ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), v) ? v : null; }
 const se3ZoneAt = (x, y) => [..._layoutZones].reverse().find(z => !SE_DESK_T(z.type) && z.type !== 'entrance' && x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
@@ -23755,14 +23763,25 @@ const se3ZoneAt = (x, y) => [..._layoutZones].reverse().find(z => !SE_DESK_T(z.t
 function se3PutAt(d, x, y) {
     let zone = _layoutZones.find(z => z.id === d.zone_id), hit = se3ZoneAt(x, y);
     if (hit && hit !== zone) {
-        if ((d.quantity || 1) > 1 && d.zone_id && d.pos_x != null) { alert('수량이 2개 이상인 전시품은 같은 구역 안에서만 옮길 수 있습니다.\n다른 구역으로 보내려면 평면도에서 구역을 바꿔 주세요.'); return false; }
+        if ((d.quantity || 1) > 1 && d.zone_id && d.pos_x != null) { alert('수량이 여러 대인 전시품은 한 구역에 묶여 있어 같은 구역 안에서만 옮길 수 있습니다.\n다른 구역에 두려면 전시품 목록에서 수량을 나눠 주세요.'); return false; }
         zone = hit; seAssignZone(d, hit);
     }
     if (!zone) { if (!hit) return false; zone = hit; }
     if (se3IsTier(zone) && se3Tier(zone).legacy && d.pos_y != null && d.zone_id === zone.id && hit === zone) y = d.pos_y; // 예전 선반형: 끌어도 단은 유지
     x = Math.max(zone.x + 10, Math.min(zone.x + zone.w - 10, x)); y = Math.max(zone.y + 10, Math.min(zone.y + zone.h - 10, y));
-    const sp = seSnapToCell(seSnapCoord(x, _lSnapGrid), seSnapCoord(y, _lSnapGrid), zone);
+    let sp = seSnapToCell(seSnapCoord(x, _lSnapGrid), seSnapCoord(y, _lSnapGrid), zone);
+    if (!se3IsTier(zone)) sp = seFreeCell(zone, sp.cx, sp.cy, d) || sp; // 겹치지 않게 가까운 빈 칸
     sePushUndo(); d.pos_x = Math.round(sp.cx); d.pos_y = Math.round(sp.cy); seSaveVirtualItemPos(d); return true;
+}
+// (cx,cy) 칸이 다른 의자로 차 있으면 가장 가까운 빈 칸 (없으면 null)
+function seFreeCell(z, cx, cy, self) {
+    const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = 40, cw = z.w / gc, ch = (z.h - GH) / gf;
+    const busy = (x, y) => _layoutDisplays.some(o => o !== self && o.pos_x != null && Math.abs(o.pos_x - x) < cw / 2 && Math.abs(o.pos_y - y) < ch / 2);
+    if (!busy(cx, cy)) return null;
+    let best = null, bd = Infinity;
+    for (let j = 0; j < gf; j++) for (let i = 0; i < gc; i++) { const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, dd = Math.hypot(x - cx, y - cy);
+        if (dd < bd && !busy(x, y)) { bd = dd; best = { cx: x, cy: y }; } }
+    return best;
 }
 function se3DropChair(g, e) {
     const p = se3Ground(e); if (p) se3PutAt(g.userData.d, p.x / (0.01 * _se3.sc), p.z / (0.01 * _se3.sc));
@@ -23781,7 +23800,8 @@ function se3Hint() {
     const nm = d => seEnName((SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name || '');
     m.style.color = _lPlaceSelected ? '#003EFF' : '#64748B'; m.style.fontWeight = _lPlaceSelected ? '700' : '400';
     m.textContent = _lPlaceSelected ? `바닥을 누르면 ${nm(_lPlaceSelected)} 을(를) 그 자리에 놓습니다`
-        : '빈 곳 드래그: 돌려보기 · 선택한 구역 끌기: 구역 옮기기 · 오른쪽 드래그: 이동 · 휠: 확대 · 의자 끌기: 옮기기 · 의자 클릭: 방향·색·빼기 · 바닥 클릭: 구역 선택 → 오른쪽 목록에서 놓을 전시품 고르기';
+        : '드래그: 돌려보기 · 휠: 확대 · 의자 클릭: 방향·색 · 구역 클릭 후 끌기: 구역 옮기기  ⓘ';
+    m.title = '빈 곳 드래그: 돌려보기\n오른쪽 드래그: 화면 이동\n휠: 확대·축소\n의자 끌기: 옮기기 (빈 칸을 자동으로 찾음)\n의자 클릭: 방향·색·단·빼기\n바닥 클릭: 구역 선택 → 선택한 구역 끌기: 구역 옮기기\n＋ 전시품 놓기: 배치 안 된 전시품 넣기';
 }
 function se3Menu(g, x, y) {
     let M = document.getElementById('se3Menu'); if (M) M.remove(); if (!g) return;
@@ -23929,7 +23949,7 @@ function seToggleSnap() {
     _lSnapGrid = _lSnapGrid ? 0 : 20;
     const btn = document.getElementById('seSnapBtn');
     if (btn) {
-        btn.textContent = _lSnapGrid ? '20px' : 'OFF';
+        btn.textContent = _lSnapGrid ? '칸 맞춤 켬' : '칸 맞춤 끔';
         btn.style.background = _lSnapGrid ? 'var(--se-gold)' : 'var(--se-raised)';
         btn.style.color = _lSnapGrid ? '#fff' : 'var(--se-muted)';
         btn.style.borderColor = _lSnapGrid ? 'var(--se-gold)' : 'var(--se-border)';
@@ -24174,9 +24194,11 @@ function seUndo() {
     _layoutZones = snap.zones;
     snap.chips.forEach(c => {
         const d = _layoutDisplays.find(x => x._vid === c._vid);
-        if (d) { d.pos_x = c.pos_x; d.pos_y = c.pos_y; d.rot = c.rot || 0; d.col = c.col || null; d.frm = c.frm || null; d.tier = c.tier || 0; }
+        if (d && (d.pos_x !== c.pos_x || d.pos_y !== c.pos_y || (d.rot || 0) !== (c.rot || 0) || (d.col || null) !== c.col || (d.frm || null) !== c.frm || (d.tier || 0) !== (c.tier || 0))) {
+            d.pos_x = c.pos_x; d.pos_y = c.pos_y; d.rot = c.rot || 0; d.col = c.col || null; d.frm = c.frm || null; d.tier = c.tier || 0; seSaveVirtualItemPos(d); }
     });
-    _lSelected = null; _layoutDirty = true;
+    _lSelected = null; _layoutDirty = true; // 구역은 자동 저장
+    if (_l3D && _se3 && _se3.ready) se3Build();
     seLayoutDraw(); seLayoutRefreshPalette(); seRenderPlaceList();
 }
 let _lZoneFilter = null; // 배치 모드에서 선택된 구역 (필터링용)
@@ -24229,7 +24251,7 @@ function seRenderPlaceList() {
                 border-left:3px solid ${sel ? 'var(--se-gold)' : 'transparent'};">
             <span onclick="seSelectPlaceItem('${d._vid}')" style="width:8px;height:8px;border-radius:50%;background:${hasPos ? zColor : '#d1d5db'};flex-shrink:0;cursor:pointer;"></span>
             <span onclick="seSelectPlaceItem('${d._vid}')" style="font-size:0.78rem;color:var(--se-text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;">${label}</span>
-            <span style="display:flex;align-items:center;gap:2px;flex-shrink:0;">
+            <span style="display:${_l3D ? 'none' : 'flex'};align-items:center;gap:2px;flex-shrink:0;" title="평면도 카드 크기">
                 <button onclick="event.stopPropagation();seChipScale('${d._vid}',-0.2)" style="width:18px;height:18px;border:1px solid var(--se-border);background:var(--se-raised);color:var(--se-text);cursor:pointer;font-size:11px;border-radius:2px;padding:0;">−</button>
                 <span style="font-size:0.62rem;color:var(--se-muted);min-width:24px;text-align:center;">${scale}x</span>
                 <button onclick="event.stopPropagation();seChipScale('${d._vid}',0.2)" style="width:18px;height:18px;border:1px solid var(--se-border);background:var(--se-raised);color:var(--se-text);cursor:pointer;font-size:11px;border-radius:2px;padding:0;">+</button>
@@ -24449,7 +24471,7 @@ function seZoneCardRender() {
     const b = (t, js, main) => `<button onclick="${js}" style="padding:4px 10px;font-size:11.5px;border-radius:6px;cursor:pointer;border:1px solid ${main ? zt.color : '#CBD5E1'};background:${main ? zt.color : '#fff'};color:${main ? '#fff' : '#334155'};font-weight:600">${t}</button>`;
     const rows = list.map(z => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #E2E8F0">
         <span style="flex:1;font-size:12px"><b>${z.label || zt.label}</b> <span style="color:#64748B">${Math.round(z.w)}×${Math.round(z.h)}cm${SE_DESK_T(z.type) ? '' : ` · 전시품 ${cnt(z)}개`}</span></span>
-        ${b(_lSelected === z ? '선택됨' : '이 구역 선택', `seSelectZone('${z.id}')`, _lSelected !== z)}</div>`).join('');
+        ${b('✏️', `seRenameZone('${z.id}')`, false)}${b(_lSelected === z ? '선택됨' : '이 구역 선택', `seSelectZone('${z.id}')`, _lSelected !== z)}</div>`).join('');
     C.style.cssText = `display:block;position:relative;background:#fff;border:1px solid #E2E8F0;border-left:4px solid ${zt.color};border-radius:8px;padding:10px 12px;box-shadow:0 4px 14px rgba(15,23,42,.08);font-size:12px;color:#1F2937;`;
     C.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:13px">${zt.label}</b>
             <span style="font-size:11px;padding:1px 7px;border-radius:999px;background:${list.length ? '#ECFDF5' : '#F1F5F9'};color:${list.length ? '#047857' : '#64748B'}">${list.length ? (multi ? list.length + '개 있음' : '배치됨') : '아직 없음'}</span>
@@ -24460,6 +24482,12 @@ function seZoneCardRender() {
             <span style="color:#64748B;font-size:11px">${_lActiveType === zt && _lDrawArmed ? '평면도 빈 곳을 드래그해서 그리세요' : ''}</span></div>` : ''}`;
 }
 let _lDrawArmed = false;
+function seRenameZone(id) {
+    const z = _layoutZones.find(q => q.id === id); if (!z) return;
+    const v = prompt('구역 이름', z.label); if (v === null || !v.trim() || v.trim() === z.label) return;
+    sePushUndo(); z.label = v.trim(); _layoutDirty = true; // 자동 저장 후 전시품 위치도 새 이름으로
+    seRenderAssignPanel(_lSelected); seLayoutRefreshPalette(); if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw();
+}
 function seSelectZone(id) {
     const z = _layoutZones.find(q => q.id === id); if (!z) return;
     _lSelected = z; _lPlaceSelected = null; seRenderAssignPanel(z);
@@ -24474,11 +24502,7 @@ function seLayoutDblClick(e) {
     const p = seLayoutPos(e);
     const hit = [..._layoutZones].reverse().find(z => p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h);
     if (!hit) return;
-    const input = prompt('구역 이름 변경', hit.label);
-    if (input === null) return;
-    sePushUndo();
-    hit.label = input.trim() || hit.label;
-    _layoutDirty = true; seLayoutDraw();
+    seRenameZone(hit.id);
 }
 function seLayoutRightClick(e) {
     if (_l3D) return;
@@ -24550,6 +24574,7 @@ const seOverlapList = () => { const L = []; _layoutZones.forEach((a, i) => _layo
 
 function seLayoutDraw() {
     sePickCount();
+    seLayoutNotice();
     if (!_lCtx) return;
     _layoutZones.forEach(z => { z._pg = null; }); _lPhotoSize = null;
     if (_l3D) return seLayoutDraw3D();
@@ -24887,6 +24912,8 @@ let _layoutDisplays = []; // 해당 매장의 전시품 목록
 async function seLayoutLoadStore() {
     const storeId = document.getElementById('seStoreSelect').value;
     if (!storeId) return;
+    if (_layoutDirty && _layoutStore) await seZonesPersist(); // 매장 바꾸기 전에 남은 변경 저장
+    seSaveState('✓ 자동 저장');
     _layoutStore = storeId; _layoutZones = []; _lSelected = null; _layoutDirty = false;
     _layoutDisplays = []; _lPanX = 0; _lPanY = 0; _lScale = 1;
     seRenderAssignPanel(null);
@@ -24993,8 +25020,12 @@ function seRenderAssignPanel(zone) {
             const dim1Label = gt === 'tier' ? '열' : '행';
             const dim2Label = gt === 'tier' ? '단' : '열';
             gc.style.display = '';
+            const T = zone.type, showType = !['fitting', 'panorama', 'entrance'].includes(T) && !SE_DESK_T(T),
+                showH = T !== 'entrance' && !SE_DESK_T(T), showShelf = ['storage', 'sitting', 'focus', 'repair', 'custom', 'checkin', 'community', 'consulting'].includes(T);
             gc.innerHTML = `
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"><b style="font-size:0.82rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${zone.label}</b>
+                    <button onclick="seRenameZone('${zone.id}')" title="이름 바꾸기" style="${btn}width:auto;padding:0 6px;font-size:11px">✏️ 이름</button></div>
+                <div style="display:${showType ? 'flex' : 'none'};align-items:center;gap:8px;margin-bottom:7px;">
                     <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--se-muted);">그리드</span>
                     <div style="display:flex;gap:4px;">${typeBtn('grid','⊞ 평면형','행×열 평면 배치 (바닥에 나란히)')}${typeBtn('tier','☰ 선반형','열×단 입체 배치 (선반/진열대)')}</div>
                 </div>
@@ -25008,15 +25039,15 @@ function seRenderAssignPanel(zone) {
                     <span style="font-size:0.85rem;font-weight:700;color:var(--se-text);min-width:18px;text-align:center;">${floors}</span>
                     <button style="${btn}" onclick="seAdjustGrid('${zone.id}','floors',1)">+</button>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
-                    <span style="font-size:0.72rem;color:var(--se-muted);">높이</span>
+                <div style="display:${showH ? 'flex' : 'none'};gap:6px;align-items:center;margin-top:8px;">
+                    <span style="font-size:0.72rem;color:var(--se-muted);" title="입체 보기에서 벽 높이">벽 높이</span>
                     <input type="number" min="0" max="400" step="10" value="${zone.height_cm ?? ''}" placeholder="${seZoneH({type: zone.type})}"
                         onchange="seSetZoneHeight('${zone.id}', this.value)"
                         style="width:64px;padding:2px 6px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text);">
                     <span style="font-size:0.72rem;color:var(--se-muted);">cm</span>
                     ${_lHasHeight ? '' : '<span style="font-size:0.65rem;color:#b45309;" title="DB에 높이 칸이 아직 없어 저장되지 않습니다">미저장</span>'}
                 </div>
-                <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--se-border);">
+                <div style="display:${showShelf ? 'block' : 'none'};margin-top:9px;padding-top:8px;border-top:1px dashed var(--se-border);">
                     <div style="font-size:0.62rem;letter-spacing:0.1em;color:var(--se-muted);margin-bottom:5px;">선반 (입체 보기) ${zone.shelf ? '' : '— 없음'}</div>
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                         <span style="font-size:0.72rem;color:var(--se-muted);">열</span>
@@ -25041,34 +25072,46 @@ function seRenderAssignPanel(zone) {
     seRenderPlaceList();
 }
 
+// ── 구역 자동 저장: 바뀐 것만 반영 (예전처럼 전부 지우고 다시 넣지 않음) ──
+let _lSaving = false;
+function seSaveState(t, c) { const e = document.getElementById('seSaveState'); if (e) { e.textContent = t; e.style.color = c || '#047857'; } }
+async function seZonesPersist() {
+    if (!_layoutStore || _lSaving) return false;
+    const ov = seOverlapList(); if (ov.length) { seSaveState('⚠ 겹친 구역이 있어 저장 대기', '#DC2626'); return false; }
+    _lSaving = true; _layoutDirty = false; seSaveState('저장 중…', '#64748B');
+    try {
+        const rows = _layoutZones.map(z => ({
+            id: z.id, store_id: _layoutStore, zone_type: z.type, zone_name: z.label, color: z.color,
+            x: Math.round(z.x), y: Math.round(z.y), w: Math.round(z.w), h: Math.round(z.h),
+            grid_cols: z.grid_cols || 3, grid_floors: z.grid_floors || 1,
+            grid_type: (z.grid_type || 'grid') + seShelfStr(z),
+            ...(_lHasHeight ? { height_cm: z.height_cm ?? null } : {}), updated_by: 'SE' }));
+        let error = null;
+        if (rows.length) {
+            ({ error } = await _sb.from('store_zones').upsert(rows));
+            if (error && rows.some(r => SE_DESK_T(r.zone_type))) { // DB가 새 구역 종류를 받지 않으면 custom + 이름 표식
+                rows.forEach(r => { if (SE_DESK_T(r.zone_type)) { r.zone_name = `[${r.zone_type}] ` + r.zone_name; r.zone_type = 'custom'; } });
+                ({ error } = await _sb.from('store_zones').upsert(rows)); }
+            if (error && rows.some(r => r.grid_type.includes(';s='))) { // 선반 정보를 grid_type에 못 넣으면 이름 앞 표식
+                rows.forEach(r => { const i = r.grid_type.indexOf(';s='); if (i >= 0) { r.zone_name = `[s=${r.grid_type.slice(i + 3)}] ` + r.zone_name; r.grid_type = r.grid_type.slice(0, i); } });
+                ({ error } = await _sb.from('store_zones').upsert(rows)); }
+        }
+        if (!error) { // 지운 구역만 삭제
+            let q = _sb.from('store_zones').delete().eq('store_id', _layoutStore);
+            if (rows.length) q = q.not('id', 'in', `(${rows.map(r => r.id).join(',')})`);
+            ({ error } = await q);
+        }
+        if (error) { _layoutDirty = true; seSaveState('⚠ 저장 실패 — 다시 시도 중', '#DC2626'); console.warn(error); return false; }
+        seSyncLocations(); // 구역 이름이 바뀌면 전시품 위치도 맞춤
+        const t = new Date(); seSaveState(`✓ 저장됨 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`);
+        return true;
+    } finally { _lSaving = false; }
+}
+setInterval(() => { if (_layoutDirty && _layoutStore && !_lMove && !_lResize && !_lDrag && !_lPlaceDrag) seZonesPersist(); }, 1200);
 async function seLayoutSave() {
     if (!_layoutStore) return alert('매장을 먼저 선택하세요.');
     const ov = seOverlapList(); if (ov.length) return alert('서로 겹친 구역이 있어 저장할 수 없습니다. 빨간 구역을 옮기거나 줄여 주세요.\n\n' + ov.join('\n'));
-    await _sb.from('store_zones').delete().eq('store_id', _layoutStore);
-    if (_layoutZones.length > 0) {
-        const rows = _layoutZones.map(z => ({
-            id: z.id,
-            store_id: _layoutStore, zone_type: z.type, zone_name: z.label, color: z.color,
-            x: Math.round(z.x), y: Math.round(z.y),
-            w: Math.round(z.w), h: Math.round(z.h),
-            grid_cols: z.grid_cols || 3, grid_floors: z.grid_floors || 1,
-            grid_type: (z.grid_type || 'grid') + seShelfStr(z),
-            ...(_lHasHeight ? { height_cm: z.height_cm ?? null } : {}),
-            updated_by: 'SE'
-        }));
-        let { error } = await _sb.from('store_zones').insert(rows);
-        if (error && rows.some(r => SE_DESK_T(r.zone_type))) {
-            // DB가 새 구역 종류를 받지 않으면 custom + 이름 표식으로 저장
-            rows.forEach(r => { if (SE_DESK_T(r.zone_type)) { r.zone_name = `[${r.zone_type}] ` + r.zone_name; r.zone_type = 'custom'; } });
-        }
-        if (error && rows.some(r => r.grid_type.includes(';s='))) {
-            // grid_type에 선반 정보를 못 넣으면 이름 앞 표식으로 저장
-            rows.forEach(r => { const i = r.grid_type.indexOf(';s='); if (i >= 0) { r.zone_name = `[s=${r.grid_type.slice(i + 3)}] ` + r.zone_name; r.grid_type = r.grid_type.slice(0, i); } });
-            ({ error } = await _sb.from('store_zones').insert(rows));
-            ({ error } = await _sb.from('store_zones').insert(rows));
-        }
-        if (error) { alert('저장 실패: ' + error.message); return; }
-    }
+    if (!(await seZonesPersist())) return alert('구역 저장에 실패했습니다. 잠시 후 다시 눌러 주세요.');
     // 칩 위치 일괄 저장
     const processed = new Set();
     for (const d of _layoutDisplays) {
@@ -25090,9 +25133,7 @@ async function seLayoutSave() {
             }).eq('id', d.id);
         }
     }
-    seSyncLocations(); // 구역 이름이 바뀌었으면 전시품 위치도 맞춤
-    _layoutDirty = false;
-    alert('저장 완료!');
+    _layoutDirty = false; seSaveState('✓ 전부 다시 저장함');
 }
 
 function seZoomToFit() {
@@ -25128,8 +25169,10 @@ function seUpdateZoomLabel() {
 }
 
 function seLayoutClear() {
-    if (!confirm('이 매장의 레이아웃을 모두 초기화할까요?')) return;
-    _layoutZones = []; _lSelected = null; _layoutDirty = true; seLayoutDraw();
+    if (!_layoutZones.length) return;
+    const nm = document.getElementById('seStoreSelect')?.selectedOptions[0]?.textContent || _layoutStore;
+    if (prompt(`${nm}의 구역 ${_layoutZones.length}개를 모두 지웁니다. 바로 저장되어 되돌리기 어렵습니다.\n계속하려면 '삭제'라고 입력하세요.`) !== '삭제') return;
+    sePushUndo(); _layoutZones = []; _lSelected = null; _layoutDirty = true; seLayoutDraw(); seLayoutRefreshPalette();
 }
 
 function seShowSpaceOverview() {
