@@ -23514,7 +23514,7 @@ function seLayoutNotice() {
     if (pd < 1.9) { n.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:0.76rem;';
         n.innerHTML = `🖥️ 시팅 파노라마 깊이가 ${pd.toFixed(1)}m라 LED와 바 책상 사이에 의자 놓을 자리가 좁아요. 2m 이상으로 늘려 주세요.`; return; }
     n.style.cssText = miss ? 'display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:0.76rem;' : 'display:none';
-    n.innerHTML = miss ? `🚪 출입문 구역이 없어 매장 앞(입구) 방향을 정할 수 없어요. 의자·LED 방향이 어긋날 수 있습니다. <button onclick="seZoneCardOpen('entrance');seZoneStartDraw('entrance')" style="padding:2px 10px;border-radius:5px;border:1px solid #EA580C;background:#fff;color:#EA580C;font-weight:700;cursor:pointer;font-size:0.74rem">출입문 그리기</button>` : '';
+    n.innerHTML = miss ? `🚪 출입문이 없어 매장 앞(입구) 방향을 정할 수 없어요. 의자·LED 방향이 어긋날 수 있습니다. <button onclick="seWallMode(true);seLayoutToast('출입문이 있는 벽을 누르고 🚪 출입문을 누르세요')" style="padding:2px 10px;border-radius:5px;border:1px solid #EA580C;background:#fff;color:#EA580C;font-weight:700;cursor:pointer;font-size:0.74rem">벽에 출입문 놓기</button>` : '';
 }
 function seViewSeg() {
     [['seSeg2D', !_l3D], ['seSeg3D', _l3D]].forEach(([id, on]) => { const b = document.getElementById(id); if (b) { b.style.background = on ? '#003EFF' : '#fff'; b.style.color = on ? '#fff' : '#003EFF'; } });
@@ -24923,7 +24923,7 @@ function seLayoutRefreshPalette() {
         return `<button class="zp" data-zt="${zt.type}" onclick="seZoneCardOpen('${zt.type}')" title="${zt.desc.replace(/"/g, '&quot;')}" style="${open ? `background:${zt.color};color:#fff;` : n ? 'font-weight:600;' : 'color:#64748B;'}">
             <span class="dot" style="background:${open ? '#fff' : zt.color};opacity:${n || open ? 1 : 0.4}"></span><span class="lb">${zt.label}</span>${n ? `<span class="ct" style="${open ? 'background:rgba(255,255,255,.25);color:#fff' : ''}">${n > 1 ? n : '✓'}</span>` : ''}</button>`;
     };
-    const zs = ZONE_TYPES.filter(z => z.type !== 'info' && !SE_DESK_T(z.type)), fs = ZONE_TYPES.filter(z => SE_DESK_T(z.type));
+    const zs = ZONE_TYPES.filter(z => z.type !== 'info' && (z.type !== 'entrance' || _layoutZones.some(q => q.type === 'entrance')) && !SE_DESK_T(z.type)), fs = ZONE_TYPES.filter(z => SE_DESK_T(z.type));
     const C0 = document.getElementById('seZoneCard'); if (C0 && pal.contains(C0)) pal.parentElement.appendChild(C0); // innerHTML로 지워지지 않게 잠시 빼둠
     pal.innerHTML = zs.map(chip).join('') + '<div style="font-size:0.66rem;color:#94A3B8;margin:8px 4px 4px;font-weight:700">가구</div>' + fs.map(chip).join('');
     seZoneCardRender();
