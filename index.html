@@ -23464,10 +23464,15 @@ function seDrawFurn2D(ctx, z) {
 function seDrawDesk2D(ctx, z) {
     ctx.save(); ctx.fillStyle = '#E2E8F0'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = Math.max(1, 1 / _lScale);
     if (z.type === 'locker') { const c = z.grid_cols || 5, vert = z.h > z.w, f = seLockerFace(z), lw = Math.max(2, 3 / _lScale);
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(z.x, z.y, z.w, z.h); ctx.strokeRect(z.x, z.y, z.w, z.h);
-        for (let i = 1; i < c; i++) { ctx.beginPath(); if (vert) { const y = z.y + z.h * i / c; ctx.moveTo(z.x, y); ctx.lineTo(z.x + z.w, y); } else { const x = z.x + z.w * i / c; ctx.moveTo(x, z.y); ctx.lineTo(x, z.y + z.h); } ctx.stroke(); }
+        for (let i = 0; i < c; i++) { const cw = (vert ? z.h : z.w) / c, m = cw * 0.05; // 한 열씩 떨어진 칸
+            const r = vert ? [z.x, z.y + i * cw + m, z.w, cw - m * 2] : [z.x + i * cw + m, z.y, cw - m * 2, z.h];
+            ctx.fillStyle = '#CBD5E1'; ctx.fillRect(...r); ctx.strokeRect(...r); }
         ctx.strokeStyle = '#1F2937'; ctx.lineWidth = lw; ctx.beginPath(); // 문 쪽 굵게
         ({ b: () => { ctx.moveTo(z.x, z.y + z.h); ctx.lineTo(z.x + z.w, z.y + z.h); }, t: () => { ctx.moveTo(z.x, z.y); ctx.lineTo(z.x + z.w, z.y); }, r: () => { ctx.moveTo(z.x + z.w, z.y); ctx.lineTo(z.x + z.w, z.y + z.h); }, l: () => { ctx.moveTo(z.x, z.y); ctx.lineTo(z.x, z.y + z.h); } })[f](); ctx.stroke();
+        const fs = Math.max(9, 11 / _lScale), tx = `${c}열×${z.grid_floors || 3}단`, o = fs * 0.95; // 열·단 표시: 문 앞쪽
+        ctx.translate(f === 'l' ? z.x - o : f === 'r' ? z.x + z.w + o : z.x + z.w / 2, f === 't' ? z.y - o : f === 'b' ? z.y + z.h + o : z.y + z.h / 2); if (vert) ctx.rotate(-Math.PI / 2);
+        ctx.font = `700 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const tw = ctx.measureText(tx).width + fs * 0.8;
+        ctx.fillStyle = '#475569'; ctx.fillRect(-tw / 2, -fs * 0.7, tw, fs * 1.4); ctx.fillStyle = '#FFFFFF'; ctx.fillText(tx, 0, 0);
         ctx.restore(); return; }
     if (z.type === 'table_rect') { ctx.fillStyle = '#EDE9E2'; ctx.fillRect(z.x, z.y, z.w, z.h); ctx.strokeRect(z.x, z.y, z.w, z.h); ctx.restore(); return; }
     if (z.type === 'table_hex') { ctx.fillStyle = '#F1F1EF'; seHexTris(z, 1.5 / seFitScale()).forEach(t => { ctx.beginPath(); t.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); }); ctx.restore(); return; }
@@ -23657,6 +23662,14 @@ function se3TriGeo(z) {
         const g = new T.ExtrudeGeometry(sh, { depth: h - bev * 2, bevelEnabled: bev > 0, bevelSize: bev, bevelThickness: bev, bevelSegments: 1, curveSegments: 1 }); g.rotateX(-Math.PI / 2); g.translate(0, y0 + bev, 0); return g; };
     return [[ring(tw, 0.704, 0.036, 0.006), '#F1F1EF'], [ring(tw * 0.58, 0.07, 0.634, 0), '#3A3C40'], [ring(tw * 0.5, 0, 0.07, 0), '#1F2023']];
 }
+function se3LockTex(n) { // 사물함 문 앞면: 번호표 + 통풍구
+    const M = _se3.lockTex ||= {}; if (M[n]) return M[n];
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 208; const g = cv.getContext('2d');
+    g.fillStyle = '#EEF1F5'; g.fillRect(0, 0, 128, 208); g.strokeStyle = '#94A3B8'; g.lineWidth = 5; g.strokeRect(2.5, 2.5, 123, 203);
+    g.fillStyle = '#94A3B8'; [160, 172, 184].forEach(y => g.fillRect(36, y, 56, 5));
+    g.fillStyle = '#334155'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 64, 42);
+    const x = new _se3.THREE.CanvasTexture(cv); x.colorSpace = _se3.THREE.SRGBColorSpace; return M[n] = x;
+}
 function se3Build() {
     // 배율: 피팅존 한 칸이 230cm 이상 되도록 바닥 전체를 늘림 (가구 크기·벽 높이는 그대로)
     _se3.sc = seFitScale();
@@ -23718,10 +23731,12 @@ function se3Build() {
             const c = z.grid_cols || 5, t = z.grid_floors || 3, f = seLockerFace(z), cw = SE_LOCK.cw / 100, D = SE_LOCK.d / 100, th = SE_LOCK.th / 100, bs = SE_LOCK.base / 100, Wd = c * cw, H = t * th + bs;
             const lg = new T.Group(); lg.position.set(zx, 0, zz); lg.rotation.y = { b: 0, t: Math.PI, r: Math.PI / 2, l: -Math.PI / 2 }[f]; root.add(lg);
             const lb = (bw, bh, bd, x, y, zq, m) => { const o = new T.Mesh(new T.BoxGeometry(bw, bh, bd), m); o.position.set(x, y, zq); o.castShadow = o.receiveShadow = true; lg.add(o); };
-            const body = Mt('#F4F5F6', { roughness: 0.5 }), door = Mt('#FFFFFF', { roughness: 0.45 }), key = Mt('#1A1B1E', { roughness: 0.4 }), gap = Mt('#C9CDD2');
-            lb(Wd, H - bs, D - 0.02, 0, bs + (H - bs) / 2, -0.01, body); lb(Wd - 0.02, bs, D - 0.06, 0, bs / 2, -0.02, gap);
-            for (let i = 0; i < c; i++) for (let j = 0; j < t; j++) { const x = -Wd / 2 + cw * (i + 0.5), y = bs + th * (j + 0.5);
-                lb(cw - 0.008, th - 0.008, 0.018, x, y, D / 2 - 0.009, door); lb(0.035, 0.07, 0.02, x - cw * 0.3, y + th * 0.22, D / 2 + 0.005, key); }
+            const body = Mt('#A9B4C0', { roughness: 0.55 }), side = Mt('#DDE3EA', { roughness: 0.45 }), key = Mt('#1A1B1E', { roughness: 0.4 }), dark = Mt('#5B6672');
+            lb(Wd - 0.02, bs, D - 0.06, 0, bs / 2, -0.02, dark);
+            for (let i = 0; i < c; i++) { const x = -Wd / 2 + cw * (i + 0.5); lb(cw - 0.014, H - bs, D - 0.03, x, bs + (H - bs) / 2, -0.015, body); // 한 열씩 따로 선 몸통
+                for (let j = 0; j < t; j++) { const y = bs + th * (j + 0.5), fm = new T.MeshStandardMaterial({ map: se3LockTex((t - 1 - j) * c + i + 1), roughness: 0.45 });
+                    lb(cw - 0.034, th - 0.03, 0.025, x, y, D / 2 - 0.0125, [side, side, side, side, fm, side]); lb(0.035, 0.08, 0.02, x + cw * 0.3, y, D / 2 + 0.008, key); } }
+            addLab(z.label || '사물함', [zx, H + 0.18, zz], 'background:#475569;color:#fff;font:bold 11px sans-serif;padding:2px 8px;border-radius:3px;');
             return; }
         if (z.type === 'desk_tri') { se3TriGeo(z).forEach(([g, c]) => { const m = new T.Mesh(g, Mt(c, { roughness: 0.55 })); m.castShadow = m.receiveShadow = true; root.add(m); }); return; }
         if (z.type !== 'entrance') box(w, 0.005, d, zx, 0.003, zz, z.type === 'storage' ? stf : ZONE_KEY[z.type] ? zf : zf2, false);
