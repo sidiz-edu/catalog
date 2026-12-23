@@ -23512,7 +23512,8 @@ function se3Build() {
     let PW = 0; // 파노라마 안 의자: 파노라마 벽을 등지고 매장 안쪽을 봄
     if (pano) { const dd = { t: pano.y - y0, b: y1 - (pano.y + pano.h), l: pano.x - x0, r: x1 - (pano.x + pano.w) };
         PW = { t: 0, b: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0]]; }
-    _se3.faceOf = (x, y, z) => !pano ? FF : z === pano ? PW : Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y);
+    const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
+    _se3.faceOf = (x, y, z) => !pano ? FF : z === pano ? PW : SE3_ANGLED.includes(_layoutStore) ? Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y) : PW + Math.PI;
     // 피팅존: 칸마다 1인 모션 데스크 자동 배치 (의자 앞, 의자를 마주 봄)
     _layoutZones.filter(z => z.type === 'fitting').forEach(z => {
         const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf;
