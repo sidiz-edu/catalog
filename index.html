@@ -14870,6 +14870,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                     <span style="font-size:0.7rem;color:var(--se-muted);">간격</span>
                     <button id="seSnapBtn" onclick="seToggleSnap()"
                         style="padding:2px 8px;font-size:0.68rem;border:1px solid var(--se-border);border-radius:3px;cursor:pointer;background:var(--se-raised);color:var(--se-muted);">OFF</button>
+                    <button id="sePickBtn" onclick="sePickOpen()"
+                        style="padding:2px 10px;font-size:0.72rem;border:1px solid #003EFF;border-radius:3px;cursor:pointer;background:#fff;color:#003EFF;font-weight:700;">＋ 전시품 놓기</button>
                     <button onclick="seAutoPlaceAll()"
                         style="padding:2px 8px;font-size:0.68rem;border:1px solid var(--se-gold);border-radius:3px;cursor:pointer;background:var(--se-gold);color:#fff;">자동배치</button>
                     <button onclick="seUndo()" title="되돌리기 (Ctrl+Z)"
@@ -23753,7 +23755,7 @@ const se3ZoneAt = (x, y) => [..._layoutZones].reverse().find(z => !SE_DESK_T(z.t
 function se3PutAt(d, x, y) {
     let zone = _layoutZones.find(z => z.id === d.zone_id), hit = se3ZoneAt(x, y);
     if (hit && hit !== zone) {
-        if ((d.quantity || 1) > 1) { alert('수량이 2개 이상인 전시품은 같은 구역 안에서만 옮길 수 있습니다.\n다른 구역으로 보내려면 평면도에서 구역을 바꿔 주세요.'); return false; }
+        if ((d.quantity || 1) > 1 && d.zone_id && d.pos_x != null) { alert('수량이 2개 이상인 전시품은 같은 구역 안에서만 옮길 수 있습니다.\n다른 구역으로 보내려면 평면도에서 구역을 바꿔 주세요.'); return false; }
         zone = hit; d.zone_id = hit.id; _sb.from('store_displays').update({ zone_id: hit.id }).eq('id', d.id);
     }
     if (!zone) { if (!hit) return false; zone = hit; }
@@ -24002,6 +24004,7 @@ function seLayoutMouseDown(e) {
     // 2. 전시품 선택됨 → 클릭 위치에 배치 (단, zone 클릭은 zone 선택 우선)
     if (_lPlaceSelected) {
         const zoneHit = [..._layoutZones].reverse().find(z => !SE_DESK_T(z.type) && p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h);
+        if (zoneHit && zoneHit.id !== _lPlaceSelected.zone_id && (!_lPlaceSelected.zone_id || _lPlaceSelected.pos_x == null)) seAssignZone(_lPlaceSelected, zoneHit);
         if (zoneHit && zoneHit.id !== _lPlaceSelected.zone_id) {
             // 다른 zone 클릭 → zone 선택으로 전환
             _lPlaceSelected = null; _lSelected = zoneHit;
@@ -24206,6 +24209,7 @@ function seRotateLayout() {
 }
 
 function seRenderPlaceList() {
+    sePickCount();
     const el = document.getElementById('sePlaceList');
     if (!el) return;
     if (!_layoutStore) { el.innerHTML = '<div style="padding:12px 16px;color:var(--se-muted);font-size:0.75rem;">매장을 먼저 선택하세요.</div>'; return; }
@@ -24336,6 +24340,70 @@ function seSelectPlaceItem(vid) {
     seLayoutDraw();
     if (_lCanvas) _lCanvas.style.cursor = _lPlaceSelected ? 'crosshair' : 'default';
 }
+// 전시품 소속 구역 바꾸기 (수량 여러 개인 행은 같은 행 전체가 그 구역으로)
+function seAssignZone(d, z) {
+    _layoutDisplays.filter(v => v.id === d.id).forEach(v => { v.zone_id = z.id; });
+    if (String(d.id).length > 30) _sb.from('store_displays').update({ zone_id: z.id }).eq('id', d.id).then(() => {});
+}
+// ── 배치 안 된 전시품 팝업 ──
+let _pickSel = new Set();
+const seUnplaced = () => _layoutDisplays.filter(d => d.pos_x == null || d.pos_y == null);
+function sePickCount() { const b = document.getElementById('sePickBtn'); if (b) { const n = seUnplaced().length; b.textContent = `＋ 전시품 놓기${n ? ` (${n})` : ''}`; b.style.opacity = n ? 1 : 0.5; } }
+function sePickOpen() {
+    _pickSel = new Set(); document.getElementById('sePickPop')?.remove();
+    const P = document.createElement('div'); P.id = 'sePickPop';
+    P.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;';
+    P.onclick = e => { if (e.target === P) P.remove(); };
+    P.innerHTML = `<div style="width:min(720px,94vw);max-height:84vh;background:#fff;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;font:13px sans-serif;color:#1F2937">
+        <div style="padding:14px 18px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;gap:10px">
+            <b style="font-size:15px">배치 안 된 전시품</b><span id="sePickN" style="color:#64748B"></span><span style="flex:1"></span>
+            <input id="sePickQ" placeholder="제품 검색" oninput="sePickRender()" style="padding:5px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;width:150px">
+            <button onclick="document.getElementById('sePickPop').remove()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#94A3B8">✕</button></div>
+        <div id="sePickGrid" style="flex:1;overflow-y:auto;padding:12px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px"></div>
+        <div style="padding:12px 18px;border-top:1px solid #E2E8F0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="sePickSelN" style="color:#64748B;min-width:70px"></span>
+            <select id="sePickZone" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px">
+                ${_layoutZones.filter(z => !SE_DESK_T(z.type) && z.type !== 'entrance').map(z => `<option value="${z.id}" ${_lSelected === z ? 'selected' : ''}>${z.label}</option>`).join('')}</select>
+            <button onclick="sePickToZone()" style="padding:6px 12px;border-radius:6px;border:none;background:#003EFF;color:#fff;font-weight:700;cursor:pointer">구역에 넣기</button>
+            <span style="flex:1"></span>
+            <button id="sePickOne" onclick="sePickOne()" style="padding:6px 12px;border-radius:6px;border:1px solid #003EFF;background:#fff;color:#003EFF;font-weight:700;cursor:pointer">바닥에 직접 놓기</button></div></div>`;
+    document.body.appendChild(P); sePickRender();
+}
+function sePickRender() {
+    const G = document.getElementById('sePickGrid'); if (!G) return;
+    const q = (document.getElementById('sePickQ').value || '').trim().toLowerCase(), all = seUnplaced();
+    const nm = d => seEnName((SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name || d.product_id);
+    const L = all.filter(d => !q || (nm(d) + d.product_id).toLowerCase().includes(q)).sort((a, b) => nm(a).localeCompare(nm(b)));
+    G.innerHTML = L.length ? L.map(d => { const on = _pickSel.has(d._vid), z = _layoutZones.find(x => x.id === d.zone_id);
+        return `<div onclick="sePickToggle('${d._vid}')" style="cursor:pointer;border:2px solid ${on ? '#003EFF' : '#E2E8F0'};background:${on ? '#EEF2FF' : '#fff'};border-radius:8px;padding:6px;text-align:center;position:relative">
+            ${on ? '<span style="position:absolute;top:4px;right:6px;color:#003EFF;font-weight:900">✓</span>' : ''}
+            <img src="${seProdImg(d.product_id)}" style="width:100%;height:70px;object-fit:contain" onerror="this.style.visibility='hidden'">
+            <div style="font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm(d)}${(d.quantity || 1) > 1 ? ` (${d._idx + 1})` : ''}</div>
+            <div style="font-size:10.5px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.color_code || ''}${z ? ' · ' + z.label : ''}</div></div>`; }).join('')
+        : `<div style="grid-column:1/-1;padding:30px;text-align:center;color:#64748B">${all.length ? '검색 결과가 없습니다' : '모든 전시품이 배치되어 있습니다 👍'}</div>`;
+    document.getElementById('sePickN').textContent = `${all.length}개`;
+    document.getElementById('sePickSelN').textContent = _pickSel.size ? `${_pickSel.size}개 선택` : '골라 주세요';
+    document.getElementById('sePickOne').style.display = _pickSel.size === 1 ? '' : 'none';
+}
+function sePickToggle(vid) { _pickSel.has(vid) ? _pickSel.delete(vid) : _pickSel.add(vid); sePickRender(); }
+function sePickOne() {
+    const d = _layoutDisplays.find(v => _pickSel.has(v._vid)); document.getElementById('sePickPop').remove(); if (!d) return;
+    _lPlaceSelected = d; if (_l3D) { se3Hint(); } else { seSelectPlaceItem(d._vid); } seRenderPlaceList();
+}
+// 고른 전시품을 구역의 빈 칸부터 차례로 채움
+function sePickToZone() {
+    const z = _layoutZones.find(x => x.id === document.getElementById('sePickZone').value); if (!z || !_pickSel.size) return;
+    const items = _layoutDisplays.filter(v => _pickSel.has(v._vid)); sePushUndo();
+    const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf, cells = [];
+    for (let j = 0; j < gf; j++) for (let i = 0; i < gc; i++) { const cx = z.x + (i + 0.5) * cw, cy = z.y + GH + (j + 0.5) * ch;
+        if (!_layoutDisplays.some(d => d.pos_x != null && Math.abs(d.pos_x - cx) < cw / 2 && Math.abs(d.pos_y - cy) < ch / 2)) cells.push([cx, cy]); }
+    items.forEach((d, k) => { if (d.zone_id !== z.id) seAssignZone(d, z);
+        const [cx, cy] = cells[k] || [z.x + (k % gc + 0.5) * cw, z.y + GH + ((Math.floor(k / gc) % gf) + 0.5) * ch];
+        const sp = seSnapToCell(cx, cy, z); d.pos_x = Math.round(sp.cx); d.pos_y = Math.round(sp.cy); seSaveVirtualItemPos(d); });
+    document.getElementById('sePickPop').remove(); _lSelected = z; seRenderAssignPanel(z);
+    if (_l3D) se3Build(); else seLayoutDraw();
+    if (items.length > cells.length) alert(`${z.label}에 빈 칸이 ${cells.length}개뿐이라 ${items.length - cells.length}개는 다른 의자와 같은 칸에 놓았습니다.\n끌어서 자리를 잡아 주세요. (구역 칸 수를 늘려도 됩니다)`);
+}
 // ─────────────────────────────────────────────────────
 
 let _lCardType = null; // 펼친 구역 카드
@@ -24462,6 +24530,7 @@ function seZoneTry(z, v) {
 const seOverlapList = () => { const L = []; _layoutZones.forEach((a, i) => _layoutZones.slice(i + 1).forEach(b => { if (seZonesOverlap(a, b)) L.push(`${a.label || a.type} ↔ ${b.label || b.type}`); })); return L; };
 
 function seLayoutDraw() {
+    sePickCount();
     if (!_lCtx) return;
     _layoutZones.forEach(z => { z._pg = null; }); _lPhotoSize = null;
     if (_l3D) return seLayoutDraw3D();
