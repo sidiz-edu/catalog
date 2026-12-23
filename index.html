@@ -23587,7 +23587,7 @@ function se3Build() {
             const cx0 = z.x + i * cw, cy0 = z.y + GH + j * ch, inCell = _layoutDisplays.filter(d => d.pos_x != null && d.zone_id === z.id && d.pos_x >= cx0 && d.pos_x < cx0 + cw && d.pos_y >= cy0 && d.pos_y < cy0 + ch);
             const tabName = inCell.length ? seEnName((SE_PRODUCTS.find(p => p.id === inCell[0].product_id) || { name: inCell[0].product_id }).name || '') : '';
             se3Model('desk1', m => { if (!m || _se3.root !== root) return; const o = m.clone();
-                o.position.set((x + Math.sin(th) * dd) * K, 0, (y + Math.cos(th) * dd) * K); o.rotation.y = th + Math.PI; o.add(se3Tablet(tabName, 0.28, 0.74, -0.12)); root.add(o); se3Draw(); });
+                o.position.set((x + Math.sin(th) * dd) * K, 0, (y + Math.cos(th) * dd) * K); o.rotation.y = th + Math.PI; o.add(se3Tablet(tabName, 0, 0.74, -0.12)); root.add(o); se3Draw(); });
         }
     });
     const prevPhoto = _lPhoto; _lPhoto = true;
