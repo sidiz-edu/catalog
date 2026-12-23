@@ -23251,7 +23251,7 @@ function seLayoutBig() {
 }
 // ── 입체 보기 (보기 전용) ──
 let _l3D = false, _l3dRot = 0, _l3dZoom = 1, _l3dPan = { x: 0, y: 0 }, _l3dDrag = null, _lHasHeight = false;
-const SE_ZONE_H_DEF = { storage: 240, entrance: 0, info: 100, desk: 0, desk_tri: 0 };
+const SE_ZONE_H_DEF = { storage: 60, entrance: 0, info: 100, desk: 0, desk_tri: 0 };
 const seZoneH = z => z.height_cm != null && z.height_cm !== '' ? +z.height_cm : (SE_ZONE_H_DEF[z.type] ?? 120);
 function seToggle3D() {
     _l3D = !_l3D; _l3dZoom = 1; _l3dPan = { x: 0, y: 0 };
@@ -23499,7 +23499,7 @@ function se3Build() {
     } else addLab('출입문 구역을 놓으면 매장 앞쪽이 표시됩니다', [cx, 0, y1 * K + 0.5], 'color:#94A3B8;font:bold 11px sans-serif;');
     const { sun } = _se3, L = Math.max(W, D); sun.position.set(cx - L * 0.4, L * 1.2, cz + L * 0.7); sun.target.position.set(cx, 0, cz);
     Object.assign(sun.shadow.camera, { left: -L, right: L, top: L, bottom: -L, near: 0.1, far: L * 4 }); sun.shadow.camera.updateProjectionMatrix();
-    const wallM = Mt('#CBD5E1', { transparent: true, opacity: 0.35, depthWrite: false }), stoM = Mt('#E5E7EB'), zf = Mt('#F5F8FF'), zf2 = Mt('#FCFCFD'), stf = Mt('#F1F5F9');
+    const wallM = Mt('#CBD5E1', { transparent: true, opacity: 0.35, depthWrite: false }), stoM = Mt('#CBD5E1', { transparent: true, opacity: 0.55, depthWrite: false }), zf = Mt('#F5F8FF'), zf2 = Mt('#FCFCFD'), stf = Mt('#F1F5F9');
     _layoutZones.forEach(z => {
         const zx = (z.x + z.w / 2) * K, zz = (z.y + z.h / 2) * K, w = z.w * K, d = z.h * K;
         if (z.type === 'desk') {
@@ -23511,7 +23511,7 @@ function se3Build() {
         if (z.type !== 'entrance') box(w, 0.005, d, zx, 0.003, zz, z.type === 'storage' ? stf : ZONE_KEY[z.type] ? zf : zf2, false);
         const h = seZoneH(z) * K;
         if (h > 0) { const t = 0.04, m = z.type === 'storage' ? stoM : wallM;
-            [[w, h, t, zx, h / 2, z.y * K], [w, h, t, zx, h / 2, (z.y + z.h) * K], [t, h, d, z.x * K, h / 2, zz], [t, h, d, (z.x + z.w) * K, h / 2, zz]].forEach(a => box(...a, m, z.type === 'storage')); }
+            [[w, h, t, zx, h / 2, z.y * K], [w, h, t, zx, h / 2, (z.y + z.h) * K], [t, h, d, z.x * K, h / 2, zz], [t, h, d, (z.x + z.w) * K, h / 2, zz]].forEach(a => box(...a, m, false)); }
         const cnt = _layoutDisplays.filter(dd => dd.zone_id === z.id && dd._idx === 0).reduce((t, dd) => t + (dd.quantity || 1), 0);
         addLab(z.label + (cnt ? ` (${cnt}EA)` : ''), [z.x * K + Math.min(w / 2, 0.9), h + 0.18, z.y * K + 0.1],
             `background:rgba(255,255,255,.92);padding:2px 8px;border-radius:4px;font:900 12px 'Outfit',sans-serif;color:${zoneInk(z)};`);
