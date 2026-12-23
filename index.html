@@ -23701,7 +23701,7 @@ function seLayoutMouseDown(e) {
 
     // 2. 전시품 선택됨 → 클릭 위치에 배치 (단, zone 클릭은 zone 선택 우선)
     if (_lPlaceSelected) {
-        const zoneHit = [..._layoutZones].reverse().find(z => p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h);
+        const zoneHit = [..._layoutZones].reverse().find(z => !SE_DESK_T(z.type) && p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h);
         if (zoneHit && zoneHit.id !== _lPlaceSelected.zone_id) {
             // 다른 zone 클릭 → zone 선택으로 전환
             _lPlaceSelected = null; _lSelected = zoneHit;
@@ -23773,10 +23773,11 @@ function seLayoutMouseMove(e) {
         const z = r.zone;
         const h = r.handle;
         let nx = r.ox, ny = r.oy, nw = r.ow, nh = r.oh;
-        if (h.includes('e')) nw = Math.max(80, r.ow + dx);
-        if (h.includes('s')) nh = Math.max(80, r.oh + dy);
-        if (h.includes('w')) { nx = r.ox + dx; nw = Math.max(80, r.ow - dx); if(nw===80) nx=r.ox+r.ow-80; }
-        if (h.includes('n')) { ny = r.oy + dy; nh = Math.max(80, r.oh - dy); if(nh===80) ny=r.oy+r.oh-80; }
+        const MN = SE_DESK_T(z.type) ? 40 : 80;
+        if (h.includes('e')) nw = Math.max(MN, r.ow + dx);
+        if (h.includes('s')) nh = Math.max(MN, r.oh + dy);
+        if (h.includes('w')) { nx = r.ox + dx; nw = Math.max(MN, r.ow - dx); if(nw===MN) nx=r.ox+r.ow-MN; }
+        if (h.includes('n')) { ny = r.oy + dy; nh = Math.max(MN, r.oh - dy); if(nh===MN) ny=r.oy+r.oh-MN; }
         const px2 = z.x, py2 = z.y, pw = z.w, ph = z.h;
         z.x=nx; z.y=ny; z.w=nw; z.h=nh;
         if (seZoneCollidesOthers(z)) { z.x=px2; z.y=py2; z.w=pw; z.h=ph; }
@@ -23837,7 +23838,8 @@ function seLayoutMouseUp(e) {
     if (!_lDrag) return;
     const x = Math.min(_lDrag.sx, _lDrag.ex), y = Math.min(_lDrag.sy, _lDrag.ey);
     const w = Math.abs(_lDrag.ex - _lDrag.sx), h = Math.abs(_lDrag.ey - _lDrag.sy);
-    if (w > 80 && h > 80 && (_lActiveType.type === 'custom' || !_layoutZones.some(z => z.type === _lActiveType.type))) {
+    const isDesk = SE_DESK_T(_lActiveType.type), MN = isDesk ? 40 : 80;
+    if (w > MN && h > MN && (_lActiveType.type === 'custom' || isDesk || !_layoutZones.some(z => z.type === _lActiveType.type))) {
         sePushUndo();
         let label = _lActiveType.label;
         if (_lActiveType.type === 'custom') {
@@ -24127,6 +24129,7 @@ ${colorCode ? `<div style="display:flex;align-items:center;gap:6px;margin-top:3p
 }
 
 function seZonesOverlap(a, b) {
+    if (SE_DESK_T(a.type) || SE_DESK_T(b.type)) return false; // 책상은 구역 위에 올려놓을 수 있음
     const gap = 2;
     return !(b.x >= a.x + a.w - gap || b.x + b.w <= a.x + gap ||
              b.y >= a.y + a.h - gap || b.y + b.h <= a.y + gap);
