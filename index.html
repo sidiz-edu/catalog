@@ -23376,14 +23376,14 @@ function seLayoutDraw3D() {
 }
 // ── 입체 보기: 실제 3D (three.js, 입체 보기를 열 때만 불러옴) ──
 let _se3 = null;
-const SE3_IDS = ['t20','t50','t50gen2','t60','t80','t90','linie','ible','gx','gcpro','ringo2','trevo','atti','molti','muuve','mane','plit','ega','button','oui','fungus','pillo','stepo'];
+const SE3_IDS = ['t20','t50','t50gen2','t60','t80','t90','linie','ible','gx','gcpro','ringo2','trevo','atti','molti','muuve','mane','plit','ega','button','oui','fungus','pillo','stepo','olly'];
 const _se3Key = {};
 function se3Key(pid) {
     if (pid in _se3Key) return _se3Key[pid];
     const nm = x => String(x || '').toLowerCase().replace(/세대|[\s_&\-()]/g, '');
     const c = [nm(pid), nm(seEnName(pid))];
     // 이름이 다른 같은 의자 (AIR=메시 등판 사양, 전시분해=분해 전시품)
-    const AL = { t202: 't20', t50air2: 't50gen2', t50air: 't50', t60air: 't60', t50전시분해: 't50', ringo링고: 'ringo2', ringo: 'ringo2' };
+    const AL = { t202: 't20', t50air2: 't50gen2', t50air: 't50', t60air: 't60', t50전시분해: 't50', ringo링고: 'ringo2', ringo: 'ringo2', olly올리: 'olly' };
     let k = SE3_IDS.find(id => id === pid) || SE3_IDS.find(id => c.includes(nm(id)) || c.includes(nm(products[id]?.name))) || AL[c[0]] || AL[c[1]];
     return (_se3Key[pid] = k || null);
 }
