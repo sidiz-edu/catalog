@@ -23030,8 +23030,25 @@ const ZONE_TYPES = [
     { type:'custom',   label:'커스텀',          color:'#CC1177', desc:'위 유형에 해당하지 않는 자유 구역. 직접 용도를 정의해서 사용.' },
     { type:'desk',     label:'책상 추가',       color:'#64748B', desc:'피팅존 칸마다 책상은 자동으로 놓입니다. 그 밖의 자리(컨설팅룸 등)에 1인 전동 데스크를 더 놓을 때 쓰세요. 상자 크기가 곧 책상 크기(폭×깊이)입니다.' },
     { type:'desk_tri', label:'삼각 테이블',      color:'#64748B', desc:'삼각형 공용 테이블(스타필드형). 상자 안에 꽉 차는 삼각형으로 그려지며, 상자 크기를 바꾸면 테이블 크기도 같이 바뀝니다.' },
+    { type:'locker',   label:'사물함',           color:'#94A3B8', desc:'열·단을 고르면 칸 수에 맞게 크기가 바뀝니다. 한 칸 폭 38 · 깊이 45 · 한 단 높이 60cm(추정). 등은 가까운 벽 쪽, 문은 매장 안쪽을 봅니다.' },
 ];
-const SE_DESK_T = t => t === 'desk' || t === 'desk_tri';
+const SE_DESK_T = t => t === 'desk' || t === 'desk_tri' || t === 'locker';
+// 사물함 (치수 추정): 한 칸 폭·깊이·한 단 높이·받침 (cm)
+const SE_LOCK = { cw: 38, d: 45, th: 60, base: 5 };
+function seLockerFit(z) { // 열 수에 맞춰 평면 크기 (긴 변 = 열 방향), 가운데 유지
+    const sc = seFitScale(), c = z.grid_cols || 5, vert = z.h > z.w, L = c * SE_LOCK.cw / sc, D = SE_LOCK.d / sc, cx = z.x + z.w / 2, cy = z.y + z.h / 2;
+    z.w = vert ? D : L; z.h = vert ? L : D; z.x = cx - z.w / 2; z.y = cy - z.h / 2;
+}
+function seLockerFace(z) { // 등은 가까운 외벽, 문은 반대쪽: 't'|'b'|'l'|'r' = 문이 보는 쪽
+    let X0 = Infinity, Y0 = Infinity, X1 = -Infinity, Y1 = -Infinity;
+    _layoutZones.forEach(q => { X0 = Math.min(X0, q.x); Y0 = Math.min(Y0, q.y); X1 = Math.max(X1, q.x + q.w); Y1 = Math.max(Y1, q.y + q.h); });
+    return z.h > z.w ? (z.x - X0 <= X1 - (z.x + z.w) ? 'r' : 'l') : (z.y - Y0 <= Y1 - (z.y + z.h) ? 'b' : 't');
+}
+function seLockerSet(id, key, dv) {
+    const z = _layoutZones.find(q => q.id === id); if (!z) return; sePushUndo();
+    if (key === 'c') z.grid_cols = Math.max(1, Math.min(12, (z.grid_cols || 5) + dv)); else z.grid_floors = Math.max(1, Math.min(6, (z.grid_floors || 3) + dv));
+    seLockerFit(z); _layoutDirty = true; seRenderAssignPanel(z); if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw();
+}
 let _layoutStore = null, _layoutZones = [], _layoutDirty = false;
 let _lDrag = null, _lMove = null, _lResize = null, _lSelected = null, _lActiveType = ZONE_TYPES[0];
 let _lCanvas = null, _lCtx = null, _lDpr = 1;
@@ -23430,6 +23447,12 @@ function seDrawFurn2D(ctx, z) {
 }
 function seDrawDesk2D(ctx, z) {
     ctx.save(); ctx.fillStyle = '#E2E8F0'; ctx.strokeStyle = '#64748B'; ctx.lineWidth = Math.max(1, 1 / _lScale);
+    if (z.type === 'locker') { const c = z.grid_cols || 5, vert = z.h > z.w, f = seLockerFace(z), lw = Math.max(2, 3 / _lScale);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(z.x, z.y, z.w, z.h); ctx.strokeRect(z.x, z.y, z.w, z.h);
+        for (let i = 1; i < c; i++) { ctx.beginPath(); if (vert) { const y = z.y + z.h * i / c; ctx.moveTo(z.x, y); ctx.lineTo(z.x + z.w, y); } else { const x = z.x + z.w * i / c; ctx.moveTo(x, z.y); ctx.lineTo(x, z.y + z.h); } ctx.stroke(); }
+        ctx.strokeStyle = '#1F2937'; ctx.lineWidth = lw; ctx.beginPath(); // 문 쪽 굵게
+        ({ b: () => { ctx.moveTo(z.x, z.y + z.h); ctx.lineTo(z.x + z.w, z.y + z.h); }, t: () => { ctx.moveTo(z.x, z.y); ctx.lineTo(z.x + z.w, z.y); }, r: () => { ctx.moveTo(z.x + z.w, z.y); ctx.lineTo(z.x + z.w, z.y + z.h); }, l: () => { ctx.moveTo(z.x, z.y); ctx.lineTo(z.x, z.y + z.h); } })[f](); ctx.stroke();
+        ctx.restore(); return; }
     if (z.type === 'desk') { const m = Math.min(z.w, z.h) * 0.06; ctx.fillRect(z.x + m, z.y + m, z.w - m * 2, z.h - m * 2); ctx.strokeRect(z.x + m, z.y + m, z.w - m * 2, z.h - m * 2); }
     else { const t = se3TriPts(z), tw = se3TriW(z), I = se3Inc(t), r = se3InR(t), k = Math.max(0.05, 1 - tw / r);
         ctx.beginPath(); t.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
@@ -23660,6 +23683,15 @@ function se3Build() {
                 o.scale.set(ww / 1.2, 1, dd / 0.65); if (rot) o.rotation.y = Math.PI / 2; o.position.set(zx, 0, zz); root.add(o); se3Draw(); });
             return;
         }
+        if (z.type === 'locker') { // 사물함: 흰 몸통 + 칸마다 문·검정 번호키 (치수 추정)
+            const c = z.grid_cols || 5, t = z.grid_floors || 3, f = seLockerFace(z), cw = SE_LOCK.cw / 100, D = SE_LOCK.d / 100, th = SE_LOCK.th / 100, bs = SE_LOCK.base / 100, Wd = c * cw, H = t * th + bs;
+            const lg = new T.Group(); lg.position.set(zx, 0, zz); lg.rotation.y = { b: 0, t: Math.PI, r: Math.PI / 2, l: -Math.PI / 2 }[f]; root.add(lg);
+            const lb = (bw, bh, bd, x, y, zq, m) => { const o = new T.Mesh(new T.BoxGeometry(bw, bh, bd), m); o.position.set(x, y, zq); o.castShadow = o.receiveShadow = true; lg.add(o); };
+            const body = Mt('#F4F5F6', { roughness: 0.5 }), door = Mt('#FFFFFF', { roughness: 0.45 }), key = Mt('#1A1B1E', { roughness: 0.4 }), gap = Mt('#C9CDD2');
+            lb(Wd, H - bs, D - 0.02, 0, bs + (H - bs) / 2, -0.01, body); lb(Wd - 0.02, bs, D - 0.06, 0, bs / 2, -0.02, gap);
+            for (let i = 0; i < c; i++) for (let j = 0; j < t; j++) { const x = -Wd / 2 + cw * (i + 0.5), y = bs + th * (j + 0.5);
+                lb(cw - 0.008, th - 0.008, 0.018, x, y, D / 2 - 0.009, door); lb(0.035, 0.07, 0.02, x - cw * 0.3, y + th * 0.22, D / 2 + 0.005, key); }
+            return; }
         if (z.type === 'desk_tri') { se3TriGeo(z).forEach(([g, c]) => { const m = new T.Mesh(g, Mt(c, { roughness: 0.55 })); m.castShadow = m.receiveShadow = true; root.add(m); }); return; }
         if (z.type !== 'entrance') box(w, 0.005, d, zx, 0.003, zz, z.type === 'storage' ? stf : ZONE_KEY[z.type] ? zf : zf2, false);
         const h = se3IsTier(z) ? 0 : seZoneH(z) * 0.01;
@@ -24211,7 +24243,7 @@ function seLayoutMouseUp(e) {
         _lCanvas.style.cursor = 'crosshair';
         seLayoutDraw(); seRenderPlaceList(); return;
     }
-    if (_lResize) { _layoutDirty = true; _lResize = null; seLayoutDraw(); return; }
+    if (_lResize) { const rz = _lResize.zone; if (rz && rz.type === 'locker') { seLockerFit(rz); seRenderAssignPanel(rz); } _layoutDirty = true; _lResize = null; seLayoutDraw(); return; }
     if (_lMove) {
         seZoneShift(_lMove.zone, _lMove.origX, _lMove.origY); _layoutDirty = true; _lMove = null;
         _lCanvas.style.cursor = 'grab';
@@ -24231,6 +24263,7 @@ function seLayoutMouseUp(e) {
         }
         const z = { id: crypto.randomUUID(), type: _lActiveType.type,
             label, color: _lActiveType.color, x, y, w, h, grid_cols: 3, grid_floors: 1, grid_type: 'grid' };
+        if (z.type === 'locker') { z.grid_cols = 5; z.grid_floors = 3; seLockerFit(z); }
         if (_layoutZones.some(other => seZonesOverlap(z, other))) {
             _lDrag = null; seLayoutDraw(); return;
         }
@@ -25023,7 +25056,7 @@ async function seLayoutLoadStore() {
     }
     if (zonesRes.data) {
         _layoutZones = zonesRes.data.map(d => {
-            const mk = /^\[(desk|desk_tri)\] /.exec(d.zone_name || '');
+            const mk = /^\[(desk|desk_tri|locker)\] /.exec(d.zone_name || '');
             if (mk) { d.zone_type = mk[1]; d.zone_name = d.zone_name.slice(mk[0].length); }
             let shelf = null; const sg = /;s=(\d+),(\d+),(\d+)(?:,(\d+))?$/.exec(d.grid_type || ''), sn = /^\[s=(\d+),(\d+),(\d+)(?:,(\d+))?\] /.exec(d.zone_name || '');
             if (sg) { shelf = sg; d.grid_type = d.grid_type.slice(0, sg.index); } else if (sn) { shelf = sn; d.zone_name = d.zone_name.slice(sn[0].length); }
@@ -25110,7 +25143,13 @@ function seRenderAssignPanel(zone) {
                     <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--se-muted);">그리드</span>
                     <div style="display:flex;gap:4px;">${typeBtn('grid','⊞ 평면형','행×열 평면 배치 (바닥에 나란히)')}${typeBtn('tier','☰ 선반형','열×단 입체 배치 (선반/진열대)')}</div>
                 </div>
-                <div style="display:${T === 'entrance' ? 'none' : 'flex'};gap:6px;align-items:center;">
+                ${T === 'locker' ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+                    <span style="font-size:0.72rem;color:var(--se-muted);">열</span>
+                    <button style="${btn}" onclick="seLockerSet('${zone.id}','c',-1)">−</button><b style="min-width:18px;text-align:center">${zone.grid_cols || 5}</b><button style="${btn}" onclick="seLockerSet('${zone.id}','c',1)">+</button>
+                    <span style="font-size:0.72rem;color:var(--se-muted);margin-left:8px;">단</span>
+                    <button style="${btn}" onclick="seLockerSet('${zone.id}','t',-1)">−</button><b style="min-width:18px;text-align:center">${zone.grid_floors || 3}</b><button style="${btn}" onclick="seLockerSet('${zone.id}','t',1)">+</button></div>
+                    <div style="font-size:0.68rem;color:var(--se-muted);margin-bottom:6px;line-height:1.5">${(zone.grid_cols || 5) * (zone.grid_floors || 3)}칸 · 폭 ${(zone.grid_cols || 5) * SE_LOCK.cw} × 깊이 ${SE_LOCK.d} × 높이 ${(zone.grid_floors || 3) * SE_LOCK.th + SE_LOCK.base}cm (추정)<br>가로·세로 방향은 모서리를 끌어 바꿀 수 있어요</div>` : ''}
+                <div style="display:${T === 'entrance' || T === 'locker' ? 'none' : 'flex'};gap:6px;align-items:center;">
                     <span style="font-size:0.72rem;color:var(--se-muted);min-width:16px;">${dim1Label}</span>
                     <button style="${btn}" onclick="seAdjustGrid('${zone.id}','cols',-1)">−</button>
                     <span style="font-size:0.85rem;font-weight:700;color:var(--se-text);min-width:18px;text-align:center;">${cols}</span>
