@@ -23388,6 +23388,10 @@ function seDrawDesk2D(ctx, z) {
         ctx.fill('evenodd'); ctx.stroke(); }
     ctx.restore();
 }
+// 피팅존에 대형 삼각 테이블을 쓰는 매장 (칸마다 1인 데스크 대신)
+const SE3_TRI_FIT = ['suwon', 'cheongju'];
+const seTriFit = z => z && z.type === 'fitting' && SE3_TRI_FIT.includes(_layoutStore);
+const seTriFitZone = z => { const m = Math.min(90, Math.min(z.w, z.h) * 0.18); return { type: 'desk_tri', x: z.x + m, y: z.y + m, w: z.w - m * 2, h: z.h - m * 2 }; };
 const seExtra = d => ({ ...(d.tier ? { t: d.tier } : {}), ...(d.rot ? { r: d.rot } : {}), ...(d.col ? { c: d.col } : {}), ...(d.frm ? { f: d.frm } : {}) });
 // 선반: 구역에 따로 넣은 선반(열·단·단높이) 또는 예전 '선반형' 그리드(평면도의 행 = 단, 맨 위 행 = 맨 위 단)
 const se3IsTier = z => !!(z && (z.shelf || (z.grid_type === 'tier' && (z.grid_floors || 1) > 1)));
@@ -23549,9 +23553,10 @@ function se3Build() {
         [-1, 1].forEach(sg => { const leg = new T.Mesh(new T.BoxGeometry(0.08, y0s, 0.3), Mt('#111214')); leg.position.set(sg * L * 0.35, y0s / 2, 0); scr.add(leg); });
     }
     const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
-    _se3.faceOf = (x, y, z) => !pano ? FF : z === pano ? PW : SE3_ANGLED.includes(_layoutStore) ? Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y) : PW + Math.PI;
+    _se3.faceOf = (x, y, z) => seTriFit(z) ? (() => { const tz = seTriFitZone(z), I = se3Inc(se3TriPts(tz)); return Math.atan2(I[0] - x, I[1] - y); })() : !pano ? FF : z === pano ? PW : SE3_ANGLED.includes(_layoutStore) ? Math.atan2(pano.x + pano.w / 2 - x, pano.y + pano.h / 2 - y) : PW + Math.PI;
     // 피팅존: 칸마다 1인 모션 데스크 자동 배치 (의자 앞, 의자를 마주 봄)
-    _layoutZones.filter(z => z.type === 'fitting').forEach(z => {
+    _layoutZones.filter(seTriFit).forEach(z => se3TriGeo(seTriFitZone(z)).forEach(([g, c]) => { const m = new T.Mesh(g, Mt(c, { roughness: 0.55 })); m.castShadow = m.receiveShadow = true; root.add(m); }));
+    _layoutZones.filter(z => z.type === 'fitting' && !seTriFit(z)).forEach(z => {
         const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf;
         for (let i = 0; i < gc; i++) for (let j = 0; j < gf; j++) {
             const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, th = _se3.faceOf(x, y, z), dd = Math.min(70, Math.min(cw, ch) * 0.35);
@@ -24351,6 +24356,7 @@ function seLayoutDraw() {
             _lCtx.restore();
         }
         if (SE_DESK_T(z.type)) seDrawDesk2D(_lCtx, z);
+        else if (seTriFit(z)) seDrawDesk2D(_lCtx, seTriFitZone(z));
         if (z.type === 'entrance') {
             // 출입문: 점선 경계 + 문 열림 호
             _lCtx.setLineDash([4, 3]);
