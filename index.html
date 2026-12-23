@@ -23428,6 +23428,9 @@ const seZoneH = z => z.height_cm != null && z.height_cm !== '' ? +z.height_cm : 
 function seLayoutNotice() {
     const n = document.getElementById('seLayoutNotice'); if (!n) return;
     const miss = _layoutStore && _layoutZones.length && !_layoutZones.some(z => z.type === 'entrance');
+    const P = !miss && _layoutStore ? sePanoInfo() : null, pd = P ? ((P.side === 't' || P.side === 'b') ? P.pano.h : P.pano.w) * seFitScale() / 100 : 9;
+    if (pd < 1.9) { n.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:0.76rem;';
+        n.innerHTML = `🖥️ 시팅 파노라마 깊이가 ${pd.toFixed(1)}m라 LED와 바 책상 사이에 의자 놓을 자리가 좁아요. 2m 이상으로 늘려 주세요.`; return; }
     n.style.cssText = miss ? 'display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:0.76rem;' : 'display:none';
     n.innerHTML = miss ? `🚪 출입문 구역이 없어 매장 앞(입구) 방향을 정할 수 없어요. 의자·LED 방향이 어긋날 수 있습니다. <button onclick="seZoneCardOpen('entrance');seZoneStartDraw('entrance')" style="padding:2px 10px;border-radius:5px;border:1px solid #EA580C;background:#fff;color:#EA580C;font-weight:700;cursor:pointer;font-size:0.74rem">출입문 그리기</button>` : '';
 }
@@ -23578,7 +23581,7 @@ function seDrawFurn2D(ctx, z) {
     }
     const P = z.type === 'panorama' && sePanoInfo();
     if (P) {
-        const horiz = P.side === 't' || P.side === 'b', L = (horiz ? z.w : z.h) * 0.9, dz = (horiz ? z.h : z.w) - 10 / sc, bz = Math.min(Math.max(130 / sc, dz - 40 / sc), dz - 30 / sc);
+        const horiz = P.side === 't' || P.side === 'b', L = (horiz ? z.w : z.h) * 0.9, dz = (horiz ? z.h : z.w) - 10 / sc, bz = Math.min(160 / sc, dz - 30 / sc);
         const ox = { t: z.x + z.w / 2, b: z.x + z.w / 2, l: z.x + 10, r: z.x + z.w - 10 }[P.side], oy = { t: z.y + 10, b: z.y + z.h - 10, l: z.y + z.h / 2, r: z.y + z.h / 2 }[P.side];
         rot(ox, oy, P.PW, () => {
             ctx.fillStyle = '#111827'; ctx.fillRect(-L / 2, -4, L, 8);
@@ -23640,7 +23643,7 @@ function sePanoInfo() { // 시팅 파노라마: 붙은 외벽 쪽(side)과 안�
 function sePanoSeat(x, y) {
     const P = sePanoInfo(); if (!P || !_se3 || !_se3.sc) return [x, y];
     const z = P.pano, K = 0.01 * _se3.sc, horiz = P.side === 't' || P.side === 'b';
-    const dz = (horiz ? z.h : z.w) * K - 0.1, bz = Math.min(Math.max(1.3, dz - 0.4), dz - 0.3), d = Math.max(0.5, bz - 0.62) / K;
+    const dz = (horiz ? z.h : z.w) * K - 0.1, bz = Math.min(1.6, dz - 0.3), d = Math.max(0.5, bz - 0.62) / K;
     return { t: [x, z.y + 10 + d], b: [x, z.y + z.h - 10 - d], l: [z.x + 10 + d, y], r: [z.x + z.w - 10 - d, y] }[P.side];
 }
 const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
@@ -23910,7 +23913,7 @@ function se3Build() {
         const pan = new T.Mesh(new T.PlaneGeometry(L, SH), new T.MeshBasicMaterial({ map: _se3.ledTex })); pan.position.set(0, y0s + SH / 2, 0.052); scr.add(pan);
         [-1, 1].forEach(sg => { const leg = new T.Mesh(new T.BoxGeometry(0.08, y0s, 0.3), Mt('#111214')); leg.position.set(sg * L * 0.35, y0s / 2, 0); scr.add(leg); });
         // 긴 바 책상: 구역 안쪽 끝 (LED 화면 - 의자 - 바 순서)
-        const dz = (horiz ? pano.h : pano.w) * K - 0.1, bz = Math.min(Math.max(1.3, dz - 0.4), dz - 0.3), LB = L * 0.85; // 바는 구역 안에
+        const dz = (horiz ? pano.h : pano.w) * K - 0.1, bz = Math.min(1.6, dz - 0.3), LB = L * 0.85; // 바: LED에서 1.6m (사이에 의자 자리), 구역 안에
         const bar = new T.Group(); bar.position.set(0, 0, bz); scr.add(bar);
         const part = (w, h, d, y, c, r = 0.75) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), Mt(c, { roughness: r })); m.position.y = y; m.castShadow = m.receiveShadow = true; bar.add(m); };
         part(LB - 0.06, 0.08, 0.5, 0.04, '#4a4640');
