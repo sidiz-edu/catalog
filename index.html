@@ -23477,6 +23477,23 @@ function se3Model(key, cb) {
     _se3.loader.load('assets/3d/' + key + '.glb', g => { g.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); M[key] = g.scene; _se3.loading[key].forEach(f => f(g.scene)); delete _se3.loading[key]; },
         undefined, () => { M[key] = null; _se3.loading[key].forEach(f => f(null)); delete _se3.loading[key]; });
 }
+// 책상 위 태블릿 (스탠드 + 화면에 제품 이름)
+function se3Tablet(name, x, y, z) {
+    const T = _se3.THREE, g = new T.Group(); g.position.set(x, y, z);
+    const key = 'tab:' + name; _se3.tex ||= {};
+    if (!_se3.tex[key]) { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 176; const c = cv.getContext('2d');
+        const gr = c.createLinearGradient(0, 0, 0, 176); gr.addColorStop(0, '#1d2433'); gr.addColorStop(1, '#3b4a66'); c.fillStyle = gr; c.fillRect(0, 0, 256, 176);
+        c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${name.length > 8 ? 30 : 44}px Outfit, sans-serif`; c.fillText(name || 'SIDIZ', 128, 80);
+        c.font = '500 16px Outfit, sans-serif'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText(name ? 'SIDIZ' : 'Sitting Guide', 128, 130);
+        _se3.tex[key] = new T.CanvasTexture(cv); _se3.tex[key].colorSpace = T.SRGBColorSpace; }
+    const metal = new T.MeshStandardMaterial({ color: '#b9bcc0', metalness: 0.6, roughness: 0.35 });
+    const base = new T.Mesh(new T.CylinderGeometry(0.05, 0.055, 0.012, 20), metal); base.position.y = 0.006; g.add(base);
+    const pole = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.16, 10), metal); pole.position.y = 0.09; g.add(pole);
+    const head = new T.Group(); head.position.set(0, 0.2, 0); head.rotation.x = -0.35; g.add(head);
+    const body = new T.Mesh(new T.BoxGeometry(0.26, 0.18, 0.012), new T.MeshStandardMaterial({ color: '#2a2b2e', roughness: 0.4 })); body.castShadow = true; head.add(body);
+    const scr = new T.Mesh(new T.PlaneGeometry(0.24, 0.16), new T.MeshBasicMaterial({ map: _se3.tex[key] })); scr.position.z = 0.0065; head.add(scr);
+    return g;
+}
 function se3TriGeo(z) {
     const T = _se3.THREE, K = 0.01, t = se3TriPts(z), I = se3Inc(t), r = se3InR(t), tw = se3TriW(z), rc = r * 0.45, C = [];
     for (let i = 0; i < 3; i++) { const a = t[(i + 2) % 3], b = t[i], c = t[(i + 1) % 3], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]);
@@ -23567,8 +23584,10 @@ function se3Build() {
         const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf;
         for (let i = 0; i < gc; i++) for (let j = 0; j < gf; j++) {
             const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, th = _se3.faceOf(x, y, z), dd = Math.min(70, Math.min(cw, ch) * 0.35);
+            const cx0 = z.x + i * cw, cy0 = z.y + GH + j * ch, inCell = _layoutDisplays.filter(d => d.pos_x != null && d.zone_id === z.id && d.pos_x >= cx0 && d.pos_x < cx0 + cw && d.pos_y >= cy0 && d.pos_y < cy0 + ch);
+            const tabName = inCell.length ? seEnName((SE_PRODUCTS.find(p => p.id === inCell[0].product_id) || { name: inCell[0].product_id }).name || '') : '';
             se3Model('desk1', m => { if (!m || _se3.root !== root) return; const o = m.clone();
-                o.position.set((x + Math.sin(th) * dd) * K, 0, (y + Math.cos(th) * dd) * K); o.rotation.y = th + Math.PI; root.add(o); se3Draw(); });
+                o.position.set((x + Math.sin(th) * dd) * K, 0, (y + Math.cos(th) * dd) * K); o.rotation.y = th + Math.PI; o.add(se3Tablet(tabName, 0.28, 0.74, -0.12)); root.add(o); se3Draw(); });
         }
     });
     const prevPhoto = _lPhoto; _lPhoto = true;
