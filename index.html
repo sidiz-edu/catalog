@@ -14861,44 +14861,71 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
             </div>
         </div>
         <div id="seTabLayout" style="display:none; flex:1; min-height:0; flex-direction:column; gap:10px; margin:-28px -32px; padding:14px 16px;">
-            <!-- 팔레트 + 저장/초기화 -->
-            <div id="seZoneModeControls" style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-                <div id="seZonePalette" style="display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding-bottom:2px;scrollbar-width:thin;"></div>
-                <div id="seZoneCard" style="display:none;"></div>
-                <div id="seLayoutTools" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                    <div style="display:inline-flex;border:1px solid #003EFF;border-radius:6px;overflow:hidden;">
-                        <button id="seSeg2D" onclick="if(_l3D) seToggle3D()" style="padding:3px 12px;font-size:0.76rem;border:none;cursor:pointer;font-weight:700;">▦ 평면</button>
-                        <button id="seSeg3D" onclick="if(!_l3D) seToggle3D()" style="padding:3px 12px;font-size:0.76rem;border:none;cursor:pointer;font-weight:700;">🧊 입체</button></div>
-                    <button id="sePickBtn" onclick="sePickOpen()" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;border-color:#003EFF;background:#fff;color:#003EFF;font-weight:700;">＋ 전시품 놓기</button>
-                    <button onclick="seAutoPlaceAll()" title="구역마다 칸에 맞춰 전시품을 다시 정렬" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">자동 정렬</button>
-                    <button onclick="seUndo()" title="되돌리기 (Ctrl+Z) — 되돌린 내용도 자동 저장" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">↩ 되돌리기</button>
-                    <span style="width:1px;height:18px;background:var(--se-border);"></span>
-                    <button onclick="seZoomToFit()" title="전체가 보이게 맞춤" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">⊡ 전체보기</button>
-                    <div style="display:flex;align-items:center;border:1px solid var(--se-border);border-radius:5px;overflow:hidden;background:var(--se-raised);">
-                        <button onclick="seZoomStep(1/1.25)" title="축소" style="padding:2px 7px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">－</button>
-                        <span id="seZoomLabel" style="min-width:38px;text-align:center;font-size:0.72rem;color:var(--se-muted);pointer-events:none;">100%</span>
-                        <button onclick="seZoomStep(1.25)" title="확대" style="padding:2px 7px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">＋</button></div>
-                    <button id="sePanBtn" onclick="seTogglePan()" title="왼쪽 드래그로 화면 이동" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">🖐 이동</button>
-                    <button onclick="seRotateLayout()" title="보는 방향 90° 회전" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">↻ 회전</button>
-                    <span class="se-2d-only" style="display:inline-flex;gap:6px;align-items:center;">
-                        <button id="seSnapBtn" onclick="seToggleSnap()" title="놓을 때 20cm 간격에 맞춤" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">칸 맞춤 끔</button>
-                        <button id="sePhotoBtn" onclick="seTogglePhoto()" title="전시품을 사진/글자로 보기" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">🔤 글자로 보기</button></span>
-                    <button id="seBigBtn" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">⛶ 크게 보기</button>
-                    <span style="flex:1"></span>
-                    <span id="seSaveState" title="배치도는 바꾸는 즉시 자동 저장됩니다" style="font-size:0.72rem;color:#047857;white-space:nowrap;">✓ 자동 저장</span>
-                    <div style="position:relative;">
-                        <button onclick="const m=document.getElementById('seMoreMenu');m.style.display=m.style.display==='block'?'none':'block'" title="더 보기" style="padding:3px 9px;font-size:0.74rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:var(--se-raised);color:var(--se-text);white-space:nowrap;">⋯</button>
-                        <div id="seMoreMenu" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.15);padding:6px;min-width:180px;" onclick="this.style.display='none'">
+            <div id="seLayoutNotice" style="display:none;"></div>
+            <!-- 캔버스 + 왼쪽 메뉴 + 사이드 패널 -->
+            <style>
+                #seSideMenu { order:-2; width:196px; flex-shrink:0; display:flex; flex-direction:column; background:var(--se-surface); border:1px solid var(--se-border); border-radius:6px; overflow:hidden; font-family:'Outfit',sans-serif; }
+                #seSideMenu .sm-scroll { flex:1; min-height:0; overflow-y:auto; padding:10px 10px 6px; scrollbar-width:thin; }
+                #seSideMenu .sm-t { font-size:0.62rem; letter-spacing:0.14em; color:var(--se-muted); font-weight:700; margin:12px 2px 6px; text-transform:uppercase; }
+                #seSideMenu .sm-t:first-child { margin-top:0; }
+                #seSideMenu .sm-b { display:flex; align-items:center; gap:8px; width:100%; padding:6px 9px; margin-bottom:4px; font-size:0.78rem; text-align:left; border:1px solid var(--se-border); border-radius:6px; background:#fff; color:var(--se-text); cursor:pointer; white-space:nowrap; }
+                #seSideMenu .sm-b:hover { border-color:#94A3B8; background:#F8FAFC; }
+                #seSideMenu .sm-b .ic { width:16px; text-align:center; flex-shrink:0; }
+                #seSideMenu .sm-row { display:flex; gap:4px; }
+                #seSideMenu .sm-row .sm-b { justify-content:center; padding:6px 4px; }
+                #seSideMenu .sm-main { background:#003EFF; border-color:#003EFF; color:#fff; font-weight:700; justify-content:center; padding:8px 9px; }
+                #seSideMenu .sm-main:hover { background:#0033D6; border-color:#0033D6; }
+                #seZonePalette .zp { display:flex; align-items:center; gap:8px; width:100%; padding:5px 8px; margin-bottom:2px; font-size:0.78rem; border:1px solid transparent; border-radius:6px; background:none; cursor:pointer; text-align:left; color:#334155; }
+                #seZonePalette .zp:hover { background:#F1F5F9; }
+                #seZonePalette .zp .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+                #seZonePalette .zp .lb { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+                #seZonePalette .zp .ct { font-size:0.68rem; padding:0 6px; border-radius:999px; background:#E2E8F0; color:#475569; font-weight:700; }
+                #seZoneCard { position:absolute; left:206px; top:0; width:310px; z-index:25; }
+                @media (max-width: 900px) { #seLayoutBody { flex-direction: column; } #seLayoutBody > #seZoneAssignPanel { width: auto !important; max-height: 260px; order: 1 !important; } #seSideMenu { width:auto; max-height:240px; order:0; } #seZoneCard { left:0; top:auto; } #seLayoutCanvasWrap { min-height: 380px; } }
+            </style>
+            <div id="seLayoutBody" style="flex:1; min-height:0; display:flex; gap:12px; position:relative;">
+                <div id="seSideMenu">
+                    <div class="sm-scroll">
+                        <div class="sm-t">보기</div>
+                        <div style="display:flex;border:1px solid #003EFF;border-radius:6px;overflow:hidden;margin-bottom:4px;">
+                            <button id="seSeg2D" onclick="if(_l3D) seToggle3D()" style="flex:1;padding:6px 0;font-size:0.78rem;border:none;cursor:pointer;font-weight:700;">▦ 평면</button>
+                            <button id="seSeg3D" onclick="if(!_l3D) seToggle3D()" style="flex:1;padding:6px 0;font-size:0.78rem;border:none;cursor:pointer;font-weight:700;">🧊 입체</button></div>
+                        <button id="seBigBtn" class="sm-b" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)"><span class="ic">⛶</span>크게 보기</button>
+
+                        <div class="sm-t">전시품</div>
+                        <button id="sePickBtn" class="sm-b sm-main" onclick="sePickOpen()">＋ 전시품 놓기</button>
+                        <div class="sm-row">
+                            <button class="sm-b" onclick="seAutoPlaceAll()" title="구역마다 칸에 맞춰 전시품을 다시 정렬">자동 정렬</button>
+                            <button class="sm-b" onclick="seUndo()" title="되돌리기 (Ctrl+Z) — 되돌린 내용도 자동 저장">↩ 되돌리기</button></div>
+
+
+                        <div class="sm-t">화면</div>
+                        <div style="display:flex;align-items:center;border:1px solid var(--se-border);border-radius:6px;overflow:hidden;background:#fff;margin-bottom:4px;">
+                            <button onclick="seZoomStep(1/1.25)" title="축소" style="padding:4px 10px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">－</button>
+                            <span id="seZoomLabel" style="flex:1;text-align:center;font-size:0.74rem;color:var(--se-muted);pointer-events:none;">100%</span>
+                            <button onclick="seZoomStep(1.25)" title="확대" style="padding:4px 10px;font-size:1rem;border:none;background:transparent;cursor:pointer;color:var(--se-text);line-height:1;">＋</button></div>
+                        <div class="sm-row">
+                            <button class="sm-b" onclick="seZoomToFit()" title="전체가 보이게 맞춤">⊡ 전체</button>
+                            <button id="sePanBtn" class="sm-b" onclick="seTogglePan()" title="왼쪽 드래그로 화면 이동">🖐 이동</button>
+                            <button class="sm-b" onclick="seRotateLayout()" title="보는 방향 90° 회전">↻ 회전</button></div>
+                        <div class="se-2d-only" style="display:flex;flex-direction:column;">
+                            <button id="seSnapBtn" class="sm-b" onclick="seToggleSnap()" title="놓을 때 20cm 간격에 맞춤">칸 맞춤 끔</button>
+                            <button id="sePhotoBtn" class="sm-b" onclick="seTogglePhoto()" title="전시품을 사진/글자로 보기">🔤 글자로 보기</button></div>
+
+                        <div class="sm-t">구역 · 가구 <span style="font-weight:400;letter-spacing:0;text-transform:none">— 눌러서 그리기·선택</span></div>
+                        <div id="seZonePalette"></div>
+                    </div>
+                    <div style="border-top:1px solid var(--se-border);padding:8px 10px;display:flex;align-items:center;gap:6px;position:relative;background:#FAFBFC;">
+                        <span id="seSaveState" title="배치도는 바꾸는 즉시 자동 저장됩니다" style="flex:1;font-size:0.72rem;color:#047857;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✓ 자동 저장</span>
+                        <button onclick="const m=document.getElementById('seMoreMenu');m.style.display=m.style.display==='block'?'none':'block'" title="더 보기" style="padding:2px 9px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:#fff;">⋯</button>
+                        <div id="seMoreMenu" style="display:none;position:absolute;left:6px;bottom:calc(100% + 4px);z-index:30;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.15);padding:6px;min-width:180px;" onclick="this.style.display='none'">
                             <button onclick="seLayoutSave()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">💾 지금 전부 다시 저장</button>
                             <button onclick="seShowSpaceOverview()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;">🗺 구역 한눈에 보기</button>
                             <div style="height:1px;background:#E2E8F0;margin:4px 0;"></div>
-                            <button onclick="seLayoutClear()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;color:#DC2626;">🗑 구역 전체 지우기</button></div></div>
+                            <button onclick="seLayoutClear()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;color:#DC2626;">🗑 구역 전체 지우기</button></div>
+                    </div>
                 </div>
-                <div id="seLayoutNotice" style="display:none;"></div>
-            </div>
-            <!-- 캔버스 + 사이드 패널 -->
-            <style>@media (max-width: 900px) { #seLayoutBody { flex-direction: column; } #seLayoutBody > #seZoneAssignPanel { width: auto !important; max-height: 260px; order: 1 !important; } #seLayoutCanvasWrap { min-height: 380px; } }</style>
-            <div id="seLayoutBody" style="flex:1; min-height:0; display:flex; gap:12px;">
+                <div id="seZoneCard" style="display:none;"></div>
                 <div id="seLayoutCanvasWrap" style="flex:1; position:relative; background:#f0f2ff; border:1px solid rgba(13,59,255,0.12); border-radius:4px; overflow:hidden;">
                     <canvas id="seLayoutCanvas" style="display:block; width:100%; height:100%;"></canvas>
                 </div>
@@ -24748,14 +24775,13 @@ let _lCardType = null; // 펼친 구역 카드
 function seLayoutRefreshPalette() {
     const pal = document.getElementById('seZonePalette'), desc = document.getElementById('seZoneDesc');
     if (!pal) return;
-    const chip = zt => {
+    const chip = zt => { // 세로 목록: 색 점 · 이름 · 개수(놓은 것)
         const n = _layoutZones.filter(z => z.type === zt.type).length, open = _lCardType === zt.type;
-        return `<button onclick="seZoneCardOpen('${zt.type}')" title="${zt.desc.replace(/"/g, '&quot;')}" style="flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;font-size:11.5px;line-height:1.4;border-radius:999px;cursor:pointer;white-space:nowrap;
-            border:1px solid ${open ? zt.color : n ? '#CBD5E1' : '#E2E8F0'};background:${open ? zt.color : n ? '#F1F5F9' : '#fff'};color:${open ? '#fff' : n ? '#334155' : '#64748B'};font-weight:${n ? 600 : 400};">
-            <span style="width:7px;height:7px;border-radius:50%;background:${open ? '#fff' : zt.color};opacity:${n || open ? 1 : 0.45}"></span>${zt.label}${n > 1 ? ` ${n}` : n ? ' ✓' : ''}</button>`;
+        return `<button class="zp" onclick="seZoneCardOpen('${zt.type}')" title="${zt.desc.replace(/"/g, '&quot;')}" style="${open ? `background:${zt.color};color:#fff;` : n ? 'font-weight:600;' : 'color:#64748B;'}">
+            <span class="dot" style="background:${open ? '#fff' : zt.color};opacity:${n || open ? 1 : 0.4}"></span><span class="lb">${zt.label}</span>${n ? `<span class="ct" style="${open ? 'background:rgba(255,255,255,.25);color:#fff' : ''}">${n > 1 ? n : '✓'}</span>` : ''}</button>`;
     };
     const zs = ZONE_TYPES.filter(z => z.type !== 'info' && !SE_DESK_T(z.type)), fs = ZONE_TYPES.filter(z => SE_DESK_T(z.type));
-    pal.innerHTML = zs.map(chip).join('') + '<span style="flex-shrink:0;width:1px;height:16px;background:#CBD5E1;margin:0 4px"></span><span style="flex-shrink:0;font-size:11px;color:#94A3B8;margin-right:2px">가구</span>' + fs.map(chip).join('');
+    pal.innerHTML = zs.map(chip).join('') + '<div style="font-size:0.66rem;color:#94A3B8;margin:8px 4px 4px;font-weight:700">가구</div>' + fs.map(chip).join('');
     seZoneCardRender();
     if (desc) { desc.textContent = _lDrawArmed ? '✏️ ' + _lActiveType.label + ' 그리는 중 — 평면도 빈 곳을 드래그하세요' : ''; desc.style.display = _lDrawArmed ? '' : 'none'; }
 }
@@ -24769,7 +24795,7 @@ function seZoneCardRender() {
     const rows = list.map(z => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #E2E8F0">
         <span style="flex:1;font-size:12px"><b>${z.label || zt.label}</b> <span style="color:#64748B">${Math.round(z.w)}×${Math.round(z.h)}cm${SE_DESK_T(z.type) ? '' : ` · 전시품 ${cnt(z)}개`}</span></span>
         ${b('✏️', `seRenameZone('${z.id}')`, false)}${b(_lSelected === z ? '선택됨' : '이 구역 선택', `seSelectZone('${z.id}')`, _lSelected !== z)}</div>`).join('');
-    C.style.cssText = `display:block;position:relative;background:#fff;border:1px solid #E2E8F0;border-left:4px solid ${zt.color};border-radius:8px;padding:10px 12px;box-shadow:0 4px 14px rgba(15,23,42,.08);font-size:12px;color:#1F2937;`;
+    C.style.cssText = `display:block;background:#fff;max-height:calc(100% - 10px);overflow-y:auto;border:1px solid #E2E8F0;border-left:4px solid ${zt.color};border-radius:8px;padding:10px 12px;box-shadow:0 12px 32px rgba(15,23,42,.22);font-size:12px;color:#1F2937;`;
     C.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:13px">${zt.label}</b>
             <span style="font-size:11px;padding:1px 7px;border-radius:999px;background:${list.length ? '#ECFDF5' : '#F1F5F9'};color:${list.length ? '#047857' : '#64748B'}">${list.length ? (multi ? list.length + '개 있음' : '배치됨') : '아직 없음'}</span>
             <span style="flex:1"></span><button onclick="seZoneCardOpen(null)" style="border:none;background:none;cursor:pointer;color:#94A3B8;font-size:14px">✕</button></div>
