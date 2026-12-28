@@ -23207,7 +23207,14 @@ function seSeats(t, room = seHostOf(t)) { // [{x, y, th}] — th: 의자가 보�
     return S.filter(ok);
 }
 const seTablesIn = z => seSeatRoom(z) ? _layoutZones.filter(t => SE_SEAT_T(t.type) && seHostOf(t) === z) : [];
-const seSeatsOf = z => seTablesIn(z).flatMap(t => seSeats(t, z));
+const seFit2 = z => !!z && z.type === 'fitting' && z.per === 2 && !seTriFit(z);
+function seFitSeats(z) { // 피팅존 책상 1개에 의자 2개: 칸 가운데에서 책상 긴 방향으로 좌우 ±40cm
+    const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf, o = Math.min(40 / seFitScale(), cw * 0.3), S = [];
+    for (let j = 0; j < gf; j++) for (let i = 0; i < gc; i++) { const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, th = seFaceBase(x, y, z), ax = Math.cos(th), ay = -Math.sin(th);
+        S.push({ x: x - ax * o, y: y - ay * o, th }, { x: x + ax * o, y: y + ay * o, th }); }
+    return S;
+}
+const seSeatsOf = z => seFit2(z) ? seFitSeats(z) : seTablesIn(z).flatMap(t => seSeats(t, z));
 const seNearest = (S, x, y) => S.reduce((b, s) => { const d = Math.hypot(s.x - x, s.y - y); return !b || d < b.d ? { s, d } : b; }, null);
 function seSeatAt(x, y, z) { const n = seNearest(seSeatsOf(z), x, y); return n && n.d <= Math.max(3, 12 / seFitScale()) ? n.s : null; }
 const seSeatFree = (s, skip) => { const r = 25 / seFitScale(); return !_layoutDisplays.some(o => !skip.includes(o) && o.pos_x != null && o.pos_y != null && Math.hypot(o.pos_x - s.x, o.pos_y - s.y) < r); };
@@ -23659,7 +23666,7 @@ function seDrawFurn2D(ctx, z) {
     const rot = (cx, cy, th, fn) => { ctx.save(); const c = Math.cos(th), s = Math.sin(th); ctx.transform(c, -s, s, c, cx, cy); fn(); ctx.restore(); };
     ctx.save(); ctx.lineWidth = lw;
     if (z.type === 'fitting' && !seTriFit(z)) {
-        const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf, W = 120 / sc, D = 65 / sc;
+        const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf, W = (seFit2(z) ? 160 : 120) / sc, D = 65 / sc;
         for (let i = 0; i < gc; i++) for (let j = 0; j < gf; j++) {
             const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, th = seFaceOf(x, y, z), dd = Math.min(65 / sc, Math.min(cw, ch) * 0.35);
             rot(x + Math.sin(th) * dd, y + Math.cos(th) * dd, th, () => {
@@ -23737,6 +23744,9 @@ function sePanoSeat(x, y) {
 const SE3_ANGLED = ['seongsu']; // 파노라마 중심을 향해 비스듬히 배치한 매장 (나머지는 파노라마와 정면으로 일렬)
 function seFaceOf(x, y, z) { // 의자 기본 방향 (각도: 평면도 +y를 0으로, +x쪽이 +90°)
     const st = seSeatAt(x, y, z); if (st) return st.th; // 의자 자리: 테이블을 바라봄
+    return seFaceBase(x, y, z);
+}
+function seFaceBase(x, y, z) {
     if (seTriFit(z)) { const I = se3Inc(se3TriPts(seTriFitZone(z))); return Math.atan2(I[0] - x, I[1] - y); }
     const P = sePanoInfo();
     if (!P) { const F = seFront(); return F ? { b: 0, r: Math.PI / 2, t: Math.PI, l: -Math.PI / 2 }[F.side] : 0; }
@@ -23925,7 +23935,7 @@ function se3Build() {
                     l: [0.12, 0.02, D, X0 - o, 0.01, cz, X0 - o - 0.3, F.cy * K], r: [0.12, 0.02, D, X1 + o, 0.01, cz, X1 + o + 0.3, F.cy * K] }[F.side];
         box(S[0], S[1], S[2], S[3], S[4], S[5], fm, false);
         addLab('매장 앞 (입구)', [S[6], 0, S[7]], "background:#003EFF;color:#fff;font:900 12px 'Outfit',sans-serif;padding:3px 10px;border-radius:4px;");
-    } else addLab('출입문 구역을 놓으면 매장 앞쪽이 표시됩니다', [cx, 0, y1 * K + 0.5], 'color:#94A3B8;font:bold 11px sans-serif;');
+    } else addLab('벽에 출입문을 놓으면 매장 앞쪽이 표시됩니다', [cx, 0, y1 * K + 0.5], 'color:#94A3B8;font:bold 11px sans-serif;');
     const glass = Mt('#7DD3FC', { transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.1 }), frame = Mt('#64748B', { roughness: 0.4, metalness: 0.5 });
     _layoutZones.filter(z => z.type === 'entrance').forEach(z => { // 출입문 표시 (자동문은 유리 미닫이 두 짝)
         const dd = { b: y1 - pad - (z.y + z.h), t: z.y - (y0 + pad), l: z.x - (x0 + pad), r: x1 - pad - (z.x + z.w) }, sd = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0], hz = sd === 't' || sd === 'b';
@@ -24034,7 +24044,7 @@ function se3Build() {
             const cx0 = z.x + i * cw, cy0 = z.y + GH + j * ch, inCell = _layoutDisplays.filter(d => d.pos_x != null && d.zone_id === z.id && d.pos_x >= cx0 && d.pos_x < cx0 + cw && d.pos_y >= cy0 && d.pos_y < cy0 + ch);
             const tabName = inCell.length ? seEnName((SE_PRODUCTS.find(p => p.id === inCell[0].product_id) || { name: inCell[0].product_id }).name || '') : '';
             se3Model('desk1', m => { if (!m || _se3.root !== root) return; const o = m.clone();
-                o.position.set((x + Math.sin(th) * dd) * K, 0, (y + Math.cos(th) * dd) * K); o.rotation.y = th + Math.PI; o.add(se3Tablet(tabName, 0, 0.74, -0.12), se3DeskKit(0.74)); if (!SE3_NO_LAMP.includes(_layoutStore)) o.add(se3Lamp(0.36, 0.74, -0.22)); root.add(o); se3Draw(); });
+                o.position.set((x + Math.sin(th) * dd) * K, 0, (y + Math.cos(th) * dd) * K); o.rotation.y = th + Math.PI; if (seFit2(z)) o.children.forEach(c => c.scale.x *= 160 / 120); o.add(se3Tablet(tabName, 0, 0.74, -0.12), se3DeskKit(0.74)); if (!SE3_NO_LAMP.includes(_layoutStore)) o.add(se3Lamp(0.36, 0.74, -0.22)); root.add(o); se3Draw(); });
         }
     });
     const prevPhoto = _lPhoto; _lPhoto = true;
@@ -24217,7 +24227,7 @@ function se3Draw() {
         const ppm = h * cam.zoom / (cam.top - cam.bottom), showTag = ppm > 55, zl = document.getElementById('seZoomLabel'); if (zl) zl.textContent = Math.round(cam.zoom / (_se3.fitZoom || 1) * 100) + '%';
         (_se3.labels || []).forEach(({ e, p, tag }) => { if (tag) { e.style.display = showTag ? '' : 'none'; if (!showTag) return; } const q = p.clone().project(cam); e.style.left = (q.x + 1) / 2 * w + 'px'; e.style.top = (1 - q.y) / 2 * h + 'px'; }); });
 }
-const seFlagStr = z => (z.auto ? ';a' : '') + (z.main ? ';m' : '') + (z.seats != null ? ';n=' + z.seats : '') + (z.zr ? ';zr=' + Math.round(z.zr) : ''); // 출입문: 자동문 · 주 출입문
+const seFlagStr = z => (z.auto ? ';a' : '') + (z.main ? ';m' : '') + (z.seats != null ? ';n=' + z.seats : '') + (z.zr ? ';zr=' + Math.round(z.zr) : '') + (z.per === 2 ? ';p2' : ''); // 출입문: 자동문 · 주 출입문
 const seShelfStr = z => z.shelf && z.shelf.c > 0 && z.shelf.t > 0 ? `;s=${z.shelf.c},${z.shelf.t},${z.shelf.h || 110}${z.shelf.r ? ',' + z.shelf.r : ''}` : '';
 // 선반 놓인 모양: 구역 가운데를 중심으로 r도 돌림, 구역 안에 들어가는 최대 길이
 function seShelfGeom(z) {
@@ -24805,6 +24815,16 @@ function seSaveVirtualItemPos(vItem) {
 const _seSaveQ = {};
 function seSaveErr(r) { if (r && r.error) { console.warn('배치 저장 실패', r.error); _layoutDirty = true; } }
 
+function seFitPer(id, n) {
+    const z = _layoutZones.find(q => q.id === id); if (!z || (z.per || 1) === n) return; sePushUndo();
+    const items = _layoutDisplays.filter(d => d.pos_x != null ? _lZoneOf(d) === z : d.zone_id === z.id);
+    if (n === 2) z.per = 2; else delete z.per; _layoutDirty = true;
+    items.forEach(d => { d.pos_x = d.pos_y = null; }); // 칸·자리 다시 채움
+    if (n === 2) seFillSeats(z, items); else items.forEach((d, i) => { const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3);
+        const sp = seSnapToCell(z.x + (i % gc + 0.5) * z.w / gc, z.y + GH + ((Math.floor(i / gc) % gf) + 0.5) * (z.h - GH) / gf, z); d.pos_x = Math.round(sp.cx); d.pos_y = Math.round(sp.cy); seSaveVirtualItemPos(d); });
+    seLog(`피팅존 책상당 의자 ${n}개: ${seZName(z)}`); seRenderAssignPanel(z); seRedraw();
+    const cap = (z.grid_cols || 3) * (z.grid_floors || 1) * n; if (items.length > cap) seLayoutToast(`의자 ${items.length}개 > 자리 ${cap}개 — 행·열을 늘려 주세요`);
+}
 function seSnapToCell(px, py, zone) {
     const gc = zone.grid_cols || 3, gf = zone.grid_floors || 1;
     const GH = 40, cellW = zone.w / gc, cellH = (zone.h - GH) / gf;
@@ -25127,7 +25147,7 @@ function seLayoutDraw() {
             const tw = _lCtx.measureText(P[2]).width + fs;
             _lCtx.fillStyle = '#003EFF'; _lCtx.fillRect(P[0] - tw / 2, P[1] - fs * 0.8, tw, fs * 1.6);
             _lCtx.fillStyle = '#fff'; _lCtx.fillText(P[2], P[0], P[1]);
-        } else { _lCtx.fillStyle = '#94A3B8'; _lCtx.fillText('출입문 구역을 놓으면 매장 앞쪽이 표시됩니다', (x0 + x1) / 2, y1 + pad + fs * 1.2); }
+        } else { _lCtx.fillStyle = '#94A3B8'; _lCtx.fillText('벽에 출입문을 놓으면 매장 앞쪽이 표시됩니다', (x0 + x1) / 2, y1 + pad + fs * 1.2); }
         _lCtx.restore();
     }
     // dot grid
@@ -25496,14 +25516,14 @@ async function seLayoutLoadStore() {
             if (mk) { d.zone_type = mk[1]; d.zone_name = d.zone_name.slice(mk[0].length); }
             let shelf = null; const sg = /;s=(\d+),(\d+),(\d+)(?:,(\d+))?$/.exec(d.grid_type || ''), sn = /^\[s=(\d+),(\d+),(\d+)(?:,(\d+))?\] /.exec(d.zone_name || '');
             if (sg) { shelf = sg; d.grid_type = d.grid_type.slice(0, sg.index); } else if (sn) { shelf = sn; d.zone_name = d.zone_name.slice(sn[0].length); }
-            const fl = { a: /;a(?=;|$)/.test(d.grid_type || ''), m: /;m(?=;|$)/.test(d.grid_type || ''), n: /;n=(\d+)(?=;|$)/.exec(d.grid_type || ''), r: /;zr=(-?\d+)(?=;|$)/.exec(d.grid_type || '') }; d.grid_type = (d.grid_type || '').replace(/;[am](?=;|$)/g, '').replace(/;n=\d+(?=;|$)/, '').replace(/;zr=-?\d+(?=;|$)/, '');
+            const fl = { a: /;a(?=;|$)/.test(d.grid_type || ''), m: /;m(?=;|$)/.test(d.grid_type || ''), n: /;n=(\d+)(?=;|$)/.exec(d.grid_type || ''), r: /;zr=(-?\d+)(?=;|$)/.exec(d.grid_type || ''), p: /;p2(?=;|$)/.test(d.grid_type || '') }; d.grid_type = (d.grid_type || '').replace(/;p2(?=;|$)/, '').replace(/;[am](?=;|$)/g, '').replace(/;n=\d+(?=;|$)/, '').replace(/;zr=-?\d+(?=;|$)/, '');
             const zt = ZONE_TYPES.find(t => t.type === d.zone_type) || ZONE_TYPES.find(t => t.type === 'custom');
             const rawLabel = d.zone_name === '포커스존' ? '포커스존 (VP 존)' : d.zone_name;
             return { id: d.id, type: d.zone_type, label: rawLabel, color: zt.color,
                 x: d.x, y: d.y, w: d.w, h: d.h,
                 grid_cols: d.grid_cols || 3, grid_floors: d.grid_floors || 1,
                 grid_type: d.grid_type || 'grid', height_cm: d.height_cm ?? null,
-                shelf: shelf ? { c: +shelf[1], t: +shelf[2], h: +shelf[3], r: +(shelf[4] || 0) } : null, ...(fl.a ? { auto: true } : {}), ...(fl.m ? { main: true } : {}), ...(fl.n ? { seats: +fl.n[1] } : {}), ...(fl.r && +fl.r[1] ? { zr: +fl.r[1] } : {}) };
+                shelf: shelf ? { c: +shelf[1], t: +shelf[2], h: +shelf[3], r: +(shelf[4] || 0) } : null, ...(fl.a ? { auto: true } : {}), ...(fl.m ? { main: true } : {}), ...(fl.n ? { seats: +fl.n[1] } : {}), ...(fl.r && +fl.r[1] ? { zr: +fl.r[1] } : {}), ...(fl.p ? { per: 2 } : {}) };
         });
         _layoutZones.sort((a, b) => SE_DESK_T(a.type) - SE_DESK_T(b.type)); // 가구는 구역 위에 그림
         _lHasHeight = zonesRes.data.length > 0 && 'height_cm' in zonesRes.data[0];
@@ -25593,6 +25613,9 @@ function seRenderAssignPanel(zone) {
                     ${T === 'table_hex' ? `지름 <input type="number" min="60" max="600" step="10" value="${seRealCm(Math.min(zone.w, zone.h))}" onchange="seTableSize('${zone.id}','d',this.value)" style="width:58px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> cm`
                     : `폭 <input type="number" min="30" max="600" step="10" value="${seRealCm(zone.w)}" onchange="seTableSize('${zone.id}','w',this.value)" style="width:54px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> × 깊이 <input type="number" min="30" max="600" step="10" value="${seRealCm(zone.h)}" onchange="seTableSize('${zone.id}','h',this.value)" style="width:54px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> cm`}</div>
                     <div style="font-size:0.68rem;color:var(--se-muted);margin-bottom:6px">${T === 'table_hex' ? '삼각 테이블 6개 · 한 변 ' + Math.round(seRealCm(Math.min(zone.w, zone.h)) / 2) + 'cm' : '높이 72cm (추정)'}</div>` : ''}
+                ${T === 'fitting' && !seTriFit(zone) ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:0.72rem;color:var(--se-muted)">책상 1개에 의자
+                    ${[1, 2].map(n => `<button onclick="seFitPer('${zone.id}',${n})" style="${btn};${(zone.per || 1) === n ? 'background:#003EFF;color:#fff;border-color:#003EFF' : ''}">${n}개</button>`).join('')}
+                    <span style="font-size:0.66rem">· 책상 ${(zone.grid_cols || 3) * (zone.grid_floors || 1)}개 = 행×열</span></div>` : ''}
                 ${T === 'locker' ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
                     <span style="font-size:0.72rem;color:var(--se-muted);">열</span>
                     <button style="${btn}" onclick="seLockerSet('${zone.id}','c',-1)">−</button><b style="min-width:18px;text-align:center">${zone.grid_cols || 5}</b><button style="${btn}" onclick="seLockerSet('${zone.id}','c',1)">+</button>
