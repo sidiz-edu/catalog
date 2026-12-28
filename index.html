@@ -24067,6 +24067,10 @@ function se3Build() {
 const SE3_FAB = ['fabric', 'leather', 'mesh', 'seat', 'body'], SE3_SHELL = ['shell'], SE3_FRM = ['frame', 'base'];
 const SE3_FHEX = { w: '#E9E9E6', b: '#1F1F21', g: '#8C8E90' }, SE3_FNAME = { w: '화이트', b: '블랙', g: '그레이' };
 const SE3_PAL = [['블랙', '#262628'], ['차콜', '#4a4a4a'], ['그레이', '#8c8c8c'], ['라이트그레이', '#c8c4be'], ['웜그레이', '#b5afa8'], ['아이보리', '#f0ece0'], ['샌드베이지', '#d4c4a0'], ['딥그린', '#2e4039'], ['블루', '#4a70a8'], ['네이비', '#1a2a4a'], ['코랄', '#e87b6a'], ['레드', '#9a2a2a']];
+// 전시품 색 매칭 전용: 판매 목록에서 빠진 색 (고객 화면에는 안 나옴)
+const SE_EXTRA_COLORS = {
+    ringo2: [{ name: '베이지그레이', code: '#d9d6cf', sku: 'S51ACF1VG-A441BW' }], // A441BW, 공식몰 A441B 사진 색
+};
 let _seColIdx = null;
 // 제품별 색상표: productSpecGroups + productColors/productSkus. 색상코드는 제품(pid) 안에서만 찾는다
 function seColIdx() {
@@ -24081,6 +24085,7 @@ function seColIdx() {
     Object.entries(typeof productColors !== 'undefined' ? productColors : {}).forEach(([pid, cs]) => {
         const sk = (typeof productSkus !== 'undefined' && productSkus[pid]) || [], ok = sk.length === cs.length; // 개수가 다르면 순서 대응이 불확실 → 색상만
         cs.forEach((c, i) => add(pid, c.name, c.code, ok ? sk[i] : null)); });
+    Object.entries(SE_EXTRA_COLORS).forEach(([pid, cs]) => cs.forEach(c => add(pid, c.name, c.code, c.sku)));
     return (_seColIdx = { P, G });
 }
 const seColList = pid => { const { P } = seColIdx(); return (P[pid] || P[se3Key(pid)] || { list: [] }).list; };
