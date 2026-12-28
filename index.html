@@ -23690,7 +23690,7 @@ function seDrawFurn2D(ctx, z) {
         for (let k = 1; k < S.c; k++) { const xx = -L / 2 + k * L / S.c; ctx.beginPath(); ctx.moveTo(xx, -hh / 2); ctx.lineTo(xx, hh / 2); ctx.stroke(); }
         ctx.restore();
         ctx.fillStyle = '#475569'; ctx.font = `700 ${Math.max(9, 10 / _lScale)}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-        ctx.fillText(`선반 ${S.c}열×${S.gf}단`, z.x + z.w - 4, z.y + z.h - 3);
+        ctx.fillText(`선반 ${S.c}개×${S.gf}층`, z.x + z.w - 4, z.y + z.h - 3);
     }
     ctx.restore();
 }
@@ -23703,7 +23703,7 @@ function seDrawDesk2D(ctx, z) {
             ctx.fillStyle = '#FFFFFF'; ctx.fillRect(...r); ctx.strokeRect(...r); }
         ctx.strokeStyle = '#1F2937'; ctx.lineWidth = lw; ctx.beginPath(); // 문 쪽 굵게
         ({ b: () => { ctx.moveTo(z.x, z.y + z.h); ctx.lineTo(z.x + z.w, z.y + z.h); }, t: () => { ctx.moveTo(z.x, z.y); ctx.lineTo(z.x + z.w, z.y); }, r: () => { ctx.moveTo(z.x + z.w, z.y); ctx.lineTo(z.x + z.w, z.y + z.h); }, l: () => { ctx.moveTo(z.x, z.y); ctx.lineTo(z.x, z.y + z.h); } })[f](); ctx.stroke();
-        const fs = Math.max(9, 11 / _lScale), tx = `${c}열×${z.grid_floors || 3}단`, o = fs * 0.95; // 열·단 표시: 문 앞쪽
+        const fs = Math.max(9, 11 / _lScale), tx = `${c}칸×${z.grid_floors || 3}단`, o = fs * 0.95; // 열·단 표시: 문 앞쪽
         ctx.translate(f === 'l' ? z.x - o : f === 'r' ? z.x + z.w + o : z.x + z.w / 2, f === 't' ? z.y - o : f === 'b' ? z.y + z.h + o : z.y + z.h / 2); if (vert) ctx.rotate(-Math.PI / 2);
         ctx.font = `700 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const tw = ctx.measureText(tx).width + fs * 0.8;
         ctx.fillStyle = '#475569'; ctx.fillRect(-tw / 2, -fs * 0.7, tw, fs * 1.4); ctx.fillStyle = '#FFFFFF'; ctx.fillText(tx, 0, 0);
@@ -23992,7 +23992,7 @@ function se3Build() {
         if (h > 0) { const t = 0.04, m = z.type === 'storage' ? stoM : wallM;
             [[w, h, t, zx, h / 2, z.y * K], [w, h, t, zx, h / 2, (z.y + z.h) * K], [t, h, d, z.x * K, h / 2, zz], [t, h, d, (z.x + z.w) * K, h / 2, zz]].forEach(a => box(...a, m, false)); }
         const cnt = _layoutDisplays.filter(dd => dd.zone_id === z.id && dd._idx === 0).reduce((t, dd) => t + (dd.quantity || 1), 0);
-        addLab(z.label + (cnt ? ` (${cnt}EA)` : '') + (se3IsTier(z) ? ` · 선반 ${se3Tier(z).c}열×${se3Tier(z).gf}단` : ''), [z.x * K + Math.min(w / 2, 0.9), (se3IsTier(z) ? se3Tier(z).gf * se3Tier(z).ls : h) + 0.18, z.y * K + 0.1],
+        addLab(z.label + (cnt ? ` (${cnt}EA)` : '') + (se3IsTier(z) ? ` · 선반 ${se3Tier(z).c}개×${se3Tier(z).gf}층` : ''), [z.x * K + Math.min(w / 2, 0.9), (se3IsTier(z) ? se3Tier(z).gf * se3Tier(z).ls : h) + 0.18, z.y * K + 0.1],
             `background:rgba(255,255,255,.92);padding:2px 8px;border-radius:4px;font:900 12px 'Outfit',sans-serif;color:${zoneInk(z)};`);
     };
     _layoutZones.forEach(z => { const n0 = root.children.length, l0 = _se3.labels.length; _zoneBuild(z); const a = seZA(z); if (!a) return;
@@ -24265,6 +24265,82 @@ function seShelfGeom(z) {
 // 선반 위 의자 자리: 구역 가로 위치 비율 → 돌린 선반의 길이 방향 위치 (cm)
 function seShelfPt(z, px) { const G = seShelfGeom(z), u = Math.max(0, Math.min(1, (px - z.x) / z.w)), l = (u - 0.5) * G.L;
     return [G.cx + l * Math.cos(G.a), G.cy + l * Math.sin(G.a)]; }
+// ── 배치 방식 패널: 그림으로 보여주기 ──
+const SE_GT_ICON = {
+    grid: '<svg viewBox="0 0 40 28" width="40" height="28"><rect x="1" y="1" width="38" height="26" rx="2" fill="#EEF2FF" stroke="currentColor"/>' +
+        [0, 1, 2].map(i => [0, 1].map(j => `<circle cx="${8 + i * 12}" cy="${8 + j * 12}" r="3.2" fill="currentColor"/>`).join('')).join('') + '</svg>',
+    tier: '<svg viewBox="0 0 40 28" width="40" height="28"><rect x="3" y="1" width="34" height="26" rx="1.5" fill="#EEF2FF" stroke="currentColor"/>' +
+        [9, 18, 27].map(y => `<line x1="3" y1="${y}" x2="37" y2="${y}" stroke="currentColor"/>`).join('') +
+        [0, 1, 2].map(j => [0, 1].map(i => `<rect x="${11 + i * 12}" y="${3 + j * 9}" width="6" height="6" rx="1" fill="currentColor"/>`).join('')).join('') + '</svg>'
+};
+function seGtCard(zone, type) {
+    const on = (zone.grid_type || 'grid') === type, t = type === 'grid' ? ['바닥에 나란히', '위에서 본 모습'] : ['선반에 쌓기', '진열대·벽 선반'];
+    return `<button onclick="seSetGridType('${zone.id}','${type}')" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:8px;
+        border:${on ? '2px solid #003EFF' : '1px solid var(--se-border)'};background:${on ? '#F0F4FF' : 'var(--se-surface)'};color:${on ? '#003EFF' : '#64748B'}">
+        ${SE_GT_ICON[type]}<b style="font-size:0.74rem;color:${on ? '#003EFF' : 'var(--se-text)'}">${t[0]}</b><span style="font-size:0.6rem;color:var(--se-muted)">${t[1]}</span></button>`;
+}
+// 미리보기: 바닥형은 위에서 본 칸, 선반형은 정면에서 본 층
+function seGridPreview(cols, rows, tier, ratio) {
+    const W = 220, H = 74;
+    if (tier) {
+        const fw = Math.min(W - 20, 26 * cols + 16), fx = (W - fw) / 2, lh = (H - 8) / rows; let g = `<rect x="${fx}" y="3" width="${fw}" height="${H - 6}" rx="2" fill="#F8FAFC" stroke="#94A3B8"/>`;
+        for (let j = 0; j < rows; j++) { const y = 3 + (j + 1) * lh; g += `<line x1="${fx}" y1="${y}" x2="${fx + fw}" y2="${y}" stroke="#94A3B8" stroke-width="1.5"/>`;
+            for (let i = 0; i < cols; i++) { const cx = fx + 8 + (i + 0.5) * (fw - 16) / cols, s = Math.min(14, lh - 5, (fw - 16) / cols - 4);
+                g += `<rect x="${cx - s / 2}" y="${y - s - 1}" width="${s}" height="${s}" rx="2" fill="#003EFF" opacity=".75"/>`; }
+            g += `<text x="${fx - 4}" y="${y - lh / 2 + 3}" font-size="9" text-anchor="end" fill="#64748B">${rows - j}층</text>`; }
+        return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${g}</svg>`;
+    }
+    const r = Math.max(0.35, Math.min(2.8, ratio || 1)); let bh = H - 6, bw = bh * r; if (bw > W - 10) { bw = W - 10; bh = bw / r; }
+    const x0 = (W - bw) / 2, y0 = (H - bh) / 2, cw = bw / cols, ch = bh / rows; let g = `<rect x="${x0}" y="${y0}" width="${bw}" height="${bh}" rx="3" fill="#F8FAFC" stroke="#94A3B8"/>`;
+    for (let i = 1; i < cols; i++) g += `<line x1="${x0 + i * cw}" y1="${y0}" x2="${x0 + i * cw}" y2="${y0 + bh}" stroke="#CBD5E1" stroke-dasharray="3 2"/>`;
+    for (let j = 1; j < rows; j++) g += `<line x1="${x0}" y1="${y0 + j * ch}" x2="${x0 + bw}" y2="${y0 + j * ch}" stroke="#CBD5E1" stroke-dasharray="3 2"/>`;
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) g += `<circle cx="${x0 + (i + 0.5) * cw}" cy="${y0 + (j + 0.5) * ch}" r="${Math.min(6, cw * 0.25, ch * 0.25)}" fill="#003EFF" opacity=".75"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${g}</svg>`;
+}
+function seStep(btn, label, val, unit, onMinus, onPlus) {
+    return `<div style="display:flex;align-items:center;gap:5px"><span style="font-size:0.72rem;color:var(--se-muted);min-width:44px">${label}</span>
+        <button style="${btn}" onclick="${onMinus}">−</button><b style="min-width:30px;text-align:center;font-size:0.85rem">${val}<small style="font-weight:400;font-size:0.68rem">${unit}</small></b><button style="${btn}" onclick="${onPlus}">+</button></div>`;
+}
+function seGridBox(zone, btn, showH, noGrid) {
+    const tier = (zone.grid_type || 'grid') === 'tier', cols = zone.grid_cols || 3, rows = zone.grid_floors || 1, id = zone.id;
+    const hInput = (label, extra) => `<div style="display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap">
+        <span style="font-size:0.72rem;color:var(--se-muted)">${label}</span>
+        <input type="number" min="0" max="400" step="10" value="${zone.height_cm ?? ''}" placeholder="${seZoneH({ type: zone.type })}" onchange="seSetZoneHeight('${id}', this.value)"
+            style="width:60px;padding:2px 6px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text);">
+        <span style="font-size:0.72rem;color:var(--se-muted)">cm</span>${extra || ''}${_lHasHeight ? '' : '<span style="font-size:0.65rem;color:#b45309;" title="DB에 높이 칸이 아직 없어 저장되지 않습니다">미저장</span>'}</div>`;
+    if (noGrid) return showH ? hInput('벽 높이 (입체)') : '';
+    const gap = Math.round(seZoneH(zone) / rows);
+    return `<div style="border:1px solid var(--se-border);border-radius:8px;padding:8px;background:var(--se-surface)">
+        ${seGridPreview(cols, rows, tier, zone.w / zone.h)}
+        <div style="text-align:center;font-size:0.72rem;margin:2px 0 7px;color:var(--se-text)">${tier ? `한 층에 <b>${cols}</b>개 × <b>${rows}</b>층` : `가로 <b>${cols}</b>칸 × 세로 <b>${rows}</b>줄`} = 총 <b style="color:#003EFF">${cols * rows}자리</b></div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+            ${seStep(btn, tier ? '한 층에' : '가로', cols, tier ? '개' : '칸', `seAdjustGrid('${id}','cols',-1)`, `seAdjustGrid('${id}','cols',1)`)}
+            ${seStep(btn, tier ? '층 수' : '세로', rows, tier ? '층' : '줄', `seAdjustGrid('${id}','floors',-1)`, `seAdjustGrid('${id}','floors',1)`)}
+        </div>
+        ${showH ? hInput(tier ? '선반 높이' : '벽 높이 (입체)', tier ? `<span style="font-size:0.66rem;color:var(--se-muted)">· 층 간격 약 ${gap}cm</span>` : '') : ''}
+        ${tier ? '<div style="font-size:0.64rem;color:var(--se-muted);margin-top:6px;line-height:1.5">평면도에서는 층이 위아래 줄로 보여요. <b>맨 위 줄 = 맨 위 층</b> · 의자를 놓는 줄로 층이 정해집니다.</div>' : ''}
+    </div>`;
+}
+// 구역 한쪽에 따로 두는 선반 (평소엔 접힘)
+function seShelfAdd(id) { const z = _layoutZones.find(q => q.id === id); if (!z) return; z.shelf = { c: 3, t: 2, h: 110 }; _layoutDirty = true; seRenderAssignPanel(z); seLayoutDraw(); }
+function seShelfDel(id) { const z = _layoutZones.find(q => q.id === id); if (!z) return; z.shelf = null; _layoutDirty = true; seRenderAssignPanel(z); seLayoutDraw(); }
+function seShelfBox(zone, btn) {
+    const S = zone.shelf, id = zone.id;
+    if (!S) return `<button onclick="seShelfAdd('${id}')" style="margin-top:8px;width:100%;padding:6px 0;border:1px dashed var(--se-border);border-radius:8px;background:transparent;cursor:pointer;font-size:0.72rem;color:#64748B">＋ 구역 한쪽에 선반 따로 두기 <span style="font-size:0.62rem">(입체 보기)</span></button>`;
+    return `<div style="margin-top:8px;border:1px solid var(--se-border);border-radius:8px;padding:8px;background:var(--se-surface)">
+        <div style="display:flex;align-items:center;margin-bottom:4px"><b style="font-size:0.74rem;flex:1">따로 둔 선반</b>
+            <button onclick="seShelfDel('${id}')" style="border:none;background:none;cursor:pointer;font-size:0.68rem;color:#DC2626">선반 없애기</button></div>
+        ${seGridPreview(S.c, S.t, true)}
+        <div style="text-align:center;font-size:0.72rem;margin:2px 0 7px">한 층에 <b>${S.c}</b>개 × <b>${S.t}</b>층 = 총 <b style="color:#003EFF">${S.c * S.t}자리</b></div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+            ${seStep(btn, '한 층에', S.c, '개', `seShelfSet('${id}','c',-1)`, `seShelfSet('${id}','c',1)`)}
+            ${seStep(btn, '층 수', S.t, '층', `seShelfSet('${id}','t',-1)`, `seShelfSet('${id}','t',1)`)}
+            <div style="display:flex;align-items:center;gap:5px"><span style="font-size:0.72rem;color:var(--se-muted);min-width:44px">층 간격</span>
+                <input type="number" min="30" max="250" step="10" value="${S.h || 110}" onchange="seShelfSet('${id}','h',this.value)" style="width:58px;padding:2px 6px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text);"><span style="font-size:0.72rem;color:var(--se-muted)">cm</span></div>
+            <div style="display:flex;align-items:center;gap:5px"><span style="font-size:0.72rem;color:var(--se-muted);min-width:44px">방향</span>
+                <button style="${btn}" title="45° 왼쪽으로" onclick="seShelfSet('${id}','r',-45)">↺</button><b style="min-width:30px;text-align:center;font-size:0.8rem">${S.r || 0}°</b><button style="${btn}" title="45° 오른쪽으로" onclick="seShelfSet('${id}','r',45)">↻</button></div>
+        </div></div>`;
+}
 function seShelfSet(id, key, v) {
     const z = _layoutZones.find(q => q.id === id); if (!z) return;
     const S = z.shelf || (z.shelf = { c: 0, t: 0, h: 110 });
@@ -25348,7 +25424,7 @@ function seLayoutDraw() {
                 _lCtx.font = `900 ${Math.max(14, wmSize)}px 'Outfit', sans-serif`;
                 _lCtx.fillStyle = '#374151';
                 _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
-                _lCtx.fillText(gt === 'tier' ? `${gc}×${gf}` : `${gf}×${gc}`, gridCenterX, gridCenterY);
+                _lCtx.fillText(gt === 'tier' ? `${gc}개×${gf}층` : `${gc}×${gf}`, gridCenterX, gridCenterY);
                 _lCtx.restore();
                 _lCtx.restore();
             }
@@ -25631,9 +25707,9 @@ function seRenderAssignPanel(zone) {
                 ${T === 'entrance' ? `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;font-size:0.76rem;">
                     <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${zone.auto ? 'checked' : ''} onchange="seEntSet('${zone.id}','auto',this.checked)"> 자동문</label>
                     ${_layoutZones.filter(q => q.type === 'entrance').length > 1 ? `<label style="display:flex;align-items:center;gap:6px;cursor:pointer" title="의자·LED 방향과 '매장 앞' 표시의 기준"><input type="checkbox" ${seFrontEnt() === zone ? 'checked' : ''} onchange="seEntSet('${zone.id}','main',this.checked)"> 주 출입문 (매장 앞 기준)</label>` : ''}</div>` : ''}
-                <div style="display:${showType ? 'flex' : 'none'};align-items:center;gap:8px;margin-bottom:7px;">
-                    <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--se-muted);">그리드</span>
-                    <div style="display:flex;gap:4px;">${typeBtn('grid','⊞ 평면형','행×열 평면 배치 (바닥에 나란히)')}${typeBtn('tier','☰ 선반형','열×단 입체 배치 (선반/진열대)')}</div>
+                <div style="display:${showType ? 'block' : 'none'};margin-bottom:8px;">
+                    <div style="font-size:0.66rem;color:var(--se-muted);margin-bottom:5px;">의자를 어떻게 두나요?</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${seGtCard(zone, 'grid')}${seGtCard(zone, 'tier')}</div>
                 </div>
                 ${T === 'table_rect' || T === 'table_hex' ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:0.72rem;color:var(--se-muted);flex-wrap:wrap">
                     ${T === 'table_hex' ? `지름 <input type="number" min="60" max="600" step="10" value="${seRealCm(Math.min(zone.w, zone.h))}" onchange="seTableSize('${zone.id}','d',this.value)" style="width:58px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> cm`
@@ -25641,11 +25717,11 @@ function seRenderAssignPanel(zone) {
                     <div style="font-size:0.68rem;color:var(--se-muted);margin-bottom:6px">${T === 'table_hex' ? '삼각 테이블 6개 · 한 변 ' + Math.round(seRealCm(Math.min(zone.w, zone.h)) / 2) + 'cm' : '높이 72cm (추정)'}</div>` : ''}
                 ${T === 'fitting' && !seTriFit(zone) ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:0.72rem;color:var(--se-muted)">책상 1개에 의자
                     ${[1, 2].map(n => `<button onclick="seFitPer('${zone.id}',${n})" style="${btn};${(zone.per || 1) === n ? 'background:#003EFF;color:#fff;border-color:#003EFF' : ''}">${n}개</button>`).join('')}
-                    <span style="font-size:0.66rem">· 책상 ${(zone.grid_cols || 3) * (zone.grid_floors || 1)}개 = 행×열</span></div>` : ''}
+                    <span style="font-size:0.66rem">· 책상 ${(zone.grid_cols || 3) * (zone.grid_floors || 1)}개 = 가로×세로</span></div>` : ''}
                 ${T === 'locker' ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
-                    <span style="font-size:0.72rem;color:var(--se-muted);">열</span>
+                    <span style="font-size:0.72rem;color:var(--se-muted);">가로 칸</span>
                     <button style="${btn}" onclick="seLockerSet('${zone.id}','c',-1)">−</button><b style="min-width:18px;text-align:center">${zone.grid_cols || 5}</b><button style="${btn}" onclick="seLockerSet('${zone.id}','c',1)">+</button>
-                    <span style="font-size:0.72rem;color:var(--se-muted);margin-left:8px;">단</span>
+                    <span style="font-size:0.72rem;color:var(--se-muted);margin-left:8px;">쌓은 단</span>
                     <button style="${btn}" onclick="seLockerSet('${zone.id}','t',-1)">−</button><b style="min-width:18px;text-align:center">${zone.grid_floors || 3}</b><button style="${btn}" onclick="seLockerSet('${zone.id}','t',1)">+</button></div>
                     <div style="font-size:0.68rem;color:var(--se-muted);margin-bottom:6px;line-height:1.5">${(zone.grid_cols || 5) * (zone.grid_floors || 3)}칸 · 폭 ${(zone.grid_cols || 5) * SE_LOCK.cw} × 깊이 ${SE_LOCK.d} × 높이 ${(zone.grid_floors || 3) * SE_LOCK.th + SE_LOCK.base}cm (추정)<br>가로·세로 방향은 모서리를 끌어 바꿀 수 있어요</div>` : ''}
                 ${(() => { const S = SE_SEAT_T(T) ? seSeats(zone) : seSeatsOf(zone), f = S.filter(s => seSeatFree(s, [])).length;
@@ -25655,47 +25731,8 @@ function seRenderAssignPanel(zone) {
                         <span style="font-size:0.66rem">최대 ${seRectMax(zone)}</span></div>` : '';
                     const fill = SE_SEAT_T(T) && S.length && f ? `<button onclick="seSeatFill('${zone.id}')" style="${btn}width:100%;height:auto;padding:4px 0;margin-bottom:6px;font-size:11.5px;border-color:#003EFF;color:#003EFF;font-weight:700">🪑 빈자리 ${f}곳에 의자 앉히기</button>` : '';
                     return S.length || cnt ? `${cnt}<div style="font-size:0.72rem;color:var(--se-muted);margin-bottom:6px;line-height:1.5">의자 자리 <b>${S.length}</b> · 빈자리 <b>${f}</b>${!S.length && SE_SEAT_T(T) ? '<br>테이블을 방(커뮤니티룸 등) 안에 놓으면 자리가 생겨요' : ''}</div>${fill}` : seIsFree(zone) ? '<div style="font-size:0.72rem;color:var(--se-muted);margin-bottom:6px;line-height:1.5">칸 없이 자유 배치<br>테이블을 놓으면 의자 자리가 생겨요</div>' : ''; })()}
-                <div style="display:${T === 'entrance' || SE_DESK_T(T) || seNoGrid(zone) ? 'none' : 'flex'};gap:6px;align-items:center;">
-                    <span style="font-size:0.72rem;color:var(--se-muted);min-width:16px;">${dim1Label}</span>
-                    <button style="${btn}" onclick="seAdjustGrid('${zone.id}','cols',-1)">−</button>
-                    <span style="font-size:0.85rem;font-weight:700;color:var(--se-text);min-width:18px;text-align:center;">${cols}</span>
-                    <button style="${btn}" onclick="seAdjustGrid('${zone.id}','cols',1)">+</button>
-                    <span style="font-size:0.72rem;color:var(--se-muted);min-width:16px;margin-left:8px;">${dim2Label}</span>
-                    <button style="${btn}" onclick="seAdjustGrid('${zone.id}','floors',-1)">−</button>
-                    <span style="font-size:0.85rem;font-weight:700;color:var(--se-text);min-width:18px;text-align:center;">${floors}</span>
-                    <button style="${btn}" onclick="seAdjustGrid('${zone.id}','floors',1)">+</button>
-                </div>
-                <div style="display:${showH ? 'flex' : 'none'};gap:6px;align-items:center;margin-top:8px;">
-                    <span style="font-size:0.72rem;color:var(--se-muted);" title="입체 보기에서 벽 높이">벽 높이</span>
-                    <input type="number" min="0" max="400" step="10" value="${zone.height_cm ?? ''}" placeholder="${seZoneH({type: zone.type})}"
-                        onchange="seSetZoneHeight('${zone.id}', this.value)"
-                        style="width:64px;padding:2px 6px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text);">
-                    <span style="font-size:0.72rem;color:var(--se-muted);">cm</span>
-                    ${_lHasHeight ? '' : '<span style="font-size:0.65rem;color:#b45309;" title="DB에 높이 칸이 아직 없어 저장되지 않습니다">미저장</span>'}
-                </div>
-                <div style="display:${showShelf ? 'block' : 'none'};margin-top:9px;padding-top:8px;border-top:1px dashed var(--se-border);">
-                    <div style="font-size:0.62rem;letter-spacing:0.1em;color:var(--se-muted);margin-bottom:5px;">선반 (입체 보기) ${zone.shelf ? '' : '— 없음'}</div>
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                        <span style="font-size:0.72rem;color:var(--se-muted);">열</span>
-                        <button style="${btn}" onclick="seShelfSet('${zone.id}','c',-1)">−</button>
-                        <span style="font-size:0.85rem;font-weight:700;min-width:14px;text-align:center;">${zone.shelf?.c || 0}</span>
-                        <button style="${btn}" onclick="seShelfSet('${zone.id}','c',1)">+</button>
-                        <span style="font-size:0.72rem;color:var(--se-muted);margin-left:4px;">단</span>
-                        <button style="${btn}" onclick="seShelfSet('${zone.id}','t',-1)">−</button>
-                        <span style="font-size:0.85rem;font-weight:700;min-width:14px;text-align:center;">${zone.shelf?.t || 0}</span>
-                        <button style="${btn}" onclick="seShelfSet('${zone.id}','t',1)">+</button>
-                    </div>
-                    ${zone.shelf ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
-                        <span style="font-size:0.72rem;color:var(--se-muted);">방향</span>
-                        <button style="${btn}" title="45° 왼쪽으로" onclick="seShelfSet('${zone.id}','r',-45)">↺</button>
-                        <span style="font-size:0.8rem;font-weight:700;min-width:30px;text-align:center;">${zone.shelf.r || 0}°</span>
-                        <button style="${btn}" title="45° 오른쪽으로" onclick="seShelfSet('${zone.id}','r',45)">↻</button></div>
-                    <div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
-                        <span style="font-size:0.72rem;color:var(--se-muted);">단 높이</span>
-                        <input type="number" min="30" max="250" step="10" value="${zone.shelf.h || 110}" onchange="seShelfSet('${zone.id}','h',this.value)"
-                            style="width:58px;padding:2px 6px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text);">
-                        <span style="font-size:0.72rem;color:var(--se-muted);">cm</span></div>` : ''}
-                </div>`;
+                ${seGridBox(zone, btn, showH, T === 'entrance' || SE_DESK_T(T) || seNoGrid(zone))}
+                ${showShelf && !(gt === 'tier' && !zone.shelf) ? seShelfBox(zone, btn) : ''}`;
         } else {
             gc.style.display = 'none';
         }
