@@ -23753,7 +23753,7 @@ function seFaceBase(x, y, z) {
     if (z === P.pano) return P.PW;
     return SE3_ANGLED.includes(_layoutStore) ? Math.atan2(P.pano.x + P.pano.w / 2 - x, P.pano.y + P.pano.h / 2 - y) : P.PW + Math.PI;
 }
-const seExtra = d => ({ ...(d.tier ? { t: d.tier } : {}), ...(d.rot ? { r: d.rot } : {}), ...(d.col ? { c: d.col } : {}), ...(d.frm ? { f: d.frm } : {}) });
+const seExtra = d => ({ ...(d.tier ? { t: d.tier } : {}), ...(d.rot ? { r: d.rot } : {}), ...(d.col ? { c: d.col } : {}), ...(d.frm ? { f: d.frm } : {}), ...(d.typ ? { y: d.typ } : {}) });
 // 선반: 구역에 따로 넣은 선반(열·단·단높이) 또는 예전 '선반형' 그리드(평면도의 행 = 단, 맨 위 행 = 맨 위 단)
 const se3IsTier = z => !!(z && (z.shelf || (z.grid_type === 'tier' && (z.grid_floors || 1) > 1)));
 function se3Tier(z) {
@@ -23845,6 +23845,28 @@ function se3Fit() { if (!_se3 || !_se3.ready) return; const { cam, ctl } = _se3,
         cam.updateProjectionMatrix(); ctl.update(); }
     se3Draw(); }
 function se3Turn() { const { cam, ctl } = _se3, t = ctl.target, d = cam.position.clone().sub(t); d.applyAxisAngle(new _se3.THREE.Vector3(0, 1, 0), Math.PI / 2); cam.position.copy(t).add(d); ctl.update(); se3Draw(); }
+// 구성(형태): 전시품 SKU 모델 코드로 판단. 첫 번째가 기본(<key>.glb), 나머지는 <key>_<구성>.glb
+const SE3_CFG = {
+    t80: [['M', '메쉬 등판'], ['L', '천연가죽 등판', /-L\d{3}(CR|LC)$/]],
+    t60: [['S', '기본'], ['L', 'LARGE', /HLDAL/]],
+    t60air: [['S', '기본'], ['L', 'LARGE', /HLDAL/]],
+    gcpro: [['L', '쿨링시트·LED', /HDAWJ/], ['N', '일반형', /^G10HDA\dKK/]],
+    linie: [['N', '플렉스', /250NF/], ['M', '메쉬', /250F/]],
+    ible: [['F', '아이블'], ['W', '높이조절 바퀴', /S60SFU/], ['G', '높이조절 글라이드', /S60SFG/]],
+    ega: [['F', '4-LEGS 글라이드', /TN601FE(?!Y)/], ['Y', '4-LEGS 바퀴', /TN601FEY/], ['G', '높이조절 글라이드', /L20FSG|TN603F(EP)?G/], ['P', '높이조절 바퀴', /L20FSU|TN603F(EP)?Y/], ['D', '에가 데일리', /M20SFU/]],
+    button: [['G', '높이조절 글라이드', /L30SG|803G/], ['Y', '높이조절 바퀴', /L30SU|803Y/], ['E', '4-LEGS 글라이드', /801E(?!Y)/], ['EY', '4-LEGS 바퀴', /801EY/]],
+    mane: [['plastic', '플라스틱'], ['leather', '인조가죽', /M071E/]],
+    fungus: [['basic', '기본형'], ['wheel', '바퀴형', /130Y/]],
+    oui: [['L', '좌판 550'], ['H', '좌판 680', /174E/]],
+    molti: [['HB', '하이체어'], ['IB', '헬로베이비 하이체어', /K50HB/], ['FB', '플로어 시트'], ['HT', '하이체어+트레이']],
+    stepo: [['cover', '커버형'], ['basic', '기본형', /SB01F(?!1)/]],
+};
+function se3CfgOf(d) {
+    const key = se3Key(d.product_id), L = SE3_CFG[key]; if (!L) return null;
+    const s = String(d.sku || '').toUpperCase().trim(), A = L.find(e => e[2] && e[2].test(s)) || L[0], H = (d.typ && L.find(e => e[0] === d.typ)) || A;
+    return { key, L, t: H[0], name: H[1], auto: A[0] };
+}
+const se3File = d => { const c = se3CfgOf(d); return c && c.t !== c.L[0][0] ? c.key + '_' + c.t : se3Key(d.product_id); };
 function se3Model(key, cb) {
     const M = _se3.models; if (M[key]) return cb(M[key]);
     (_se3.loading[key] ||= []).push(cb); if (_se3.loading[key].length > 1) return;
@@ -24057,7 +24079,8 @@ function se3Build() {
         const key = se3Key(d.product_id);
         const fallback = () => { const url = seProdImg(d.product_id); const s = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.45, 20), Mt('#CBD5E1')); s.position.y = 0.225; s.castShadow = true; g.add(s);
             if (url) new T.TextureLoader().setCrossOrigin('anonymous').load(url, tx => { tx.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tx })); const a = tx.image.width / tx.image.height; sp.scale.set(0.7 * Math.min(1, a), 0.7 / Math.max(1, a), 1); sp.position.y = 0.42; g.remove(s); g.add(sp); se3Draw(); }); };
-        if (key) se3Model(key, m => { if (_se3.root !== root) return; if (!m) return fallback(); g.userData.m = m.clone(); g.add(g.userData.m); se3Paint(g); se3Draw(); }); else fallback();
+        const put = m => { if (_se3.root !== root) return; if (!m) return fallback(); g.userData.m = m.clone(); g.add(g.userData.m); se3Paint(g); se3Draw(); }, file = key && se3File(d);
+        if (key) se3Model(file, m => !m && file !== key ? se3Model(key, put) : put(m)); else fallback();
         const nm = seEnName((SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name || '');
         const zone = _lZoneOf(d), col = ZONE_KEY[zone && zone.type] ? '#003EFF' : '#374151';
         addLab(nm, [g.position.x, g.position.y, g.position.z + 0.42], `TAG`+ `background:${col};opacity:.86;color:#fff;font:bold 10px sans-serif;padding:1px 5px;border-radius:3px;`);
@@ -24259,11 +24282,13 @@ function se3Menu(g, x, y) {
         <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">방향 ${btn('↺ 45°', 'r-45')}${btn('↻ 45°', 'r45')}<span style="color:#64748B">${d.rot || 0}°</span></div>
         ${(() => { const z = _lZoneOf(d); if (!se3IsTier(z) || d.pos_y == null) return ''; const S = se3Tier(z), lv = S.lvl(d) + 1;
             return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">선반 ${btn('▼ 아래 단', 'tdn')}${btn('▲ 위 단', 'tup')}<span style="color:#64748B">${lv}단 / ${S.gf}단</span></div>`; })()}
+        ${(() => { const C = se3CfgOf(d); if (!C) return '';
+            return `<div style="margin-bottom:4px">구성 <span style="color:#64748B">${d.typ ? '(직접 선택)' : '(SKU 자동)'}</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">${C.L.map((e, i) => btn(e[1], 'y' + i, C.t === e[0])).join('')}</div>`; })()}
         <div style="margin-bottom:4px">색상 <span style="color:#64748B">${d.col ? '(직접 선택)' : a.name ? '(색상코드 자동: ' + a.name + ')' : '(기본)'}</span></div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${pal.map(([n, h], i) => sw(h, n, cur && cur.toLowerCase() === h.toLowerCase(), 'c' + i)).join('')}</div>
         <div style="margin-bottom:4px">프레임</div>
         <div style="display:flex;gap:4px;margin-bottom:8px">${['b', 'w', 'g'].map(k => btn(SE3_FNAME[k], 'f' + k, curF === k)).join('')}</div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap">${d.col || d.frm ? btn('색상코드대로 되돌리기', 'auto') : ''}<button data-act="del" style="padding:3px 8px;font-size:11px;border-radius:4px;cursor:pointer;border:1px solid rgba(220,38,38,.35);background:#fff;color:#DC2626">자리에서 빼기</button></div>`;
+        <div style="display:flex;gap:4px;flex-wrap:wrap">${d.col || d.frm || d.typ ? btn('SKU대로 되돌리기', 'auto') : ''}<button data-act="del" style="padding:3px 8px;font-size:11px;border-radius:4px;cursor:pointer;border:1px solid rgba(220,38,38,.35);background:#fff;color:#DC2626">자리에서 빼기</button></div>`;
     M.addEventListener('pointerdown', ev => ev.stopPropagation());
     M.onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
         if (act === 'x') return M.remove();
@@ -24272,6 +24297,10 @@ function se3Menu(g, x, y) {
             if (S.legacy) d.pos_y = Math.round(S.rowY(Math.max(0, Math.min(S.gf - 1, S.row(d.pos_y) - up)))); else d.tier = Math.max(0, Math.min(S.gf - 1, (d.tier || 0) + up));
             seSaveVirtualItemPos(d); const rx = parseFloat(M.style.left) - 12, ry = parseFloat(M.style.top) - 12; se3Build();
             const ng = _se3.pick.find(o => o.userData.d === d); if (ng) se3Menu(ng, rx, ry); return; }
+        if (act[0] === 'y' || (act === 'auto' && d.typ)) { const C = se3CfgOf(d), t = act === 'auto' ? null : C.L[+act.slice(1)][0];
+            if (act === 'auto') { d.col = null; d.frm = null; } d.typ = t && t !== C.auto ? t : null;
+            seSaveVirtualItemPos(d); const rx = parseFloat(M.style.left) - 12, ry = parseFloat(M.style.top) - 12; se3Build();
+            const ng = _se3.pick.find(o => o.userData.d === d); if (ng) setTimeout(() => se3Menu(ng, rx, ry), 50); return; }
         if (act === 'del') { d.pos_x = null; d.pos_y = null; seSaveVirtualItemPos(d); M.remove(); se3Build(); seRenderPlaceList(); return; }
         if (act === 'r45' || act === 'r-45') { d.rot = ((d.rot || 0) + (act === 'r45' ? 45 : 315)) % 360; g.rotation.y = g.userData.face - d.rot * Math.PI / 180; }
         else if (act[0] === 'c') d.col = pal[+act.slice(1)][1];
@@ -24796,7 +24825,7 @@ const _undoStack = [];
 function sePushUndo() {
     _undoStack.push({
         zones: JSON.parse(JSON.stringify(_layoutZones)),
-        chips: _layoutDisplays.map(d => ({ _vid: d._vid, pos_x: d.pos_x, pos_y: d.pos_y, rot: d.rot || 0, col: d.col || null, frm: d.frm || null, tier: d.tier || 0 }))
+        chips: _layoutDisplays.map(d => ({ _vid: d._vid, pos_x: d.pos_x, pos_y: d.pos_y, rot: d.rot || 0, col: d.col || null, frm: d.frm || null, typ: d.typ || null, tier: d.tier || 0 }))
     });
     if (_undoStack.length > 30) _undoStack.shift();
 }
@@ -24806,8 +24835,8 @@ function seUndo() {
     _layoutZones = snap.zones;
     snap.chips.forEach(c => {
         const d = _layoutDisplays.find(x => x._vid === c._vid);
-        if (d && (d.pos_x !== c.pos_x || d.pos_y !== c.pos_y || (d.rot || 0) !== (c.rot || 0) || (d.col || null) !== c.col || (d.frm || null) !== c.frm || (d.tier || 0) !== (c.tier || 0))) {
-            d.pos_x = c.pos_x; d.pos_y = c.pos_y; d.rot = c.rot || 0; d.col = c.col || null; d.frm = c.frm || null; d.tier = c.tier || 0; seSaveVirtualItemPos(d); }
+        if (d && (d.pos_x !== c.pos_x || d.pos_y !== c.pos_y || (d.rot || 0) !== (c.rot || 0) || (d.col || null) !== c.col || (d.frm || null) !== c.frm || (d.typ || null) !== (c.typ || null) || (d.tier || 0) !== (c.tier || 0))) {
+            d.pos_x = c.pos_x; d.pos_y = c.pos_y; d.rot = c.rot || 0; d.col = c.col || null; d.frm = c.frm || null; d.typ = c.typ || null; d.tier = c.tier || 0; seSaveVirtualItemPos(d); }
     });
     _lSelected = null; _layoutDirty = true; // 구역은 자동 저장
     if (_l3D && _se3 && _se3.ready) se3Build();
@@ -25638,7 +25667,7 @@ async function seLayoutLoadStore() {
             const qty = d.quantity || 1;
             if (qty <= 1) {
                 let p0 = {}; try { p0 = JSON.parse(d.positions_json || '[]')[0] || {}; } catch {}
-                const v = {...d, _vid: d.id, _idx: 0, rot: +p0.r || 0, col: p0.c || null, frm: p0.f || null, tier: +p0.t || 0};
+                const v = {...d, _vid: d.id, _idx: 0, rot: +p0.r || 0, col: p0.c || null, frm: p0.f || null, typ: p0.y || null, tier: +p0.t || 0};
                 v._hadRot = Object.keys(seExtra(v)).length > 0; _layoutDisplays.push(v);
             } else {
                 let positions = [];
@@ -25647,7 +25676,7 @@ async function seLayoutLoadStore() {
                     const pos = positions[i] || {};
                     _layoutDisplays.push({...d, _vid: `${d.id}__${i}`, _idx: i,
                         pos_x: i === 0 ? d.pos_x : (pos.x ?? null),
-                        pos_y: i === 0 ? d.pos_y : (pos.y ?? null), rot: +pos.r || 0, col: pos.c || null, frm: pos.f || null, tier: +pos.t || 0});
+                        pos_y: i === 0 ? d.pos_y : (pos.y ?? null), rot: +pos.r || 0, col: pos.c || null, frm: pos.f || null, typ: pos.y || null, tier: +pos.t || 0});
                 }
             }
         });
@@ -26452,17 +26481,17 @@ function seFitTo(W, H, pad) {
 // 다른 상태(버전)나 큰 그림을 따로 그리기: 전역을 잠시 바꿔 평면도를 그린 뒤 되돌림
 function seRenderPlan(st, W, H) {
     const sv = { z: _layoutZones, room: _lMeta.room, cv: _lCanvas, ctx: _lCtx, dpr: _lDpr, s: _lScale, px: _lPanX, py: _lPanY, sel: _lSelected, mu: _lMulti, l3: _l3D, ps: _lPlaceSelected, wm: _lWallMode, fl: _lFlash,
-        dp: _layoutDisplays.map(d => [d, d.pos_x, d.pos_y, d.rot, d.col, d.frm, d.tier, d.zone_id]) };
+        dp: _layoutDisplays.map(d => [d, d.pos_x, d.pos_y, d.rot, d.col, d.frm, d.tier, d.zone_id, d.typ]) };
     try {
         if (st) { _layoutZones = st.zones.map(seZClone); _lMeta.room = st.room || null; const M = new Map(st.chips.map(c => [c.v, c]));
-            _layoutDisplays.forEach(d => { const c = M.get(d._vid); if (!c) { d.pos_x = d.pos_y = null; return; } Object.assign(d, { pos_x: c.x, pos_y: c.y, rot: c.r, col: c.c, frm: c.f, tier: c.t, zone_id: c.z }); }); }
+            _layoutDisplays.forEach(d => { const c = M.get(d._vid); if (!c) { d.pos_x = d.pos_y = null; return; } Object.assign(d, { pos_x: c.x, pos_y: c.y, rot: c.r, col: c.c, frm: c.f, tier: c.t, zone_id: c.z, typ: c.y || null }); }); }
         const cv = document.createElement('canvas'); _l3D = false; _lSelected = null; _lMulti = new Set(); _lPlaceSelected = null; _lWallMode = false; _lFlash = null; _lDpr = 1;
         const ratio = (() => { _lCanvas = { width: W, height: H }; return seFitTo(W, 1e9, 30); })();
         const h = H || Math.round(Math.min(2800, Math.max(700, W * (ratio || 0.7)))); cv.width = W; cv.height = h; _lCanvas = cv; _lCtx = cv.getContext('2d'); seFitTo(W, h, 30);
         seLayoutDraw(); return cv;
     } finally {
         _layoutZones = sv.z; _lMeta.room = sv.room; _lCanvas = sv.cv; _lCtx = sv.ctx; _lDpr = sv.dpr; _lScale = sv.s; _lPanX = sv.px; _lPanY = sv.py; _lSelected = sv.sel; _lMulti = sv.mu; _l3D = sv.l3; _lPlaceSelected = sv.ps; _lWallMode = sv.wm; _lFlash = sv.fl;
-        sv.dp.forEach(([d, x, y, r, c, f, t, z]) => Object.assign(d, { pos_x: x, pos_y: y, rot: r, col: c, frm: f, tier: t, zone_id: z }));
+        sv.dp.forEach(([d, x, y, r, c, f, t, z, ty]) => Object.assign(d, { pos_x: x, pos_y: y, rot: r, col: c, frm: f, tier: t, zone_id: z, typ: ty }));
         setTimeout(() => seLayoutDraw());
     }
 }
@@ -26505,7 +26534,7 @@ const seWhen = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getMont
 // ── 배치 버전 저장·비교·되돌리기 ──
 function seSnapState() {
     return { zones: _layoutZones.map(seZClone), room: _lMeta.room ? JSON.parse(JSON.stringify(_lMeta.room)) : null,
-        chips: _layoutDisplays.filter(d => d.pos_x != null).map(d => ({ v: d._vid, z: d.zone_id || null, x: d.pos_x, y: d.pos_y, r: d.rot || 0, c: d.col || null, f: d.frm || null, t: d.tier || 0 })) };
+        chips: _layoutDisplays.filter(d => d.pos_x != null).map(d => ({ v: d._vid, z: d.zone_id || null, x: d.pos_x, y: d.pos_y, r: d.rot || 0, c: d.col || null, f: d.frm || null, y: d.typ || null, t: d.tier || 0 })) };
 }
 const seVerData = v => { try { return JSON.parse(v.raw.replace(/^ver;/, '')); } catch { return null; } };
 async function seVersionSave(name, quiet) {
@@ -26548,7 +26577,7 @@ async function seVersionRestore(id) {
     _layoutDisplays.forEach(x => { const c = CM.get(x._vid); if (!c) return;
         if (c.z && c.z !== x.zone_id) { const zz = _layoutZones.find(q => q.id === c.z); if (zz) seAssignZone(x, zz); }
         if (x.pos_x === c.x && x.pos_y === c.y && (x.rot || 0) === c.r && (x.tier || 0) === c.t) return;
-        Object.assign(x, { pos_x: c.x, pos_y: c.y, rot: c.r, col: c.c, frm: c.f, tier: c.t }); seSaveVirtualItemPos(x); });
+        Object.assign(x, { pos_x: c.x, pos_y: c.y, rot: c.r, col: c.c, frm: c.f, tier: c.t, typ: c.y || null }); seSaveVirtualItemPos(x); });
     _lSelected = null; _lMulti.clear(); _layoutDirty = true; seMetaSave(); seLog(`버전으로 되돌림: ${v.name}`);
     seLayoutRefreshPalette(); seRenderPlaceList(); seRedraw(); setTimeout(seZoomToFit, 50); seVersionsOpen(); seLayoutToast(`'${v.name}' 버전으로 되돌렸어요`);
 }
