@@ -23638,14 +23638,14 @@ function seLayoutDraw3D() {
 }
 // ── 입체 보기: 실제 3D (three.js, 입체 보기를 열 때만 불러옴) ──
 let _se3 = null;
-const SE3_IDS = ['t20','t50','t50gen2','t60','t80','t90','linie','ible','gx','gcpro','ringo2','trevo','atti','molti','muuve','mane','plit','ega','button','oui','fungus','pillo','stepo','olly'];
+const SE3_IDS = ['t20','t50','t50gen2','t50air2','t60','t60air','t80','t90','linie','ible','gx','gcpro','ringo2','trevo','atti','molti','muuve','mane','plit','ega','button','oui','fungus','pillo','stepo','olly','attidesk'];
 const _se3Key = {};
 function se3Key(pid) {
     if (pid in _se3Key) return _se3Key[pid];
     const nm = x => String(x || '').toLowerCase().replace(/세대|[\s_&\-()]/g, '');
     const c = [nm(pid), nm(seEnName(pid))];
     // 이름이 다른 같은 의자 (AIR=메시 등판 사양, 전시분해=분해 전시품)
-    const AL = { t202: 't20', t50air2: 't50gen2', t50air: 't50', t60air: 't60', t50전시분해: 't50', ringo링고: 'ringo2', ringo: 'ringo2', olly올리: 'olly' };
+    const AL = { t202: 't20', t50air: 't50', t50hf: 't50', t50전시분해: 't50', gcpro: 'gcpro', gc: 'gcpro', ringo링고: 'ringo2', ringo: 'ringo2', olly올리: 'olly', atti데스크: 'attidesk', 아띠데스크: 'attidesk', atti책상: 'attidesk', 아띠책상: 'attidesk' };
     let k = SE3_IDS.find(id => id === pid) || SE3_IDS.find(id => c.includes(nm(id)) || c.includes(nm(products[id]?.name))) || AL[c[0]] || AL[c[1]];
     return (_se3Key[pid] = k || null);
 }
@@ -24064,7 +24064,7 @@ function se3Build() {
     });
     se3Draw();
 }
-const SE3_FAB = ['fabric', 'mesh', 'seat', 'pad', 'shell', 'body'], SE3_FRM = ['frame', 'base'];
+const SE3_FAB = ['fabric', 'leather', 'mesh', 'seat', 'body'], SE3_SHELL = ['shell'], SE3_FRM = ['frame', 'base'];
 const SE3_FHEX = { w: '#E9E9E6', b: '#1F1F21', g: '#8C8E90' }, SE3_FNAME = { w: '화이트', b: '블랙', g: '그레이' };
 const SE3_PAL = [['블랙', '#262628'], ['차콜', '#4a4a4a'], ['그레이', '#8c8c8c'], ['라이트그레이', '#c8c4be'], ['웜그레이', '#b5afa8'], ['아이보리', '#f0ece0'], ['샌드베이지', '#d4c4a0'], ['딥그린', '#2e4039'], ['블루', '#4a70a8'], ['네이비', '#1a2a4a'], ['코랄', '#e87b6a'], ['레드', '#9a2a2a']];
 let _seColIdx = null;
@@ -24086,9 +24086,12 @@ function seAutoColor(d) {
 function se3Paint(g) {
     const d = g.userData.d, m = g.userData.m; if (!m) return;
     const a = seAutoColor(d), c = d.col || a.c, f = d.frm || a.f, T = _se3.THREE;
+    // 원단·가죽·메시가 있으면 그 부분만, 없으면(플라스틱 의자) 셸을 전시품 색으로
+    if (m.userData.fab === undefined) { let has = false; m.traverse(o => { if (o.isMesh && SE3_FAB.includes((o.material.name || '').toLowerCase())) has = true; }); m.userData.fab = has; }
+    const FAB = m.userData.fab ? SE3_FAB : SE3_SHELL;
     m.traverse(o => { if (!o.isMesh) return;
         const base = o.userData.mat0 || (o.userData.mat0 = o.material), n = (base.name || '').toLowerCase();
-        const hex = SE3_FAB.includes(n) ? c : SE3_FRM.includes(n) ? (f && SE3_FHEX[f]) : null;
+        const hex = FAB.includes(n) ? c : SE3_FRM.includes(n) ? (f && SE3_FHEX[f]) : null;
         if (!hex) { o.material = base; return; }
         if (!o.userData.matC) o.userData.matC = base.clone();
         o.userData.matC.color = new T.Color(hex); o.material = o.userData.matC; });
