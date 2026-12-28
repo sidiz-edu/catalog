@@ -25189,6 +25189,13 @@ function seSetZoneRot(id, dv) {
     sePushUndo(); if (nz) z.zr = nz; else delete z.zr;
     _layoutDirty = true; seRenderAssignPanel(z); if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw();
 }
+// 각도를 직접 입력
+function seSetZoneRotAbs(id, v) {
+    const z = _layoutZones.find(q => q.id === id); if (!z) return; const n = Math.round(parseFloat(v));
+    if (isNaN(n)) return seRenderAssignPanel(z);
+    let t = ((n % 360) + 360) % 360; if (t > 180) t -= 360;
+    const dv = t - (z.zr || 0); if (dv) seSetZoneRot(id, dv); if ((z.zr || 0) !== t) seRenderAssignPanel(z);
+}
 // 구역 안 의자 방향 한꺼번에 돌리기 (null = 기본 방향으로)
 function seZoneChairsRot(id, dv) {
     const z = _layoutZones.find(q => q.id === id); if (!z) return; const L = _layoutDisplays.filter(d => d.pos_x != null && _lZoneOf(d) === z); if (!L.length) return;
@@ -25698,7 +25705,7 @@ function seRenderAssignPanel(zone) {
                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"><b style="font-size:0.82rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${zone.label}</b>
                     <button onclick="seRenameZone('${zone.id}')" title="이름 바꾸기" style="${btn}width:auto;padding:0 6px;font-size:11px">✏️ 이름</button></div>
                 ${seRotatable(zone) ? `<div style="display:flex;gap:4px;align-items:center;margin-bottom:6px;font-size:0.72rem;color:var(--se-muted)"><span style="min-width:44px">구역 각도</span>
-                    <button style="${btn}" title="15° 왼쪽" onclick="seSetZoneRot('${zone.id}',-15)">↺</button><b style="min-width:34px;text-align:center;color:var(--se-text)">${zone.zr || 0}°</b><button style="${btn}" title="15° 오른쪽" onclick="seSetZoneRot('${zone.id}',15)">↻</button>
+                    <button style="${btn}" title="15° 왼쪽" onclick="seSetZoneRot('${zone.id}',-15)">↺</button><input type="number" step="1" min="-180" max="180" value="${zone.zr || 0}" title="각도 입력 (−180 ~ 180°, 오른쪽 = +)" onchange="seSetZoneRotAbs('${zone.id}', this.value)" onkeydown="if(event.key==='Enter')this.blur()" style="width:52px;padding:2px 4px;text-align:center;font-size:0.8rem;font-weight:700;border:1px solid var(--se-border);border-radius:3px;background:var(--se-surface);color:var(--se-text)">°<button style="${btn}" title="15° 오른쪽" onclick="seSetZoneRot('${zone.id}',15)">↻</button>
                     ${zone.zr ? `<button style="${btn}width:auto;padding:0 6px;font-size:11px" onclick="seSetZoneRot('${zone.id}',null)">0°</button>` : ''}</div>
 ` : ''}
                 ${!SE_DESK_T(T) && T !== 'entrance' && _layoutDisplays.some(d => d.pos_x != null && _lZoneOf(d) === zone) ? `<div style="display:flex;gap:4px;align-items:center;margin-bottom:8px;font-size:0.72rem;color:var(--se-muted)"><span style="min-width:44px">의자 방향</span>
