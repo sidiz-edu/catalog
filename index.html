@@ -14910,9 +14910,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 #seZonePalette .zp .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
                 #seZonePalette .zp .lb { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
                 #seZonePalette .zp .ct { font-size:0.68rem; padding:0 6px; border-radius:999px; background:#E2E8F0; color:#475569; font-weight:700; }
-                @media (max-width: 900px) { #seLayoutBody { flex-direction: column; } #seLayoutBody > #seZoneAssignPanel { width: auto !important; max-height: 260px; order: 1 !important; } #seSideMenu { width:auto; max-height:240px; order:0; } #seLayoutCanvasWrap { min-height: 380px; } }
+                #seMobBar { display:none; }
+                @media (max-width: 900px) { #seLayoutBody { flex-direction: column; } #seLayoutBody > #seZoneAssignPanel { width: auto !important; max-height: 260px; order: 1 !important; } #seSideMenu { width:auto; max-height:52vh; order:0; } #seSideMenu .sm-scroll { overflow:auto; flex:1; } #seLayoutCanvasWrap { min-height: 62vh; order:2; }
+                    #seMobBar { display:flex; order:-3; gap:6px; align-items:center; }
+                    #seMobBar button { padding:7px 12px; border:1px solid var(--se-border); border-radius:8px; background:#fff; font-size:0.8rem; font-weight:700; cursor:pointer; color:#1F2937; }
+                    #seMobBar button.on { background:#1b2a4a; color:#fff; border-color:#1b2a4a; }
+                    #seLayoutBody:not(.mob-menu) > #seSideMenu, #seLayoutBody:not(.mob-list) > #seZoneAssignPanel { display:none !important; } }
             </style>
             <div id="seLayoutBody" style="flex:1; display:flex; gap:12px; position:relative;">
+                <div id="seMobBar"><button onclick="seMobToggle('menu',this)">☰ 메뉴</button><button onclick="seMobToggle('list',this)">📋 구역 전시품</button>
+                    <span style="flex:1"></span><button onclick="if(_l3D) seToggle3D()">▦ 평면</button><button onclick="if(!_l3D) seToggle3D()">🧊 입체</button></div>
                 <div id="seSideMenu">
                     <div class="sm-scroll">
                         <div class="sm-sec" data-k="view"><div class="sm-t">보기</div>
@@ -14952,7 +14959,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                             <button class="sm-b" onclick="seAutoPlaceAll()" title="구역마다 칸에 맞춰 전시품을 다시 정렬">자동 정렬</button>
                             <button class="sm-b" onclick="seUndo()" title="되돌리기 (Ctrl+Z) — 되돌린 내용도 자동 저장">↩ 되돌리기</button></div>
                         <button class="sm-b" onclick="seStaffAdd()" title="매장 직원(SE)을 세우고 끌어서 자리 옮기기">🧍 SE 세우기</button>
-                        </div></div>
+                        </div>
+                        <button id="seCheckBtn" class="sm-b" onclick="seCheckOpen()" style="display:none" title="판매된 전시품 자리, 안 놓은 전시품, 색·구성을 못 정한 전시품을 모아 보기"></button></div>
 
                         <div class="sm-edit">
                         <div class="sm-sec" data-k="wall"><div class="sm-t">매장 벽</div>
@@ -23858,7 +23866,7 @@ const SE3_CFG = {
     mane: [['plastic', '플라스틱'], ['leather', '인조가죽', /M071E/]],
     fungus: [['basic', '기본형'], ['wheel', '바퀴형', /130Y/]],
     oui: [['L', '좌판 550'], ['H', '좌판 680', /174E/]],
-    molti: [['HB', '하이체어'], ['IB', '헬로베이비 하이체어', /K50HB/], ['FB', '플로어 시트'], ['HT', '하이체어+트레이']],
+    molti: [['HB', '하이체어'], ['IB', '헬로베이비 하이체어', /K50HB/, 1], ['FB', '플로어 시트'], ['HT', '하이체어+트레이']],
     stepo: [['cover', '커버형'], ['basic', '기본형', /SB01F(?!1)/]],
 };
 function se3CfgOf(d) {
@@ -24072,6 +24080,8 @@ function se3Build() {
     const prevPhoto = _lPhoto; _lPhoto = true;
     const items = _layoutDisplays.filter(d => d.pos_x != null && d.pos_y != null).map(d => ({ d, v: seChipVisualPos(d) }));
     _lPhoto = prevPhoto;
+    (_lGone || []).forEach(gd => { const zt = _lZoneOf(gd); if (!zt) return; const sp = seToWorld(zt, gd.pos_x, gd.pos_y); // 판매·반출된 자리: 바닥에 빨간 고리
+        const m = new T.Mesh(new T.RingGeometry(0.2, 0.26, 40), new T.MeshBasicMaterial({ color: '#DC2626', side: T.DoubleSide, transparent: true, opacity: 0.85 })); m.rotation.x = -Math.PI / 2; m.position.set(sp[0] * K, 0.012, sp[1] * K); root.add(m); });
     items.forEach(({ d, v }) => {
         const zt = _lZoneOf(d), tier = se3IsTier(zt) && !seSeatAt(v.cx, v.cy, zt) ? se3Tier(zt) : null, lvl = tier ? tier.lvl(d) : 0;
         const sp = seToWorld(zt, ...(tier ? seShelfPt(zt, v.cx) : zt && zt.type === 'panorama' ? sePanoSeat(v.cx, v.cy) : [v.cx, v.cy]));
@@ -24872,7 +24882,7 @@ function seRotateLayout() {
 }
 
 function seRenderPlaceList() {
-    sePickCount();
+    sePickCount(); seCheckCount();
     const el = document.getElementById('sePlaceList');
     if (!el) return;
     if (!_layoutStore) { el.innerHTML = '<div style="padding:12px 16px;color:var(--se-muted);font-size:0.75rem;">매장을 먼저 선택하세요.</div>'; return; }
@@ -25018,6 +25028,63 @@ async function seSetGridType(zoneId, type) {
     await _sb.from('store_zones').update({ grid_type: type + seShelfStr(zone) }).eq('id', zoneId);
 }
 
+// 확인 필요: 직원이 하나씩 눌러 봐야 알던 문제를 한곳에 모음
+// 좁은 화면(태블릿·휴대폰): 메뉴·구역 목록을 접어 두고 배치도를 크게
+function seMobToggle(k, btn) {
+    const B = document.getElementById('seLayoutBody'), on = B.classList.toggle('mob-' + k); btn.classList.toggle('on', on);
+    setTimeout(() => { if (_l3D && _se3 && _se3.ready) { se3Size(); se3Draw(); } else if (typeof seLayoutResize === 'function') seLayoutResize(); else seLayoutDraw(); }, 30);
+}
+function seCheckItems() {
+    const out = { gone: [], lost: [], unplaced: [], nomodel: [], color: [], cfg: [] };
+    (_lGone || []).forEach(g => out.gone.push([g, (seExitOf(g) || { label: '판매 完' }).label + ' — 배치도에 자리가 남아 있음']));
+    _layoutDisplays.forEach(d => {
+        const placed = d.pos_x != null && d.pos_y != null, s = String(d.sku || '').toUpperCase();
+        if (seIsLost(d) && placed) out.lost.push([d, '위치 확인 불가 상태인데 배치도에 놓여 있음']);
+        if (!placed) { if (!seIsLost(d) && d.purpose !== '창고') out.unplaced.push([d, '아직 배치도에 안 놓음']); return; }
+        if (!se3Key(d.product_id)) { out.nomodel.push([d, '3D 모델 없음 — 입체에서 사진으로 보임']); return; }
+        if (!d.col && d.sku && seColList(d.product_id).length && !seAutoColor(d).name) out.color.push([d, `색상코드(${seH(s.split('-').slice(1).join('-') || s)})로 색을 못 찾음 — 3D에서 색을 골라 주세요`]);
+        const C = !d.typ && se3CfgOf(d); if (C && C.L.length > 1) { const hit = C.L.find(e => e[2] && e[2].test(s));
+            if (hit && hit[3]) out.cfg.push([d, `'${hit[1]}'(으)로 추정 — 맞는지 확인`]);
+            else if (!hit && C.L[0][2]) out.cfg.push([d, `SKU로 구성을 몰라 '${C.L[0][1]}'(으)로 표시`]); }
+    });
+    return out;
+}
+function seCheckCount() {
+    const b = document.getElementById('seCheckBtn'); if (!b) return;
+    if (!_layoutStore) { b.style.display = 'none'; return; }
+    const o = seCheckItems(), n = Object.values(o).reduce((a, x) => a + x.length, 0);
+    b.style.display = ''; b.innerHTML = n ? `⚠ 확인 필요 <b style="background:#DC2626;color:#fff;border-radius:999px;padding:0 7px;margin-left:4px">${n}</b>` : '✓ 확인할 것 없음';
+    b.style.borderColor = n ? '#FCA5A5' : ''; b.style.color = n ? '#B91C1C' : '#047857';
+}
+function seCheckOpen() {
+    document.getElementById('seCheckModal')?.remove();
+    const o = seCheckItems(), G = [['gone', '🔴 판매·반출된 전시품 자리', '전시품 목록에서 매장 出로 바뀐 물건이 배치도에 자리를 남겼어요'],
+        ['lost', '❓ 위치 확인 불가', ''], ['unplaced', '📍 배치 안 된 전시품', '누르면 놓을 준비가 됩니다. 배치도에서 놓을 곳을 누르세요'],
+        ['color', '🎨 색을 못 찾은 전시품', ''], ['cfg', '🧩 구성 확인', '의자를 눌러 메뉴의 구성에서 고르면 저장됩니다'], ['nomodel', '🖼 3D 모델 없음', '']];
+    const nm = d => seH(seEnName(seDispName(d)) || seDispName(d)) + ((d.quantity || 1) > 1 && d._idx != null ? ` (${d._idx + 1})` : '');
+    const row = (k, [d, why]) => `<tr><td style="white-space:nowrap"><b>${nm(d)}</b><div style="color:#94A3B8;font-size:11px">${seH(d.sku || '')}</div></td><td style="color:#475569">${why}</td>
+        <td style="text-align:right;white-space:nowrap">${k === 'gone' ? `<button class="btn" onclick="seGoneClear('${d._vid}')">자리 비우기</button>` : k === 'nomodel' ? '' : `<button class="btn" onclick="seCheckGo('${k}','${d._vid}')">${k === 'unplaced' ? '놓기' : '보기'}</button>`}</td></tr>`;
+    const body = G.filter(([k]) => o[k].length).map(([k, t, sub]) => `<h4 style="margin:14px 0 2px;font-size:13px">${t} <span style="color:#64748B;font-weight:400">${o[k].length}</span>
+        ${k === 'gone' && o[k].length > 1 ? `<button class="btn" style="margin-left:6px" onclick="seGoneClear()">모두 비우기</button>` : ''}</h4>${sub ? `<div style="color:#94A3B8;font-size:11.5px;margin-bottom:4px">${sub}</div>` : ''}
+        <table>${o[k].map(x => row(k, x)).join('')}</table>`).join('');
+    const M = document.createElement('div'); M.className = 'se-modal'; M.id = 'seCheckModal'; M.onclick = e => { if (e.target === M) M.remove(); };
+    M.innerHTML = `<div style="max-width:640px"><h3>⚠ 확인 필요<span style="flex:1"></span><button class="btn" onclick="this.closest('.se-modal').remove()">닫기</button></h3>${body || '<div style="padding:20px;text-align:center;color:#047857">✓ 확인할 것이 없어요</div>'}</div>`;
+    document.body.appendChild(M);
+}
+function seCheckGo(k, vid) {
+    document.getElementById('seCheckModal')?.remove();
+    const d = _layoutDisplays.find(x => x._vid === vid); if (!d) return;
+    if (k === 'unplaced') { if (_l3D) seToggle3D(); seSelectPlaceItem(vid); return seLayoutToast('배치도에서 놓을 곳을 누르세요'); }
+    seFindGo(vid);
+    if (_l3D && _se3 && _se3.ready) setTimeout(() => { const g = _se3.pick.find(o => o.userData.d === d); if (g) se3Menu(g, _se3.wrap.clientWidth / 2, 60); }, 400);
+}
+function seGoneClear(vid) {
+    const L = (_lGone || []).filter(g => !vid || g._vid === vid); if (!L.length) return;
+    if (!vid && !confirm(`판매·반출된 전시품 자리 ${L.length}개를 비울까요?`)) return;
+    [...new Set(L.map(g => g.id))].forEach(id => _sb.from('store_displays').update({ pos_x: null, pos_y: null, positions_json: null }).eq('id', id).then(seSaveErr));
+    const ids = new Set(L.map(g => g.id)); _lGone = _lGone.filter(g => !ids.has(g.id));
+    seLog(`판매·반출 전시품 자리 비움 ${ids.size}건`); seRedraw(); seCheckCount(); seCheckOpen();
+}
 function seSelectPlaceItem(vid) {
     _lPlaceSelected = _layoutDisplays.find(d => d._vid === vid) || null; _lPlaceArm = true;
     seRenderPlaceList();
@@ -25661,7 +25728,11 @@ async function seLayoutLoadStore() {
         _sb.from('store_zones').select('*').eq('store_id', storeId),
         _sb.from('store_displays').select('*').eq('store_id', storeId)
     ]);
+    _lGone = [];
     if (displaysRes.data) {
+        displaysRes.data.filter(d => !seIsAcc(d) && d.sold).forEach(d => { let ps = []; try { ps = JSON.parse(d.positions_json || '[]'); } catch {}
+            const pts = ps.length ? ps.map(q => [q.x, q.y]) : [[d.pos_x, d.pos_y]];
+            pts.forEach(([x, y], i) => { if (x != null && y != null) _lGone.push({ ...d, _vid: d.id + '__g' + i, pos_x: x, pos_y: y }); }); });
         _layoutDisplays = [];
         displaysRes.data.filter(d => !seIsAcc(d) && !d.sold).forEach(d => { // 판매완료는 배치도에서 제외
             const qty = d.quantity || 1;
@@ -25922,7 +25993,7 @@ function seSmInit() { let m = {}; try { m = { ...m, ...JSON.parse(localStorage.g
     document.querySelectorAll('#seSideMenu .sm-sec').forEach(sec => sec.classList.toggle('closed', !!m[sec.dataset.k])); }
 const seH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const seRedraw = () => { if (_l3D && _se3 && _se3.ready) se3Build(); else seLayoutDraw(); };
-let _lMulti = new Set(), _lGMove = null, _lMarq = null, _lRotDrag = null, _lPlaceArm = false, _lSpace = false, _lFlash = null, _lClip = null;
+let _lGone = [], _lPhotoExport = false, _lMulti = new Set(), _lGMove = null, _lMarq = null, _lRotDrag = null, _lPlaceArm = false, _lSpace = false, _lFlash = null, _lClip = null;
 let _lViewOnly = false, _lWallMode = false, _lWallSel = null, _lWallDrag = null, _lPtrs = new Set();
 let _lMeta = { id: null, room: null, views: [], log: [] }, _lVersions = [], _lWho = '';
 const SE_META_T = t => t === 'meta' || t === 'version';
@@ -26071,6 +26142,9 @@ function seOverlay2D() {
     }
     if (_lMarq) { const m = _lMarq, x = Math.min(m.sx, m.ex), y = Math.min(m.sy, m.ey); c.fillStyle = 'rgba(0,62,255,.08)'; c.fillRect(x, y, Math.abs(m.ex - m.sx), Math.abs(m.ey - m.sy));
         c.setLineDash([5 / S, 3 / S]); c.strokeStyle = '#003EFF'; c.lineWidth = 1.2 / S; c.strokeRect(x, y, Math.abs(m.ex - m.sx), Math.abs(m.ey - m.sy)); c.setLineDash([]); }
+    if (!_lPhotoExport) (_lGone || []).forEach(g => { const z = _lZoneOf(g); if (!z) return; const [x, y] = seToWorld(z, g.pos_x, g.pos_y), r = Math.max(16 / S, 30);
+        c.setLineDash([4 / S, 3 / S]); c.strokeStyle = '#DC2626'; c.lineWidth = 1.5 / S; c.fillStyle = 'rgba(254,226,226,.6)'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke(); c.setLineDash([]);
+        c.fillStyle = '#B91C1C'; c.font = `700 ${Math.max(9 / S, 13)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('빈 자리', x, y); });
     if (_lFlash) { const k = ((performance.now() - _lFlash.t0) % 900) / 900;
         [0, 0.5].forEach(o => { const q = (k + o) % 1; c.strokeStyle = `rgba(245,158,11,${1 - q})`; c.lineWidth = 3 / S; c.beginPath(); c.arc(_lFlash.x, _lFlash.y, (18 + 46 * q) / S, 0, Math.PI * 2); c.stroke(); }); }
     if (_lWallMode && _lMeta.room) seWallOverlay(c);
@@ -26485,12 +26559,12 @@ function seRenderPlan(st, W, H) {
     try {
         if (st) { _layoutZones = st.zones.map(seZClone); _lMeta.room = st.room || null; const M = new Map(st.chips.map(c => [c.v, c]));
             _layoutDisplays.forEach(d => { const c = M.get(d._vid); if (!c) { d.pos_x = d.pos_y = null; return; } Object.assign(d, { pos_x: c.x, pos_y: c.y, rot: c.r, col: c.c, frm: c.f, tier: c.t, zone_id: c.z, typ: c.y || null }); }); }
-        const cv = document.createElement('canvas'); _l3D = false; _lSelected = null; _lMulti = new Set(); _lPlaceSelected = null; _lWallMode = false; _lFlash = null; _lDpr = 1;
+        _lPhotoExport = true; const cv = document.createElement('canvas'); _l3D = false; _lSelected = null; _lMulti = new Set(); _lPlaceSelected = null; _lWallMode = false; _lFlash = null; _lDpr = 1;
         const ratio = (() => { _lCanvas = { width: W, height: H }; return seFitTo(W, 1e9, 30); })();
         const h = H || Math.round(Math.min(2800, Math.max(700, W * (ratio || 0.7)))); cv.width = W; cv.height = h; _lCanvas = cv; _lCtx = cv.getContext('2d'); seFitTo(W, h, 30);
         seLayoutDraw(); return cv;
     } finally {
-        _layoutZones = sv.z; _lMeta.room = sv.room; _lCanvas = sv.cv; _lCtx = sv.ctx; _lDpr = sv.dpr; _lScale = sv.s; _lPanX = sv.px; _lPanY = sv.py; _lSelected = sv.sel; _lMulti = sv.mu; _l3D = sv.l3; _lPlaceSelected = sv.ps; _lWallMode = sv.wm; _lFlash = sv.fl;
+        _lPhotoExport = false; _layoutZones = sv.z; _lMeta.room = sv.room; _lCanvas = sv.cv; _lCtx = sv.ctx; _lDpr = sv.dpr; _lScale = sv.s; _lPanX = sv.px; _lPanY = sv.py; _lSelected = sv.sel; _lMulti = sv.mu; _l3D = sv.l3; _lPlaceSelected = sv.ps; _lWallMode = sv.wm; _lFlash = sv.fl;
         sv.dp.forEach(([d, x, y, r, c, f, t, z, ty]) => Object.assign(d, { pos_x: x, pos_y: y, rot: r, col: c, frm: f, tier: t, zone_id: z, typ: ty }));
         setTimeout(() => seLayoutDraw());
     }
