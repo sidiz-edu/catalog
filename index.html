@@ -18,6 +18,7 @@
     <meta name="twitter:title" content="SIDIZ Digital Catalog">
     <meta name="twitter:description" content="시디즈 인체공학 의자 디지털 카탈로그">
     <meta name="twitter:image" content="https://sidiz-catalog.kr/og-image.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <style>
@@ -28,8 +29,8 @@
             --sidiz-light: #e6ebff;
             --sidiz-dark: #001499;
             --warm-gray: #f4f5fb;
-            --text-primary: #1a1a1a;
-            --text-secondary: #6b7280;
+            --text-primary: #0b1220;
+            --text-secondary: #475569;
             --card-shadow: 0 4px 24px rgba(10, 30, 61, 0.08);
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -37,7 +38,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            font-family: 'Noto Sans KR', 'Outfit', sans-serif;
+            font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             background: var(--warm-gray);
             color: var(--text-primary);
             min-height: 100vh;
@@ -61,7 +62,7 @@
             justify-content: space-between;
         }
         .header-logo {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-weight: 900;
             font-size: 1.4rem;
             color: var(--sidiz-dark);
@@ -156,7 +157,7 @@
             z-index: 1;
         }
         .hero h1 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 3rem;
             font-weight: 800;
             color: white;
@@ -225,7 +226,7 @@
             color: var(--text-primary);
             font-size: 1.12rem;
             font-weight: 500;
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif;
         }
         .product-search-input::placeholder { color: #7a8299; }
         .hero-search-clear {
@@ -259,7 +260,7 @@
             margin-bottom: 8px;
         }
         .section-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 2rem;
             font-weight: 700;
             color: var(--sidiz-dark);
@@ -303,7 +304,7 @@
             font-weight: 500;
             cursor: pointer;
             transition: var(--transition);
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif;
         }
         .cat-filter-btn:hover { border-color: var(--sidiz-navy); color: var(--sidiz-navy); }
         .cat-filter-btn.active { background: var(--sidiz-navy); border-color: var(--sidiz-navy); color: white; }
@@ -316,7 +317,7 @@
             margin-top: 16px;
         }
         .product-category-header h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 1rem;
             font-weight: 700;
             color: var(--sidiz-navy);
@@ -377,7 +378,7 @@
             padding: 24px;
         }
         .product-card-body h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 1.25rem;
             font-weight: 700;
             margin-bottom: 6px;
@@ -396,7 +397,7 @@
         }
         .product-card-body .price {
             margin-top: 16px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 1.3rem;
             font-weight: 700;
             color: var(--text-primary);
@@ -486,13 +487,13 @@
         .display-sale-card .ds-label-chip {
             position: absolute; top: 12px; left: 12px;
             background: #003EFF; color: #fff;
-            font-family: 'Outfit', sans-serif; font-size: 0.65rem; font-weight: 600;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; font-size: 0.65rem; font-weight: 600;
             letter-spacing: .08em; text-transform: uppercase;
             padding: 3px 9px; border-radius: 20px;
         }
         .display-sale-card .ds-grade-chip {
             position: absolute; top: 12px; right: 12px;
-            font-family: 'Outfit', sans-serif; font-size: 0.65rem; font-weight: 600;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; font-size: 0.65rem; font-weight: 600;
             letter-spacing: .06em; text-transform: uppercase;
             padding: 3px 9px; border-radius: 20px; border: 1px solid;
         }
@@ -501,7 +502,7 @@
 
         .display-sale-card .ds-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
         .display-sale-card .ds-product-name {
-            font-family: 'Outfit', sans-serif; font-weight: 300;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; font-weight: 300;
             font-size: 1.08rem; color: #0f172a; letter-spacing: -.01em; margin: 0 0 4px;
         }
         .display-sale-card .ds-sku {
@@ -510,16 +511,16 @@
         }
         .display-sale-card .ds-divider { border: none; border-top: 1px solid #f1f5f9; margin: 0 0 12px; }
         .display-sale-card .ds-price-row { display: flex; align-items: baseline; gap: 7px; margin-bottom: 2px; }
-        .display-sale-card .ds-original { font-size: 0.75rem; color: #cbd5e1; text-decoration: line-through; font-family: 'Outfit', sans-serif; }
+        .display-sale-card .ds-original { font-size: 0.75rem; color: #cbd5e1; text-decoration: line-through; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; }
         .display-sale-card .ds-discount { font-size: 0.72rem; color: #ef4444; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
-        .display-sale-card .ds-sale-price { font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 600; color: #003EFF; letter-spacing: -.02em; margin-bottom: 14px; }
+        .display-sale-card .ds-sale-price { font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; font-size: 1.35rem; font-weight: 600; color: #003EFF; letter-spacing: -.02em; margin-bottom: 14px; }
         .display-sale-card .ds-store { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-        .display-sale-card .ds-store-name { font-size: 0.75rem; color: #94a3b8; font-family: 'Outfit', sans-serif; }
+        .display-sale-card .ds-store-name { font-size: 0.75rem; color: #94a3b8; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; }
         .display-sale-card .ds-phone {
             display: inline-flex; align-items: center; gap: 4px;
             background: #003EFF; color: #fff; border-radius: 8px;
             padding: 6px 12px; font-size: 0.75rem; font-weight: 600;
-            text-decoration: none; font-family: 'Outfit', sans-serif; letter-spacing: .01em;
+            text-decoration: none; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; letter-spacing: .01em;
             transition: background .15s;
         }
         .display-sale-card .ds-phone:hover { background: #0030cc; }
@@ -540,12 +541,12 @@
         .ds-spec-link { display:inline-flex; align-items:center; gap:7px; padding:10px 20px; border-radius:10px; background:#003EFF; color:#fff; font-family:'Outfit',sans-serif; font-size:0.83rem; font-weight:500; letter-spacing:.02em; text-decoration:none; margin-top:14px; transition:background .15s; }
         .ds-spec-link:hover { background:#0030cc; }
         /* ── 단종 제품 ── */
-        .disc-cat-btn { color: #9ca3af !important; border-color: #d1d5db !important; }
+        .disc-cat-btn { color: #6b7280 !important; border-color: #d1d5db !important; }
         .disc-cat-btn.active { background: #6b7280 !important; color: #fff !important; border-color: #6b7280 !important; }
         .badge-disc { background: #6b7280 !important; color: #fff; }
         .product-card.disc-card { opacity: 0.82; }
-        .product-card.disc-card .price { color: #9ca3af; font-size: 0.8rem; font-weight: 500; }
-        .disc-note { font-size: 0.78rem; color: #9ca3af; margin-top: 4px; }
+        .product-card.disc-card .price { color: #6b7280; font-size: 0.8rem; font-weight: 500; }
+        .disc-note { font-size: 0.78rem; color: #6b7280; margin-top: 4px; }
         .color-thumb {
             width:68px; height:68px; border-radius:10px;
             border:2px solid var(--border); cursor:pointer;
@@ -556,7 +557,7 @@
         .color-thumb.active { border-color:var(--sidiz-navy); box-shadow:0 0 0 2px var(--sidiz-navy); }
         .color-thumb:hover:not(.active) { border-color:#93c5fd; transform:scale(1.05); }
         .detail-info .name {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 2.2rem;
             font-weight: 800;
             color: var(--sidiz-dark);
@@ -575,9 +576,9 @@
             margin-bottom: 8px;
         }
         .detail-tags { margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
-        .detail-base-price { font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .detail-base-price { font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
         .detail-info .price-tag {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 1.8rem;
             font-weight: 700;
             color: var(--text-primary);
@@ -601,12 +602,12 @@
             color: var(--sidiz-coral);
         }
         .detail-color-info { margin-top: 10px; padding-left: 14px; border-left: 2px solid #dde3f0; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
-        .detail-color-info #detailColorPrice { font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--sidiz-coral); display: none; flex-shrink: 0; gap: 10px; align-items: center; }
+        .detail-color-info #detailColorPrice { font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--sidiz-coral); display: none; flex-shrink: 0; gap: 10px; align-items: center; }
         .detail-price-active #detailColorPrice { display: flex !important; }
         #detailSkuDisplay { font-size:1rem; font-weight:600; color:#111; font-family:'Outfit',monospace; letter-spacing:0.5px; }
         .detail-sku-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
         .sku-copy-group { display:inline-flex; align-items:center; gap:5px; flex-wrap:nowrap; }
-        .sku-copy-btn { background:none; border:1px solid #d1d5db; white-space:nowrap; border-radius:4px; padding:2px 7px; font-size:0.63rem; color:#6b7280; cursor:pointer; transition:all 0.15s; line-height:1.4; }
+        .sku-copy-btn { background:none; border:1px solid #d1d5db; white-space:nowrap; border-radius:4px; padding:2px 7px; font-size:0.63rem; color:#4b5563; cursor:pointer; transition:all 0.15s; line-height:1.4; }
         .sku-copy-btn:hover { border-color:var(--sidiz-navy); color:var(--sidiz-navy); }
         .sku-copy-full { border-color:var(--sidiz-navy); color:var(--sidiz-navy); font-weight:700; }
         .sku-copy-full:hover { background:var(--sidiz-navy); color:#fff; }
@@ -614,10 +615,10 @@
         .old-code-row { flex-basis:100%; display:none; flex-direction:column; gap:3px; margin-top:4px; }
         .old-code-row.on { display:flex; }
         .old-code-line { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
-        .old-code-label { font-size:0.6rem; color:#9ca3af; letter-spacing:0.3px; flex-shrink:0; }
+        .old-code-label { font-size:0.6rem; color:#6b7280; letter-spacing:0.3px; flex-shrink:0; }
         .code-part-chip { font-size:0.64rem; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:4px; padding:1px 6px; cursor:help; }
         .old-code-chip { font-family:'Outfit',monospace; font-size:0.66rem; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:4px; padding:1px 6px; cursor:help; letter-spacing:0.4px; }
-        .old-code-chip.guess { color:#6b7280; background:#f9fafb; border-color:#e5e7eb; }
+        .old-code-chip.guess { color:#4b5563; background:#f9fafb; border-color:#e5e7eb; }
         .color-cart-row { margin: 8px 0 16px; }
         .btn-color-cart {
             display: inline-flex; align-items: center; gap: 6px;
@@ -687,11 +688,11 @@
 
         /* ── COLOR GALLERY IN DETAIL ── */
         .detail-selector-group { margin-top: 14px; }
-        .detail-selector-label { font-size: 0.65rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 7px; }
+        .detail-selector-label { font-size: 0.65rem; font-weight: 700; color: #6b7280; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 7px; }
         .detail-color-section { padding-left: 14px; border-left: 2px solid #dde3f0; margin-top: 10px; }
         .detail-color-bar { display: flex; gap: 8px; flex-wrap: wrap; }
         .detail-color-group { width: 100%; display: flex; flex-direction: column; gap: 6px; }
-        .detail-color-group-label { font-size: 0.65rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.7px; text-transform: uppercase; }
+        .detail-color-group-label { font-size: 0.65rem; font-weight: 700; color: #6b7280; letter-spacing: 0.7px; text-transform: uppercase; }
         .detail-color-group-chips { display: flex; flex-wrap: wrap; gap: 8px; }
         .detail-color-chip {
             display: flex; align-items: center; gap: 6px;
@@ -927,7 +928,7 @@
             border-radius: 50%;
             background: var(--sidiz-blue);
             color: white;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 0.8rem;
             font-weight: 700;
             display: flex;
@@ -1070,7 +1071,7 @@
             border-radius: 50%;
         }
         .footer-cta h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             color: white;
             font-size: 1.6rem;
             font-weight: 700;
@@ -1581,7 +1582,7 @@
         .report-action-btn:hover { border-color: var(--sidiz-navy); color: var(--sidiz-navy); }
         .report-action-btn.resolve { background: #ecfdf5; border-color: #86efac; color: #166534; }
         .report-item.resolved { opacity: 0.55; }
-        .report-item.resolved .report-item-cat { background: #f3f4f6; color: #9ca3af; }
+        .report-item.resolved .report-item-cat { background: #f3f4f6; color: #6b7280; }
         .report-empty { text-align: center; color: var(--text-secondary); font-size: 0.88rem; padding: 32px 0; }
         .report-badge {
             display: inline-flex;
@@ -1623,7 +1624,7 @@
             animation: fadeUp 0.3s ease;
         }
         .admin-modal h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 1.2rem;
             font-weight: 700;
             color: var(--sidiz-dark);
@@ -1803,7 +1804,7 @@
         }
         .edit-panel-overlay.open { display: block; }
         .card-edit-panel h4 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 1.05rem;
             font-weight: 700;
             color: var(--sidiz-dark);
@@ -1837,7 +1838,7 @@
             border-radius: 10px;
             padding: 10px 14px;
             font-size: 0.88rem;
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif;
             color: var(--text-primary);
             outline: none;
             transition: border-color 0.2s;
@@ -2320,7 +2321,7 @@
         }
         .link-section-sub { font-size: 0.74rem; color: #aaa; margin-bottom: 12px; }
         .link-product-grid { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-        .link-prod-group-label { width: 100%; font-size: 0.72rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.5px; margin-top: 8px; margin-bottom: 2px; }
+        .link-prod-group-label { width: 100%; font-size: 0.72rem; font-weight: 700; color: #6b7280; letter-spacing: 0.5px; margin-top: 8px; margin-bottom: 2px; }
         .link-prod-chip {
             display: flex; align-items: center; gap: 6px;
             padding: 7px 13px; border-radius: 30px;
@@ -2497,14 +2498,14 @@
             }
             .pci-cover-brand { font-size: 22px; font-weight: 900; color: #001499; letter-spacing: -0.5px; }
             .pci-cover-brand span { color: #0D3BFF; }
-            .pci-cover-store-name { font-size: 11px; color: #6b7280; margin-top: 3px; }
+            .pci-cover-store-name { font-size: 11px; color: #4b5563; margin-top: 3px; }
             .pci-cover-doc-title { font-size: 18px; font-weight: 800; color: #0D3BFF; letter-spacing: 0.25em; text-align: right; }
             .pci-cover-hero {
                 flex: 1; display: flex; flex-direction: column;
                 align-items: center; justify-content: center; gap: 8px;
             }
             .pci-cover-hero-main { font-size: 42px; font-weight: 900; color: #001499; letter-spacing: -2px; }
-            .pci-cover-hero-sub  { font-size: 13px; color: #6b7280; letter-spacing: 0.15em; }
+            .pci-cover-hero-sub  { font-size: 13px; color: #4b5563; letter-spacing: 0.15em; }
             .pci-cover-meta {
                 display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;
             }
@@ -2512,7 +2513,7 @@
                 background: #f8f9ff; border: 1px solid #e6ebff; border-radius: 8px; padding: 12px 14px;
             }
             .pci-cover-meta .meta-box .label {
-                font-size: 10px; font-weight: 700; color: #6b7280;
+                font-size: 10px; font-weight: 700; color: #4b5563;
                 text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
             }
             .pci-cover-meta .meta-box .val { font-size: 13px; font-weight: 600; }
@@ -2557,7 +2558,7 @@
             }
             .pci-cover-store-row { font-size: 10px; }
             .pci-cover-store-nm  { font-weight: 700; color: #1a1a1a; }
-            .pci-cover-store-inf { color: #6b7280; margin-top: 1px; }
+            .pci-cover-store-inf { color: #4b5563; margin-top: 1px; }
             .pci-block {
                 display: grid; grid-template-columns: 100px 1fr; gap: 10px;
                 padding: 10px; margin-bottom: 8px;
@@ -2567,12 +2568,12 @@
             }
             .pci-img { width: 100px; height: 100px; object-fit: contain; }
             .pci-name { font-size: 14px; font-weight: 700; }
-            .pci-tagline { font-size: 10px; color: #6b7280; margin: 2px 0 4px; }
+            .pci-tagline { font-size: 10px; color: #4b5563; margin: 2px 0 4px; }
             .pci-desc { font-size: 10px; color: #555; margin-bottom: 6px; line-height: 1.5; }
             .pci-table { width: 100%; border-collapse: collapse; font-size: 10px; }
             .pci-table th { background: #f0f4ff; padding: 3px 6px; text-align: left; font-weight: 600; }
             .pci-table td { padding: 2px 6px; border-bottom: 1px solid #f0f0f0; }
-            .pci-table .pv-orig { text-align: right; color: #9ca3af; text-decoration: line-through; }
+            .pci-table .pv-orig { text-align: right; color: #6b7280; text-decoration: line-through; }
             .pci-table .pv-price { text-align: right; font-weight: 600; color: #0D3BFF; }
         }
 
@@ -3119,7 +3120,7 @@
         .qty-val { font-weight: 700; font-size: 0.9rem; min-width: 20px; text-align: center; }
         .cart-remove {
             background: none; border: none; cursor: pointer;
-            color: #9ca3af; font-size: 0.85rem; padding: 4px;
+            color: #6b7280; font-size: 0.85rem; padding: 4px;
             margin-left: 4px;
         }
         .cart-remove:hover { color: #ef4444; }
@@ -3166,7 +3167,7 @@
         .promo-banner-body { overflow: hidden; max-height: 0; transition: max-height 0.35s ease; }
         .promo-banner.open .promo-banner-body { max-height: 2000px; }
         .promo-banner-title {
-            font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 800;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; font-size: 1.25rem; font-weight: 800;
             color: #1a1a1a; display: flex; align-items: center; gap: 10px;
         }
         .promo-banner-title .month-chip {
@@ -3359,7 +3360,7 @@
             display: inline-block; font-size: 0.75rem; font-weight: 700;
             color: #16a34a; text-align: center; min-width: 44px;
         }
-        .b2b-rate-badge.zero { color: #9ca3af; }
+        .b2b-rate-badge.zero { color: #6b7280; }
         .b2b-summary {
             background: #f8f9ff; border: 1px solid #e6ebff; border-radius: 10px;
             padding: 12px 14px; margin-top: 14px;
@@ -3389,7 +3390,7 @@
         /* ── VARIANT PRICING ── */
         .variant-pricing { margin-bottom: 24px; }
         .variant-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-size: 1rem; font-weight: 700;
             color: var(--sidiz-dark);
             margin-bottom: 12px;
@@ -3406,7 +3407,7 @@
         .variant-cart-btn:hover { opacity:0.85; }
         .variant-name { font-size: 0.88rem; font-weight: 500; flex: 1; min-width: 110px; }
         .variant-price {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
             font-weight: 700; font-size: 0.95rem;
             color: var(--sidiz-dark);
             display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 6px;
@@ -3455,7 +3456,7 @@
         .faq-search-wrap input:focus { border-color: var(--sidiz-navy); }
         .faq-search-icon {
             position: absolute; left: 13px; top: 50%;
-            transform: translateY(-50%); color: #9ca3af; font-size: 0.95rem;
+            transform: translateY(-50%); color: #6b7280; font-size: 0.95rem;
         }
         .faq-cat-bar {
             display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
@@ -3463,7 +3464,7 @@
         .faq-cat-btn {
             padding: 6px 14px; border-radius: 99px;
             border: 1.5px solid #e5e7eb; background: #fff;
-            font-size: 0.8rem; font-weight: 600; color: #6b7280;
+            font-size: 0.8rem; font-weight: 600; color: #4b5563;
             cursor: pointer; transition: all 0.15s; white-space: nowrap;
         }
         .faq-cat-btn:hover { border-color: var(--sidiz-navy); color: var(--sidiz-navy); }
@@ -3486,7 +3487,7 @@
             flex-shrink: 0; width: 20px; height: 20px;
             border-radius: 50%; background: #e5e7eb;
             display: flex; align-items: center; justify-content: center;
-            font-size: 0.75rem; color: #6b7280; transition: all 0.2s;
+            font-size: 0.75rem; color: #4b5563; transition: all 0.2s;
             margin-top: 1px;
         }
         .faq-item.open .faq-q-icon { background: var(--sidiz-navy); color: #fff; transform: rotate(45deg); }
@@ -3503,7 +3504,7 @@
         }
         .faq-empty {
             text-align: center; padding: 48px 0;
-            color: #9ca3af; font-size: 0.9rem;
+            color: #6b7280; font-size: 0.9rem;
         }
         /* FAQ 비밀번호 모달 */
         .faq-pw-overlay {
@@ -3525,8 +3526,8 @@
         .ref-acc-icon { font-size: 1.1rem; flex-shrink: 0; }
         .ref-acc-title-wrap { flex: 1; display: flex; flex-direction: column; gap: 2px; }
         .ref-acc-title { font-size: 0.9rem; font-weight: 800; color: var(--sidiz-dark); }
-        .ref-acc-sub { font-size: 0.72rem; color: #9ca3af; font-weight: 400; }
-        .ref-acc-arrow { font-size: 0.8rem; color: #9ca3af; transition: transform 0.2s; margin-left: auto; flex-shrink: 0; }
+        .ref-acc-sub { font-size: 0.72rem; color: #6b7280; font-weight: 400; }
+        .ref-acc-arrow { font-size: 0.8rem; color: #6b7280; transition: transform 0.2s; margin-left: auto; flex-shrink: 0; }
         .ref-accordion.open .ref-acc-arrow { transform: rotate(180deg); }
         .ref-accordion.open .ref-acc-btn { background: #eef2ff; }
         .ref-acc-body { display: none; padding: 16px; border-top: 1px solid #e5e7eb; }
@@ -3537,7 +3538,7 @@
         .guide-item { font-size: 0.85rem; color: #374151; line-height: 1.7; }
         .guide-item-header { display: flex; align-items: center; gap: 10px; width: 100%; background: #f8f9ff; border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: background 0.15s; }
         .guide-item-header:hover { background: #eef2ff; }
-        .guide-item-header .ref-acc-arrow { margin-left: auto; font-size: 0.8rem; color: #9ca3af; transition: transform 0.2s; }
+        .guide-item-header .ref-acc-arrow { margin-left: auto; font-size: 0.8rem; color: #6b7280; transition: transform 0.2s; }
         .guide-inner-acc.open .guide-item-header { border-radius: 10px 10px 0 0; background: #eef2ff; }
         .guide-inner-acc.open .guide-item-header .ref-acc-arrow { transform: rotate(180deg); }
         .guide-inner-body { display: none; border: 1.5px solid #e5e7eb; border-top: none; border-radius: 0 0 10px 10px; padding: 16px; margin-bottom: 10px; }
@@ -3546,14 +3547,14 @@
         .guide-item-title { font-size: 0.95rem; font-weight: 800; color: #001499; }
         .guide-section { margin-bottom: 14px; }
         .guide-section-title { font-size: 0.82rem; font-weight: 800; color: #374151; background: #f3f4f6; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
-        .guide-sub-title { font-size: 0.8rem; font-weight: 700; color: #6b7280; margin: 8px 0 4px; }
+        .guide-sub-title { font-size: 0.8rem; font-weight: 700; color: #4b5563; margin: 8px 0 4px; }
         .guide-points { display: flex; flex-direction: column; gap: 4px; padding-left: 8px; }
         .guide-flow { background: #eff6ff; border-left: 3px solid #0D3BFF; padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 0.82rem; margin-bottom: 8px; color: #1e3a8a; }
         .guide-conclusion { padding: 8px 12px; border-radius: 8px; font-size: 0.82rem; margin-top: 6px; }
         .guide-conclusion.normal { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
         .guide-conclusion.defect { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
         .guide-as-cards { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-        .guide-as-card { background: #f3f4f6; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-family: 'Outfit', monospace; color: #6b7280; }
+        .guide-as-card { background: #f3f4f6; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-family: 'Outfit', monospace; color: #4b5563; }
         .ref-spec-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 700px; }
         .ref-spec-table th { background: var(--sidiz-navy); color: white; font-weight: 700; padding: 10px 12px; text-align: center; white-space: nowrap; font-size: 0.75rem; letter-spacing: 0.3px; }
         .ref-spec-table th:first-child { text-align: left; border-radius: 10px 0 0 0; }
@@ -3588,7 +3589,7 @@
             box-shadow: 0 8px 40px rgba(0,0,0,0.25); text-align: center;
         }
         .se-pw-logo { font-size: 1.2rem; font-weight: 900; color: #001499; margin-bottom: 4px; }
-        .se-pw-sub  { font-size: 0.8rem; color: #9ca3af; margin-bottom: 16px; }
+        .se-pw-sub  { font-size: 0.8rem; color: #6b7280; margin-bottom: 16px; }
         .se-pw-box input {
             width: 100%; padding: 12px 14px; border: 1.5px solid #e5e7eb;
             border-radius: 10px; font-size: 1.1rem; text-align: center;
@@ -3620,7 +3621,7 @@
         }
         .se-panel-title { font-size: 1.05rem; font-weight: 800; color: #001499; }
         .se-qbox-section { margin-top: 18px; }
-        .se-section-label { font-size: 0.78rem; font-weight: 700; color: #6b7280; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }
+        .se-section-label { font-size: 0.78rem; font-weight: 700; color: #4b5563; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }
         .se-qbox-textarea {
             width: 100%; box-sizing: border-box; padding: 12px; border: 1.5px solid #e5e7eb;
             border-radius: 10px; font-size: 0.88rem; resize: none; height: 90px;
@@ -3647,7 +3648,7 @@
             color: #0D3BFF; font-size: 0.88rem; font-weight: 700; cursor: pointer; margin-bottom: 18px;
         }
         .se-section-label {
-            font-size: 0.72rem; font-weight: 700; color: #9ca3af;
+            font-size: 0.72rem; font-weight: 700; color: #6b7280;
             letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px;
         }
         .se-scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -3658,12 +3659,12 @@
         .se-scenario-card:active { transform: scale(0.97); border-color: #0D3BFF; background: #f0f4ff; }
         .se-scenario-emoji { font-size: 1.6rem; margin-bottom: 6px; }
         .se-scenario-title { font-size: 0.85rem; font-weight: 700; color: #1a1a1a; margin-bottom: 3px; }
-        .se-scenario-desc  { font-size: 0.72rem; color: #9ca3af; line-height: 1.4; }
+        .se-scenario-desc  { font-size: 0.72rem; color: #6b7280; line-height: 1.4; }
         .se-scenario-steps { font-size: 0.72rem; color: #0D3BFF; margin-top: 6px; font-weight: 600; }
         .se-close-btn {
             width: 100%; margin-top: 16px; padding: 12px;
             background: #f3f4f6; border: none; border-radius: 12px;
-            font-size: 0.9rem; color: #6b7280; cursor: pointer; font-weight: 600;
+            font-size: 0.9rem; color: #4b5563; cursor: pointer; font-weight: 600;
         }
 
         /* 투어 */
@@ -3690,10 +3691,10 @@
             letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px;
         }
         .tour-card-title { font-size: 1rem; font-weight: 800; color: #1a1a1a; margin-bottom: 8px; }
-        .tour-card-text  { font-size: 0.85rem; color: #6b7280; line-height: 1.6; margin-bottom: 12px; }
+        .tour-card-text  { font-size: 0.85rem; color: #4b5563; line-height: 1.6; margin-bottom: 12px; }
         .tour-progress   { font-size: 0.75rem; color: #c4c9d4; text-align: center; margin-bottom: 10px; }
         .tour-nav { display: flex; gap: 8px; align-items: center; }
-        .tour-skip { padding: 10px 12px; background: #f3f4f6; border: none; border-radius: 10px; font-size: 0.8rem; color: #9ca3af; cursor: pointer; }
+        .tour-skip { padding: 10px 12px; background: #f3f4f6; border: none; border-radius: 10px; font-size: 0.8rem; color: #6b7280; cursor: pointer; }
         .tour-prev { padding: 10px 12px; background: #f3f4f6; border: none; border-radius: 10px; font-size: 0.85rem; font-weight: 600; color: #374151; cursor: pointer; }
         .tour-next { flex: 1; padding: 12px; background: #001499; color: #fff; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 
@@ -3736,18 +3737,18 @@
             display: flex; justify-content: space-between; align-items: center;
         }
         .se-logs-title { font-size: 1rem; font-weight: 800; color: #001499; }
-        .se-logs-count { font-size: 0.8rem; color: #9ca3af; }
-        .se-logs-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #9ca3af; }
+        .se-logs-count { font-size: 0.8rem; color: #6b7280; }
+        .se-logs-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #6b7280; }
         .se-logs-body { overflow-y: auto; flex: 1; }
         .se-logs-table { width: 100%; border-collapse: collapse; }
         .se-logs-table th {
             padding: 10px 16px; text-align: left; font-size: 0.72rem;
-            font-weight: 700; color: #9ca3af; text-transform: uppercase;
+            font-weight: 700; color: #6b7280; text-transform: uppercase;
             letter-spacing: 0.5px; background: #f9fafb; position: sticky; top: 0;
         }
         .se-logs-table td { padding: 12px 16px; font-size: 0.85rem; color: #374151; border-top: 1px solid #f3f4f6; }
         .se-logs-table tr:hover td { background: #f9fafb; }
-        .se-logs-empty { padding: 40px; text-align: center; color: #9ca3af; font-size: 0.85rem; }
+        .se-logs-empty { padding: 40px; text-align: center; color: #6b7280; font-size: 0.85rem; }
 
         @media print { .se-panel, .se-pw-overlay, .tour-dim, .tour-highlight, .tour-card { display: none !important; } }
 
@@ -3765,7 +3766,7 @@
         .pcl-dot { width:10px; height:10px; border-radius:2px; flex-shrink:0; display:inline-block; }
         .promo-cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; }
         .pcd { font-size:0.75rem; padding:5px 2px; border-radius:6px; color:#374151; }
-        .pcd-hd { font-size:0.7rem; font-weight:700; padding:3px 0; color:#6b7280; }
+        .pcd-hd { font-size:0.7rem; font-weight:700; padding:3px 0; color:#4b5563; }
         .pcd-hd.sun { color:#ef4444; } .pcd-hd.sat { color:#4361ee; }
         .pcd.hak { background:#fff4ed; color:#c2410c; font-weight:600; }
         .pcd.liv { background:#dcfce7; color:#166534; font-weight:600; }
@@ -3864,6 +3865,66 @@
     #mSeSheet .it small { margin-left:auto; color:#94a3b8; font-weight:400; font-size:.75rem; }
 }
 </style>
+<style id="uxP2">
+/* ── PC 정리 · 글꼴 · 색상 ── */
+html { font-size: 17px; }
+body { -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
+.hero p { color: rgba(255,255,255,.9); }
+.hero-badge { color:#fff; background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.3); }
+.card-compare-price { color:#8b93a1; }
+.section-desc { color: var(--text-secondary); }
+.header-nav { align-items:center; }
+.header-nav a, .nav-grp-tg { font-size:.9rem; font-weight:600; color:#334155; }
+.nav-grp { position:relative; }
+.nav-grp-tg { border:none; background:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-family:inherit; white-space:nowrap; }
+.nav-grp-tg:hover, .nav-grp.open .nav-grp-tg { background:var(--sidiz-light); color:var(--sidiz-blue); }
+.nav-grp:has(a.active) > .nav-grp-tg { background:var(--sidiz-navy); color:#fff; }
+.nav-grp-menu { display:none; position:absolute; top:calc(100% + 6px); left:0; min-width:180px; background:#fff; border:1px solid #e3e7ef; border-radius:12px; box-shadow:0 10px 30px rgba(15,23,42,.12); padding:6px; z-index:300; }
+.nav-grp-menu.right { left:auto; right:0; }
+.nav-grp.open .nav-grp-menu { display:block; }
+.nav-grp-menu a, .nav-grp-menu button { display:block; width:100%; text-align:left; border:none; background:none; padding:10px 12px; border-radius:8px; font-size:.9rem; font-weight:500; color:#0f172a; cursor:pointer; font-family:inherit; }
+.nav-grp-menu a:hover, .nav-grp-menu button:hover { background:#f1f4fb; color:var(--sidiz-blue); }
+.nav-grp-menu a.active { background:var(--sidiz-light); color:var(--sidiz-blue); }
+.nav-sale-link { display:none !important; }
+body.guest-mode .nav-grp-se { display:none !important; }
+.nav-fab, .report-fab, .qbox-fab, #seMgmtBtn { display:none !important; }
+.prod-sticky { position:sticky; top:64px; z-index:60; background:var(--warm-gray); margin:0 -8px; padding:10px 8px 2px; }
+.prod-sticky { display:flex; flex-wrap:wrap; align-items:center; column-gap:12px; }
+.prod-sticky .product-search-wrap { flex:0 1 360px; max-width:360px; margin-bottom:8px; padding-top:9px; padding-bottom:9px; }
+.prod-sticky .cat-seg { margin-bottom:8px; flex-shrink:0; }
+.prod-sticky #catFilterMain { flex:1; min-width:0; flex-wrap:nowrap; }
+.prod-sticky #catFilterMain .cat-filter-btn { flex-shrink:0; }
+.prod-sticky #repairSubFilter { flex-basis:100%; }
+.prod-sticky #catFilterMain { margin-bottom:8px; }
+.product-card-body .subtitle { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+.product-card-body p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+@media (max-width: 768px) {
+    html { font-size: 16.5px; }
+    .nav-grp { display:contents; }
+    .nav-grp-tg, .nav-grp-se { display:none !important; }
+    .nav-grp-menu { display:contents; }
+    .nav-grp-menu a { text-align:left; padding:12px 16px; font-size:.95rem; }
+    .nav-sale-link { display:block !important; }
+    .prod-sticky { margin:0 -16px; padding:8px 16px 2px; }
+    .prod-sticky .product-search-wrap { flex:1 1 100%; max-width:none; margin-bottom:8px; }
+    .prod-sticky .cat-seg { margin-bottom:6px; }
+    .prod-sticky #catFilterMain { flex:1 1 100%; margin-bottom:6px; }
+    .product-card-body p { -webkit-line-clamp:2; }
+}
+</style>
+<script>
+function navGrpClose() { document.querySelectorAll('.nav-grp.open').forEach(g => g.classList.remove('open')); }
+function navGrpToggle(tg) { const g = tg.closest('.nav-grp'); const on = !g.classList.contains('open'); navGrpClose(); if (on) g.classList.add('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('.nav-grp')) navGrpClose(); });
+document.addEventListener('click', e => { if (e.target.closest('.nav-grp-menu a')) navGrpClose(); });
+document.addEventListener('DOMContentLoaded', () => {
+    const r = document.getElementById('navSeReport'); if (!r) return; let tm = null;
+    const st = () => { tm = setTimeout(() => { tm = null; r._lp = 1; navGrpClose(); openReportPanel(); }, 600); };
+    r.addEventListener('click', e => { if (r._lp) { r._lp = 0; e.stopImmediatePropagation(); } }, true);
+    const cn = () => { if (tm) { clearTimeout(tm); tm = null; } };
+    r.addEventListener('mousedown', st); r.addEventListener('mouseup', cn); r.addEventListener('mouseleave', cn);
+});
+</script>
 </head>
 <body>
 
@@ -4122,11 +4183,27 @@
     <div class="header-nav" id="headerNav">
         <a class="active" onclick="navigate('products', this)">제품 라인업</a>
         <a onclick="navigate('compare', this)">모델 비교</a>
-        <a onclick="navigate('process', this)">구매 후 안내</a>
-        <a onclick="navigate('posture', this)">올바른 사용법</a>
-        <a onclick="navigate('care', this)">관리법</a>
+        <div class="nav-grp">
+            <button class="nav-grp-tg" onclick="navGrpToggle(this)">고객 안내 ▾</button>
+            <div class="nav-grp-menu">
+                <a onclick="navigate('process', this)">구매 후 안내</a>
+                <a onclick="navigate('posture', this)">올바른 사용법</a>
+                <a onclick="navigate('care', this)">관리법</a>
+            </div>
+        </div>
         <a class="faq-nav-link" onclick="openJaryo(this)">자료실</a>
-        <a onclick="navigate('displaySale', this)">🏷️ 전시품 판매</a>
+        <a class="nav-sale-link" onclick="navigate('displaySale', this)">🏷️ 전시품 판매</a>
+        <div class="nav-grp nav-grp-se">
+            <button class="nav-grp-tg" onclick="navGrpToggle(this)">💼 SE ▾</button>
+            <div class="nav-grp-menu right">
+                <button onclick="navGrpClose();openSELogin()">📊 SE Management</button>
+                <button onclick="navGrpClose();_openSEPw()">📖 SE 가이드</button>
+                <button onclick="navGrpClose();navigate('displaySale', document.querySelector('.header-nav .nav-sale-link'))">🏷️ 전시품 판매</button>
+                <button onclick="navGrpClose();heroGo('promo')">🎁 이달의 행사</button>
+                <button onclick="navGrpClose();openQboxModal()">💬 질문 상자</button>
+                <button id="navSeReport" onclick="if(this._lp){this._lp=0;return}navGrpClose();openReportModal()" title="길게 누르면 신고 내역">🚩 오류 신고</button>
+            </div>
+        </div>
         <div class="nav-deploy-trigger" id="deployTrigger"
             onmousedown="startDeployPress()" onmouseup="cancelDeployPress()" onmouseleave="cancelDeployPress()"
             ontouchstart="startDeployPress(event)" ontouchend="cancelDeployPress()"
@@ -4193,13 +4270,13 @@
                     <div class="promo-rate-row"><span class="rate-label">WORK · 신인상</span><span class="rate-val" style="background:#b45309;">뮤브</span></div>
                     <div class="promo-rate-row"><span class="rate-label">STUDY · 몰입상</span><span class="rate-val" style="background:#b45309;">아이블</span></div>
                     <div class="promo-rate-row"><span class="rate-label">STUDY · 꿈나무상</span><span class="rate-val" style="background:#b45309;">링고</span></div>
-                    <span style="font-size:0.78rem;color:#6b7280;display:block;margin-top:6px;line-height:1.7;">
+                    <span style="font-size:0.78rem;color:#4b5563;display:block;margin-top:6px;line-height:1.7;">
                         수상작은 <b>직접 앉아 볼 때 차이가 가장 잘 느껴지는 의자</b> — 매장에서 앉아 비교해 보도록 안내해 주세요.<br>
                         제품별 혜택 금액은 <b>시디즈닷컴 스페셜 오퍼 페이지</b>에서 확인 후 안내 (품목별 할인율 상이)<br>
                         다른 쿠폰과 중복 불가 → 보유 쿠폰 중 혜택이 가장 큰 쿠폰 안내<br>
                         대상: T50 2세대 · T50 AIR 2세대 / T60 27년형 · T60 AIR 27년형 (LARGE 포함) / 링고 2세대<br>
                         <b style="color:#b91c1c;">T50 1세대 · T60 구사양 · 링고 1세대 제외 — 주문 전 사양 확인 · 사업자·대량 구매 제외</b><br>
-                        <span style="color:#9ca3af;">조건은 스페셜 오퍼 페이지 기준 · 변경될 수 있으니 안내 전 최신 내용 확인</span>
+                        <span style="color:#6b7280;">조건은 스페셜 오퍼 페이지 기준 · 변경될 수 있으니 안내 전 최신 내용 확인</span>
                     </span>
                 </div>
                 <div class="promo-card-footer">📅 12/26(토) ~ 1/10(일)</div>
@@ -4218,7 +4295,7 @@
                     <div class="promo-rate-row"><span class="rate-label">트레보 <span style="text-decoration:line-through;color:#aaa;">145,000</span></span><span class="rate-val" style="background:#db2777;">130,500원</span></div>
                     <div class="promo-rate-row"><span class="rate-label">링고 2세대 <span style="text-decoration:line-through;color:#aaa;">199,000</span></span><span class="rate-val" style="background:#db2777;">179,100원</span></div>
                     <div class="promo-rate-row"><span class="rate-label">마네 <span style="text-decoration:line-through;color:#aaa;">70,000~</span></span><span class="rate-val" style="background:#db2777;">63,000원~</span></div>
-                    <span style="font-size:0.78rem;color:#6b7280;display:block;margin-top:6px;line-height:1.7;">
+                    <span style="font-size:0.78rem;color:#4b5563;display:block;margin-top:6px;line-height:1.7;">
                         색으로 의자를 고르는 재미를 함께 안내해 주세요.<br>
                         <b style="color:#b91c1c;">T90은 천연가죽 리미티드 팔레트(드라이로즈·데이지옐로우·그레이시민트·틸블루·딥네이비), GX는 카멜레온 메쉬(카멜레온그레이·카멜레온블랙)만 대상 — 주문 전 사양 확인</b><br>
                         다른 쿠폰과 중복 불가 → 보유 쿠폰 중 혜택이 가장 큰 쿠폰 안내
@@ -4244,7 +4321,7 @@
                         T50 → T50 AIR 좌판 · T50 AIR → T50 좌판<br>
                         T60 · T60 LARGE → T60 AIR 좌판 · T60 AIR → T60 좌판
                     </div>
-                    <span style="font-size:0.78rem;color:#6b7280;display:block;margin-top:6px;line-height:1.7;">
+                    <span style="font-size:0.78rem;color:#4b5563;display:block;margin-top:6px;line-height:1.7;">
                         영업 포인트: <b>「단 1만원으로, 두 가지 사양의 의자를」</b> — 여름엔 AIR, 겨울엔 패브릭 좌판으로 바꿔 끼워 사계절 사용<br>
                         좌판 쿠폰은 <b>마케팅 수신 동의 고객만</b> — 공식몰은 구매 다음 날 발송, 커넥트플러스 수주는 좌판 쿠폰 QR로 발급 후 등록<br>
                         (동의: 시디즈닷컴 마이페이지 → 회원 정보 확인 및 수정 → 마케팅 수신 동의 전체 체크)<br>
@@ -4262,7 +4339,7 @@
                     시디즈닷컴 로그인 시 쿠폰 자동 발행 — <b>회원 1인당 1회</b><br>
                     <div class="promo-rate-row"><span class="rate-label">T60 LARGE <span style="text-decoration:line-through;color:#aaa;">489,000</span></span><span class="rate-val" style="background:#0d9488;">440,100원</span></div>
                     <div class="promo-rate-row"><span class="rate-label">T60 AIR LARGE <span style="text-decoration:line-through;color:#aaa;">504,000</span></span><span class="rate-val" style="background:#0d9488;">453,600원</span></div>
-                    <span style="font-size:0.78rem;color:#6b7280;display:block;margin-top:6px;line-height:1.7;">
+                    <span style="font-size:0.78rem;color:#4b5563;display:block;margin-top:6px;line-height:1.7;">
                         좌판·등판을 키운 T60 — 의자가 좁게 느껴졌던 고객, 더 여유롭게 기대고 싶은 고객께 권해 주세요. 매장에서 <b>직접 앉아 보도록</b> 안내합니다.<br>
                         <b style="color:#b91c1c;">주문 등록 시 LARGE 모델(T61HLDAL0KK · T62HLDAL0KK)이 맞는지 꼭 확인</b>
                     </span>
@@ -4278,7 +4355,7 @@
                     척추를 위한 프리미엄 의자 스페셜 오퍼 — <b>행사가에서 10% 추가 할인</b><br>
                     <div class="promo-rate-row"><span class="rate-label">T90 <span style="text-decoration:line-through;color:#aaa;">1,150,000</span></span><span class="rate-val" style="background:#ea580c;">989,100원</span></div>
                     <div class="promo-rate-row"><span class="rate-label">T80 <span style="text-decoration:line-through;color:#aaa;">689,000</span></span><span class="rate-val" style="background:#ea580c;">584,100원</span></div>
-                    <span style="font-size:0.78rem;color:#6b7280;display:block;margin-top:6px;">T90 1,099,000원 · T80 649,000원 기준 · 가죽·리미티드 등 상위 사양도 10%</span>
+                    <span style="font-size:0.78rem;color:#4b5563;display:block;margin-top:6px;">T90 1,099,000원 · T80 649,000원 기준 · 가죽·리미티드 등 상위 사양도 10%</span>
                 </div>
                 <div class="promo-card-footer">📅 10/16(금) ~ 11/30(월) · 🛒 장바구니·견적서 자동 반영</div>
             </div>
@@ -4293,10 +4370,10 @@
                     <div class="promo-rate-row"><span class="rate-label">T80 <span style="text-decoration:line-through;color:#aaa;">689,000</span></span><span class="rate-val" style="background:#ca8a04;">584,100원</span></div>
                     <div class="promo-rate-row"><span class="rate-label">T60 <span style="text-decoration:line-through;color:#aaa;">469,000</span></span><span class="rate-val" style="background:#ca8a04;">422,100원</span></div>
                     <div class="promo-rate-row"><span class="rate-label">T50 <span style="text-decoration:line-through;color:#aaa;">439,000</span></span><span class="rate-val" style="background:#ca8a04;">377,100원</span></div>
-                    <span style="font-size:0.78rem;color:#6b7280;display:block;margin-top:6px;">
+                    <span style="font-size:0.78rem;color:#4b5563;display:block;margin-top:6px;">
                         🎁 기간 내 의자 구매 고객 중 <b>1명 추첨</b> — LOL 국가대표 6인 친필 사인 GC PRO<br>
                         (페이커 · 케리아 · 제카 · 구마유시 · 제우스 · 캐니언) · 구매 시 자동 응모<br>
-                        <span style="color:#9ca3af;">이지리페어 · 악세서리 · 리라이프 구매 고객 제외</span>
+                        <span style="color:#6b7280;">이지리페어 · 악세서리 · 리라이프 구매 고객 제외</span>
                     </span>
                 </div>
                 <div class="promo-card-footer">📅 10/2(금) ~ 10/11(일) · 🛒 장바구니·견적서 자동 반영</div>
@@ -4313,7 +4390,7 @@
                     <span style="font-size:1.2rem;font-weight:900;color:#7c3aed;line-height:2.2;">348,000원</span>
                     <span style="text-decoration:line-through;color:#aaa;font-size:0.85rem;margin-left:4px;">435,000원</span>
                     <span style="background:#7c3aed;color:#fff;font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:4px;">20% 할인</span><br>
-                    <span style="font-size:0.78rem;color:#6b7280;">발표: 9/14·9/21·9/28·10/5·10/12 (매주 월)</span>
+                    <span style="font-size:0.78rem;color:#4b5563;">발표: 9/14·9/21·9/28·10/5·10/12 (매주 월)</span>
                 </div>
                 <div class="promo-card-footer">📅 9/4(금) ~ 10/11(일)</div>
             </div>
@@ -4327,11 +4404,11 @@
                     <div class="promo-rate-row"><span class="rate-label">1일차 · 실사용 후기</span><span class="rate-val" style="background:#0ea5e9;">1만원</span></div>
                     <div class="promo-rate-row"><span class="rate-label">2일차 · 기능 소개</span><span class="rate-val" style="background:#0ea5e9;">5만원</span></div>
                     <div class="promo-rate-row"><span class="rate-label">3일차 · 국가대표 응원</span><span class="rate-val" style="background:#0ea5e9;">10만원</span></div>
-                    <span style="font-size:0.78rem;color:#6b7280;display:block;margin-top:6px;line-height:1.75;">
+                    <span style="font-size:0.78rem;color:#4b5563;display:block;margin-top:6px;line-height:1.75;">
                         <b style="color:#1a1a1a;">퀘스트 완료 시 최종 혜택가</b><br>
                         쿨링시트/LED <span style="text-decoration:line-through;color:#aaa;">990,000</span> → <b style="color:#0ea5e9;">746,300원</b><br>
-                        일반형 <span style="text-decoration:line-through;color:#aaa;">790,000</span> → <b style="color:#0ea5e9;">560,300원</b> <span style="color:#9ca3af;">(29%↓)</span><br>
-                        <span style="color:#9ca3af;">개인 블로그만 인정(인스타·카페 불가) · 1인 1회 · 1일 1개 연속 작성 · #시디즈 #GCPRO #게이밍의자 필수 · 전체공개 6개월 유지 · 외부몰·사업자 구매 제외</span>
+                        일반형 <span style="text-decoration:line-through;color:#aaa;">790,000</span> → <b style="color:#0ea5e9;">560,300원</b> <span style="color:#6b7280;">(29%↓)</span><br>
+                        <span style="color:#6b7280;">개인 블로그만 인정(인스타·카페 불가) · 1인 1회 · 1일 1개 연속 작성 · #시디즈 #GCPRO #게이밍의자 필수 · 전체공개 6개월 유지 · 외부몰·사업자 구매 제외</span>
                     </span>
                 </div>
                 <div class="promo-card-footer">📅 구매 9/4(금) ~ 10/7(수) · 포스팅·인증 ~10/11(일)</div>
@@ -4379,6 +4456,7 @@
     <div class="section-title" data-editable data-key="sec-products-title" contenteditable="false">제품 라인업</div>
     <div class="section-desc" data-editable data-key="sec-products-desc" contenteditable="false">시디즈의 대표 제품을 한눈에 만나보세요. 각 모델을 탭하면 상세 정보를 확인할 수 있습니다.</div>
 
+    <div class="prod-sticky" id="prodSticky">
     <div class="product-search-wrap">
         <span class="hero-search-icon">🔍</span>
         <input class="product-search-input" id="heroSearchInput" type="text"
@@ -4418,6 +4496,7 @@
             <button class="cat-filter-btn"         data-repair="바퀴·글라이드" onclick="filterRepairCat('바퀴·글라이드')">바퀴·글라이드</button>
             <button class="cat-filter-btn"         data-repair="기타"      onclick="filterRepairCat('기타')">기타</button>
         </div>
+    </div>
     </div>
 
     <script>
@@ -6234,7 +6313,7 @@ OOO 고객님, [    ] 내로 시공 기사님이 방문 예정입니다.
 
                     <div class="guide-section">
                         <div class="guide-section-title">📚 부품 기본 지식</div>
-                        <div style="font-size:0.8rem;color:#6b7280;margin-bottom:6px;">착석 시 꿀렁거리는 현상 / 앉았을 때 내려가는 현상</div>
+                        <div style="font-size:0.8rem;color:#4b5563;margin-bottom:6px;">착석 시 꿀렁거리는 현상 / 앉았을 때 내려가는 현상</div>
                         <div class="guide-points">
                             <div>① <b>하중에 반응하는 압력 설정</b> — 중심봉은 의자 자체의 무게와 사람의 몸무게가 가해졌을 때 자연스럽게 압축되도록 설계됨</div>
                             <div>② <b>몸무게에 따른 깊이 차이</b> — 착석 시 꿀렁하며 들어가는 깊이가 몸무게에 따라 더 깊어질 수 있음</div>
@@ -6274,7 +6353,7 @@ OOO 고객님, [    ] 내로 시공 기사님이 방문 예정입니다.
                         <div class="guide-sub-title">1. 기본 원칙</div>
                         <div class="guide-points">
                             <div>평택공장 AS 접수 회수품 실물 확인 → 지그로 가스압 확인 → 높낮이 기능 이상 없으면 고객불만으로 판정</div>
-                            <div style="font-size:0.78rem;color:#9ca3af;">제품으로 회수 시 판정 수월 / 부품만 회수 시 동일 방법 적용</div>
+                            <div style="font-size:0.78rem;color:#6b7280;">제품으로 회수 시 판정 수월 / 부품만 회수 시 동일 방법 적용</div>
                         </div>
                         <div class="guide-sub-title">2. 추가 기준</div>
                         <div class="guide-points">
@@ -7791,7 +7870,7 @@ function foamInfoOpen() {
         m.innerHTML = `<div style="background:#fff;color:#111827;border-radius:14px;width:min(640px,100%);box-shadow:0 24px 64px rgba(0,0,0,.25);overflow:hidden;font-size:.9rem;line-height:1.65">
           <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #e5e7eb">
             <b style="font-size:1rem">🧽 폴리우레탄 폼 알아보기</b>
-            <button onclick="document.getElementById('foamInfoModal').style.display='none'" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#6b7280">✕</button>
+            <button onclick="document.getElementById('foamInfoModal').style.display='none'" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#4b5563">✕</button>
           </div>
           <div style="padding:16px 20px 20px">
             <b>1. 폴리우레탄 폼은 어떻게 만들까요?</b>
@@ -7807,13 +7886,13 @@ function foamInfoOpen() {
               <tr><td style="${td};font-weight:600">안전성</td><td style="${td}">휘발성 낮음 → 안전</td><td style="${td}">휘발성·독성 높음 → 사용 감소 추세</td></tr>
               <tr><td style="${td};font-weight:600">가격</td><td style="${td}">높음</td><td style="${td}">저렴</td></tr>
             </table>
-            <div style="color:#6b7280;font-size:.8rem;margin-bottom:16px">두 폼은 눈으로는 구분하기 어려워요. 업계는 안전성·환경성이 좋은 MDI 폼으로 옮겨 가는 추세예요.</div>
+            <div style="color:#4b5563;font-size:.8rem;margin-bottom:16px">두 폼은 눈으로는 구분하기 어려워요. 업계는 안전성·환경성이 좋은 MDI 폼으로 옮겨 가는 추세예요.</div>
             <b>3. 시디즈는 어떤 폼을 쓰나요?</b>
             <div style="${box}">
               ✅ <b>MDI 블렌딩 폼 = MDI 80% + TDI 20%</b> — 대부분 제품<br>
               &nbsp;&nbsp;&nbsp;&nbsp;MDI의 튼튼함 + TDI의 부드러움, 안전성과 경제성의 균형<br>
               ✅ <b>ALL MDI = MDI 100%</b> — T90 · T80 · GC PRO (가장 고밀도)<br>
-              <span style="color:#6b7280;font-size:.8rem">편의상 'MDI 폼'이라 부르지만, 정확히는 'MDI 기반 폼'이에요.</span>
+              <span style="color:#4b5563;font-size:.8rem">편의상 'MDI 폼'이라 부르지만, 정확히는 'MDI 기반 폼'이에요.</span>
             </div>
             <b>4. 표 읽는 법</b>
             <div style="${box}">
@@ -10586,7 +10665,7 @@ function showDisplaySaleDetail(itemId) {
           ${item.sale_note ? `<div style="font-size:0.85rem;color:#1e293b;background:#f8fafc;border-left:3px solid #0f172a;border-radius:0 8px 8px 0;padding:11px 14px;margin:0 0 14px;line-height:1.65;white-space:pre-wrap;">${item.sale_note}</div>` : ''}
           ${salePrice ? `
             <div style="background:#eff6ff;border-radius:10px;padding:12px 16px;margin-bottom:14px;">
-              <div style="font-size:0.78rem;color:#9ca3af;text-decoration:line-through;">${(item.consumer_price||0).toLocaleString()}원</div>
+              <div style="font-size:0.78rem;color:#6b7280;text-decoration:line-through;">${(item.consumer_price||0).toLocaleString()}원</div>
               <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px;">
                 <span style="font-size:1.3rem;font-weight:800;color:#1d4ed8;">${salePrice.toLocaleString()}원</span>
                 <span style="font-size:0.85rem;color:#ef4444;font-weight:700;">${discountLabel}</span>
@@ -10625,7 +10704,7 @@ function dsSwitchPhoto(dir, absolute = false) {
 async function loadDisplaySaleItems(containerId = 'displaySaleContainer') {
     const container = document.getElementById(containerId);
     if (!container) return;
-    container.innerHTML = '<div style="grid-column:1/-1;color:#9ca3af;padding:20px 0;">불러오는 중...</div>';
+    container.innerHTML = '<div style="grid-column:1/-1;color:#6b7280;padding:20px 0;">불러오는 중...</div>';
     try {
         const { data, error } = await _sb
             .from('store_displays')
@@ -10636,7 +10715,7 @@ async function loadDisplaySaleItems(containerId = 'displaySaleContainer') {
             .order('updated_at', { ascending: false });
         if (error) throw error;
         if (!data || !data.length) {
-            container.innerHTML = '<div style="grid-column:1/-1;color:#9ca3af;padding:20px 0;">현재 판매 중인 전시품이 없습니다.</div>';
+            container.innerHTML = '<div style="grid-column:1/-1;color:#6b7280;padding:20px 0;">현재 판매 중인 전시품이 없습니다.</div>';
             return;
         }
         const ord = {};
@@ -10999,7 +11078,7 @@ function preparePrintCatalog(info = {}) {
                 <div class="pci-cover-chips">${productChips}</div>
             </div>` : ''}
             ${sectionChips ? `<div class="pci-cover-summary">
-                <div class="pci-cover-summary-label" style="color:#6b7280">포함 정보</div>
+                <div class="pci-cover-summary-label" style="color:#4b5563">포함 정보</div>
                 <div class="pci-cover-sec-chips">${sectionChips}</div>
             </div>` : ''}
             ${coverStores.length ? `<div class="pci-cover-summary" style="background:#fff;border:1px solid #e6ebff;margin-top:10px;">
@@ -11717,7 +11796,7 @@ function showDetail(productId) {
             <div class="variant-table">
                 ${variants.map(v => v.price ? `
                     <div class="variant-row">
-                        <span class="variant-name">${v.name}${decodeOptionCode(v.name) ? `<span style="display:block;font-size:0.72rem;font-weight:400;color:#6b7280;margin-top:2px;">${decodeOptionCode(v.name)}</span>` : ''}</span>
+                        <span class="variant-name">${v.name}${decodeOptionCode(v.name) ? `<span style="display:block;font-size:0.72rem;font-weight:400;color:#4b5563;margin-top:2px;">${decodeOptionCode(v.name)}</span>` : ''}</span>
                         <span class="variant-price">
                             ${v.comparePrice ? `<span class="compare-price">${fmt(v.comparePrice)}</span>` : ''}
                             <span class="sale-price-row">
@@ -12016,9 +12095,9 @@ function renderCartItems() {
             <div class="cart-item-info">
                 <div class="cart-item-name">${item.name}</div>
                 <div class="cart-item-variant">${item.variantName}</div>
-                ${item.sku ? `<div style="font-size:0.7rem;color:#9ca3af;font-family:'Outfit',monospace;letter-spacing:0.3px;">${item.sku}</div>` : ''}
+                ${item.sku ? `<div style="font-size:0.7rem;color:#6b7280;font-family:'Outfit',monospace;letter-spacing:0.3px;">${item.sku}</div>` : ''}
                 <div class="cart-item-price">${fmt(item.price * item.qty)}</div>
-                ${item.qty > 1 ? `<div style="font-size:0.75rem;color:#9ca3af;margin-top:1px;">(${fmt(item.price)}×${item.qty})</div>` : ''}
+                ${item.qty > 1 ? `<div style="font-size:0.75rem;color:#6b7280;margin-top:1px;">(${fmt(item.price)}×${item.qty})</div>` : ''}
                 ${(r => r ? `<div style="font-size:0.78rem;color:#16a34a;margin-top:6px;font-weight:500;">추가 할인액 −${fmt(item.price * item.qty - Math.round(item.price * (1 - r)) * item.qty)} <span style="font-size:0.72rem;opacity:0.8;">(${Math.round(r * 100)}%)</span></div>${item.qty > 1 ? `<div style="font-size:0.75rem;color:#16a34a;margin-top:1px;">(−${fmt(item.price - Math.round(item.price * (1 - r)))}×${item.qty})</div>` : ''}<div style="font-size:0.85rem;color:#0D3BFF;margin-top:4px;font-weight:600;">최종 할인가 ${fmt(Math.round(item.price * (1 - r)) * item.qty)}</div>${item.qty > 1 ? `<div style="font-size:0.75rem;color:#0D3BFF;margin-top:1px;">(${fmt(Math.round(item.price * (1 - r)))}×${item.qty})</div>` : ''}` : '')(itemRate(item))}
             </div>
             <div class="cart-item-actions">
@@ -12147,8 +12226,8 @@ function openB2BModal() {
         <tr>
             <td>
                 <div style="font-weight:600;font-size:0.82rem">${item.name}</div>
-                <div style="font-size:0.73rem;color:#6b7280">${item.variantName}</div>
-                ${item.sku ? `<div style="font-size:0.68rem;color:#9ca3af;font-family:'Outfit',monospace;letter-spacing:0.3px;margin-top:2px;">${item.sku}</div>` : ''}
+                <div style="font-size:0.73rem;color:#4b5563">${item.variantName}</div>
+                ${item.sku ? `<div style="font-size:0.68rem;color:#6b7280;font-family:'Outfit',monospace;letter-spacing:0.3px;margin-top:2px;">${item.sku}</div>` : ''}
             </td>
             <td>
                 <div class="b2b-qty-ctrl">
@@ -12164,7 +12243,7 @@ function openB2BModal() {
                     type="number" value="${listPrice}"
                     min="0" max="${listPrice}"
                     oninput="updateB2BRow(${i})">
-                <div id="b2bDisc_${i}" style="font-size:0.72rem;color:#9ca3af;text-align:right;margin-top:3px;min-height:14px;"></div>
+                <div id="b2bDisc_${i}" style="font-size:0.72rem;color:#6b7280;text-align:right;margin-top:3px;min-height:14px;"></div>
             </td>
             <td style="text-align:center">
                 <span class="b2b-rate-badge zero" id="b2bRate_${i}">0%</span>
@@ -12277,17 +12356,17 @@ function _doPrintB2BQuote(company, staff, store, items) {
         const listPrice = item.comparePrice || item.price;
         const rate = listPrice > 0 ? Math.round((1 - item.discPrice / listPrice) * 100) : 0;
         return `<tr>
-            <td class="tc" style="color:#6b7280">${idx + 1}</td>
+            <td class="tc" style="color:#4b5563">${idx + 1}</td>
             <td>
                 <div style="font-weight:600">${item.name}</div>
                 <div class="sub">${item.variantName}</div>
                 ${item.sku ? `<div style="font-size:10px;color:#0D3BFF;font-family:monospace;letter-spacing:0.3px;margin-top:1px;">${item.sku}</div>` : ''}
             </td>
             <td class="tc">${item.qty}</td>
-            <td class="tr" style="color:#6b7280">${f(listPrice)}</td>
+            <td class="tr" style="color:#4b5563">${f(listPrice)}</td>
             <td class="tr" style="font-weight:700;color:#1a1a1a">
                 ${f(item.discPrice)}
-                ${rate > 0 ? `<div style="font-size:10px;color:#9ca3af;font-weight:400;margin-top:2px">개당 ${f(listPrice - item.discPrice)} 할인</div>` : ''}
+                ${rate > 0 ? `<div style="font-size:10px;color:#6b7280;font-weight:400;margin-top:2px">개당 ${f(listPrice - item.discPrice)} 할인</div>` : ''}
             </td>
             <td class="tc" style="color:${rate > 0 ? '#16a34a' : '#9ca3af'};font-weight:700">${rate > 0 ? `-${rate}%` : '—'}</td>
             <td class="tr bold">${f(item.discPrice * item.qty)}</td>
@@ -12306,10 +12385,10 @@ function _doPrintB2BQuote(company, staff, store, items) {
   .brand { font-size:22px; font-weight:900; color:#001499; letter-spacing:-0.5px; }
   .brand span { color:#0D3BFF; }
   .doc-title { font-size:20px; font-weight:800; color:#0D3BFF; text-align:right; }
-  .doc-sub { font-size:11px; color:#6b7280; text-align:right; margin-top:3px; }
+  .doc-sub { font-size:11px; color:#4b5563; text-align:right; margin-top:3px; }
   .meta { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin-bottom:20px; }
   .meta-box { background:#f8f9ff; border:1px solid #e6ebff; border-radius:8px; padding:10px 12px; }
-  .meta-box .label { font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+  .meta-box .label { font-size:10px; font-weight:700; color:#4b5563; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
   .meta-box .val { font-size:13px; font-weight:600; color:#1a1a1a; }
   table { width:100%; border-collapse:collapse; margin-bottom:18px; }
   thead th { background:#0D3BFF; color:#fff; padding:9px 10px; font-size:11px; font-weight:700; text-align:left; }
@@ -12317,7 +12396,7 @@ function _doPrintB2BQuote(company, staff, store, items) {
   tbody tr:nth-child(even) { background:#f8f9ff; }
   tbody td { padding:10px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
   .tc { text-align:center; } .tr { text-align:right; } .bold { font-weight:700; }
-  .sub { font-size:11px; color:#6b7280; margin-top:2px; display:block; }
+  .sub { font-size:11px; color:#4b5563; margin-top:2px; display:block; }
   .summary { display:flex; justify-content:flex-end; }
   .summary-box { width:280px; border:1px solid #e6ebff; border-radius:8px; overflow:hidden; }
   .s-row { display:flex; justify-content:space-between; padding:8px 14px; font-size:12px; border-bottom:1px solid #f0f0f0; }
@@ -12325,9 +12404,9 @@ function _doPrintB2BQuote(company, staff, store, items) {
   .s-row.save { color:#16a34a; font-weight:600; }
   .s-row.total { background:#0D3BFF; color:#fff; font-size:14px; font-weight:900; padding:10px 14px; }
   .notice { margin-top:22px; background:#fff9e6; border:1px solid #fde68a; border-radius:8px; padding:10px 14px; font-size:11px; color:#92400e; line-height:1.7; }
-  .footer { margin-top:20px; border-top:1px solid #e5e7eb; padding-top:14px; display:flex; justify-content:space-between; align-items:flex-end; color:#6b7280; font-size:10.5px; line-height:1.7; }
+  .footer { margin-top:20px; border-top:1px solid #e5e7eb; padding-top:14px; display:flex; justify-content:space-between; align-items:flex-end; color:#4b5563; font-size:10.5px; line-height:1.7; }
   .sign-box { border:1px solid #d1d5db; border-radius:6px; padding:10px 28px; font-size:11px; text-align:center; }
-  .sign-label { color:#6b7280; margin-bottom:22px; }
+  .sign-label { color:#4b5563; margin-bottom:22px; }
   .sign-name { font-weight:700; font-size:12px; color:#1a1a1a; margin-top:2px; }
   @media print { body { padding:20px 24px; -webkit-print-color-adjust:exact; print-color-adjust:exact; } @page { margin:12mm; size:A4; } }
   * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -12337,7 +12416,7 @@ function _doPrintB2BQuote(company, staff, store, items) {
 <div class="header">
     <div>
         <div class="brand">SIDIZ<span>.</span></div>
-        <div style="font-size:11px;color:#6b7280;margin-top:3px;">${store ? store.name : '인체공학 의자 전문 브랜드'}</div>
+        <div style="font-size:11px;color:#4b5563;margin-top:3px;">${store ? store.name : '인체공학 의자 전문 브랜드'}</div>
     </div>
     <div>
         <div class="doc-title">공 급 견 적 서</div>
@@ -12461,8 +12540,8 @@ async function _doPrintQuote(customerName, storeName, staffName, insertToDB = tr
     const rowsHtml = cart.map((item, idx) => `
         <tr>
             <td class="tc">${idx + 1}</td>
-            <td>${item.name}<br><span class="sub">${item.variantName}</span>${decodeOptionCode(item.variantName) ? `<span style="font-size:10px;color:#9ca3af;display:block;margin-top:2px;">${decodeOptionCode(item.variantName)}</span>` : ''}${item.sku ? `<span style="font-size:10px;color:#0D3BFF;font-family:monospace;display:block;margin-top:1px;letter-spacing:0.3px;">${item.sku}</span>` : ''}</td>
-            <td class="tr" style="font-size:11px;">${item.comparePrice ? (item.comparePrice > item.price ? `<span style="color:#9ca3af;text-decoration:line-through;">${f(item.comparePrice)}</span>` : f(item.comparePrice)) : '—'}</td>
+            <td>${item.name}<br><span class="sub">${item.variantName}</span>${decodeOptionCode(item.variantName) ? `<span style="font-size:10px;color:#6b7280;display:block;margin-top:2px;">${decodeOptionCode(item.variantName)}</span>` : ''}${item.sku ? `<span style="font-size:10px;color:#0D3BFF;font-family:monospace;display:block;margin-top:1px;letter-spacing:0.3px;">${item.sku}</span>` : ''}</td>
+            <td class="tr" style="font-size:11px;">${item.comparePrice ? (item.comparePrice > item.price ? `<span style="color:#6b7280;text-decoration:line-through;">${f(item.comparePrice)}</span>` : f(item.comparePrice)) : '—'}</td>
             <td class="tr">${f(item.price)}</td>
             <td class="tc">${item.qty}</td>
             <td class="tr">${f(item.price * item.qty)}</td>
@@ -12488,10 +12567,10 @@ async function _doPrintQuote(customerName, storeName, staffName, insertToDB = tr
   .brand { font-size:22px; font-weight:900; color:#001499; letter-spacing:-0.5px; }
   .brand span { color:#0D3BFF; }
   .doc-title { font-size:20px; font-weight:800; color:#0D3BFF; text-align:right; }
-  .doc-sub { font-size:11px; color:#6b7280; text-align:right; margin-top:3px; }
+  .doc-sub { font-size:11px; color:#4b5563; text-align:right; margin-top:3px; }
   .meta { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:22px; }
   .meta-box { background:#f8f9ff; border:1px solid #e6ebff; border-radius:8px; padding:12px 14px; }
-  .meta-box .label { font-size:10px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+  .meta-box .label { font-size:10px; font-weight:700; color:#4b5563; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
   .meta-box .val { font-size:13px; font-weight:600; color:#1a1a1a; }
   table { width:100%; border-collapse:collapse; margin-bottom:18px; }
   thead th { background:#0D3BFF; color:#fff; padding:9px 10px; font-size:11px; font-weight:700; text-align:left; }
@@ -12501,20 +12580,20 @@ async function _doPrintQuote(customerName, storeName, staffName, insertToDB = tr
   tbody td { padding:10px 10px; border-bottom:1px solid #f0f0f0; vertical-align:top; }
   .tc { text-align:center; }
   .tr { text-align:right; }
-  .sub { font-size:11px; color:#6b7280; margin-top:2px; display:block; }
+  .sub { font-size:11px; color:#4b5563; margin-top:2px; display:block; }
   .bold { font-weight:700; }
   .summary { display:flex; justify-content:flex-end; }
   .summary-box { width:260px; border:1px solid #e6ebff; border-radius:8px; overflow:hidden; }
   .summary-row { display:flex; justify-content:space-between; padding:8px 14px; font-size:12px; border-bottom:1px solid #f0f0f0; }
   .summary-row:last-child { border-bottom:none; }
   .summary-row.disc { color:#16a34a; font-weight:600; }
-  .summary-row.disc-alt { color:#9ca3af; font-size:11px; text-decoration:line-through; }
+  .summary-row.disc-alt { color:#6b7280; font-size:11px; text-decoration:line-through; }
   .summary-row.disc-coupon { color:#16a34a; font-size:12px; }
   .summary-row.total { background:#fff; color:#1a1a1a; font-size:14px; font-weight:900; padding:6px 14px 11px; border-top:2px solid #e6ebff; }
-  .footer { margin-top:28px; border-top:1px solid #e5e7eb; padding-top:14px; display:flex; justify-content:space-between; align-items:flex-end; color:#6b7280; font-size:10.5px; line-height:1.7; }
+  .footer { margin-top:28px; border-top:1px solid #e5e7eb; padding-top:14px; display:flex; justify-content:space-between; align-items:flex-end; color:#4b5563; font-size:10.5px; line-height:1.7; }
   .footer .note b { color:#1a1a1a; }
   .sign-box { border:1px solid #d1d5db; border-radius:6px; padding:10px 28px; font-size:11px; text-align:center; }
-  .sign-label { color:#6b7280; margin-bottom:22px; }
+  .sign-label { color:#4b5563; margin-bottom:22px; }
   .sign-name { font-weight:700; font-size:12px; color:#1a1a1a; margin-top:2px; }
   @media print {
     body { padding:20px 24px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -12527,7 +12606,7 @@ async function _doPrintQuote(customerName, storeName, staffName, insertToDB = tr
 <div class="header">
     <div>
         <div class="brand">SIDIZ<span>.</span></div>
-        <div style="font-size:11px;color:#6b7280;margin-top:3px;">${storeName || '시디즈 더 프로그레시브'}</div>
+        <div style="font-size:11px;color:#4b5563;margin-top:3px;">${storeName || '시디즈 더 프로그레시브'}</div>
     </div>
     <div>
         <div class="doc-title">견 적 서</div>
@@ -12554,7 +12633,7 @@ async function _doPrintQuote(customerName, storeName, staffName, insertToDB = tr
 
 <div class="summary">
     <div class="summary-box">
-        ${compareTotalAmt > subtotal ? `<div class="summary-row" style="font-size:12px;color:#9ca3af;"><span>소비자가(정가) 합계</span><span style="text-decoration:line-through;">${f(compareTotalAmt)}</span></div>` : ''}
+        ${compareTotalAmt > subtotal ? `<div class="summary-row" style="font-size:12px;color:#6b7280;"><span>소비자가(정가) 합계</span><span style="text-decoration:line-through;">${f(compareTotalAmt)}</span></div>` : ''}
         <div class="summary-row" style="font-size:12px;"><span>회원할인가 소계</span><span>${f(subtotal)}</span></div>
         ${discCandidates.filter(c => c.type !== 'coupon' || couponApplied).map(c => {
             const isApplied = best && c.label === best.label && c.amt === best.amt;
@@ -12580,7 +12659,7 @@ async function _doPrintQuote(customerName, storeName, staffName, insertToDB = tr
     <div class="sign-box">
         <div class="sign-label">담당자 확인</div>
         <div class="sign-name">${staffName || '담당자'}</div>
-        <div style="font-size:10px;color:#9ca3af;margin-top:2px;">${storeName || '시디즈 더 프로그레시브'}</div>
+        <div style="font-size:10px;color:#6b7280;margin-top:2px;">${storeName || '시디즈 더 프로그레시브'}</div>
     </div>
 </div>
 
@@ -12877,7 +12956,7 @@ async function loadQuotes() {
                 <span>👨‍💼 ${_h(q.staff_name || '—')}</span>
             </div>
             <div class="quote-items-preview">${itemsPreview}</div>
-            ${q.discount_amt ? `<div style="font-size:0.75rem;color:#6b7280;text-align:right;">할인: −${f(q.discount_amt)} (${_h(q.discount_label || '')})</div>` : ''}
+            ${q.discount_amt ? `<div style="font-size:0.75rem;color:#4b5563;text-align:right;">할인: −${f(q.discount_amt)} (${_h(q.discount_label || '')})</div>` : ''}
             <div class="quote-total">합계 ${f(q.total_amt)}</div>
             <div class="quote-actions">
                 <button class="quote-action-btn danger" onclick="deleteQuote('${_hid(q.id)}')">🗑 삭제</button>
@@ -13078,7 +13157,7 @@ async function openSELogs() {
     const overlay = document.getElementById('seLogsOverlay');
     overlay.classList.add('open');
     const tbody = document.getElementById('seLogsBody');
-    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:#9ca3af;">불러오는 중...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:#6b7280;">불러오는 중...</td></tr>';
 
     const { data, error } = await _sb.from('se_learning_logs').select('*').order('completed_at', { ascending: false });
 
@@ -13093,7 +13172,7 @@ async function openSELogs() {
         const min = Math.floor(r.duration_seconds / 60);
         const sec = r.duration_seconds % 60;
         const dur = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
-        return `<tr><td><strong>${r.name}</strong></td><td>${dur}</td><td style="color:#9ca3af;font-size:0.78rem;">${dateStr}</td></tr>`;
+        return `<tr><td><strong>${r.name}</strong></td><td>${dur}</td><td style="color:#6b7280;font-size:0.78rem;">${dateStr}</td></tr>`;
     }).join('') : '<tr><td colspan="3" class="se-logs-empty">기록이 없습니다</td></tr>';
 }
 function closeSELogs() {
@@ -13104,20 +13183,20 @@ async function openAdminQuestions() {
     const overlay = document.getElementById('adminQuestionsOverlay');
     overlay.classList.add('open');
     const body = document.getElementById('adminQBody');
-    body.innerHTML = '<p style="color:#9ca3af;text-align:center;padding:24px;">불러오는 중...</p>';
+    body.innerHTML = '<p style="color:#6b7280;text-align:center;padding:24px;">불러오는 중...</p>';
     try {
         const { data, error } = await _sb.from('se_questions')
             .select('*').order('created_at', { ascending: false }).limit(200);
         if (error) throw error;
         document.getElementById('adminQCount').textContent = `총 ${data?.length || 0}건`;
         body.innerHTML = !data?.length
-            ? '<p style="color:#9ca3af;text-align:center;padding:24px;">등록된 질문이 없습니다.</p>'
+            ? '<p style="color:#6b7280;text-align:center;padding:24px;">등록된 질문이 없습니다.</p>'
             : data.map(q => {
                 const dt = new Date(q.created_at).toLocaleString('ko-KR', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
                 return `<div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:10px;">
                     <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
                         <strong style="font-size:0.88rem;">${_h(q.se_name)}</strong>
-                        <span style="font-size:0.76rem;color:#9ca3af;">${dt}</span>
+                        <span style="font-size:0.76rem;color:#6b7280;">${dt}</span>
                     </div>
                     <p style="margin:0;font-size:0.88rem;white-space:pre-wrap;">${_h(q.question)}</p>
                 </div>`;
@@ -13409,12 +13488,12 @@ function openSEGuidePDF() {
 <title>SIDIZ SE 기능 가이드</title>
 <style>
 @page { size: A4 portrait; margin: 13mm 16mm; }
-* { box-sizing:border-box; margin:0; padding:0; font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif; }
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Apple SD Gothic Neo','Pretendard Variable', Pretendard, 'Noto Sans KR',sans-serif; }
 body { background:#fff; color:#1a1a1a; font-size:10px; }
 .header { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #001499; padding-bottom:10px; margin-bottom:14px; }
 .logo { font-size:18px; font-weight:900; color:#001499; letter-spacing:2px; }
 .htitle { font-size:13px; font-weight:800; margin-top:3px; }
-.hright { font-size:9px; color:#9ca3af; text-align:right; line-height:1.6; }
+.hright { font-size:9px; color:#6b7280; text-align:right; line-height:1.6; }
 .row { border:1.5px solid #e5e7eb; border-radius:10px; margin-bottom:10px; overflow:hidden; }
 .row-head { background:#001499; padding:7px 14px; display:flex; align-items:center; gap:7px; }
 .num { color:#fff; font-size:11px; font-weight:800; }
@@ -13424,13 +13503,13 @@ body { background:#fff; color:#1a1a1a; font-size:10px; }
 .col-left { flex:1.1; border-right:1px solid #f0f0f0; padding-right:14px; }
 .col-right { flex:1; }
 .fdesc { font-size:9.5px; color:#374151; line-height:1.6; margin-bottom:8px; font-weight:500; }
-.section-label { font-size:8px; font-weight:700; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+.section-label { font-size:8px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
 .ftarget { font-size:9px; color:#4b5563; line-height:1.6; }
 .fsteps { margin-bottom:7px; }
 .fstep { display:flex; align-items:flex-start; gap:5px; font-size:9px; color:#374151; line-height:1.5; margin-bottom:3px; }
 .snum { background:#001499; color:#fff; font-size:8px; font-weight:700; min-width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
 .ftip { font-size:8.5px; color:#0D3BFF; background:#f0f4ff; border-radius:6px; padding:5px 8px; line-height:1.55; }
-.footer { border-top:1px solid #e5e7eb; padding-top:8px; font-size:8px; color:#9ca3af; text-align:center; margin-top:10px; }
+.footer { border-top:1px solid #e5e7eb; padding-top:8px; font-size:8px; color:#6b7280; text-align:center; margin-top:10px; }
 </style></head><body>
 <div class="header">
   <div>
@@ -13955,7 +14034,7 @@ function renderRefSpecTable() {
                 <tbody>${rows}</tbody>
             </table>
         </div>
-        <div style="font-size:0.72rem;color:#9ca3af;margin-top:8px;">※ 스펙은 기본 옵션 기준이며, 옵션 구성에 따라 일부 상이할 수 있습니다.</div>
+        <div style="font-size:0.72rem;color:#6b7280;margin-top:8px;">※ 스펙은 기본 옵션 기준이며, 옵션 구성에 따라 일부 상이할 수 있습니다.</div>
     `;
 }
 
@@ -14053,8 +14132,8 @@ function renderRefAsTable() {
         `<tr class="ref-cat-label"><td colspan="3">${g.product}</td></tr>` +
         g.items.map(i => `<tr>
             <td style="padding-left:20px;color:var(--text-secondary)">${i.part}</td>
-            <td style="text-align:center;font-weight:700;color:var(--sidiz-dark)">${i.price}<span style="font-size:0.7rem;font-weight:400;color:#9ca3af">만원</span></td>
-            <td style="text-align:center;font-size:0.75rem;color:#9ca3af">${i.note}</td>
+            <td style="text-align:center;font-weight:700;color:var(--sidiz-dark)">${i.price}<span style="font-size:0.7rem;font-weight:400;color:#6b7280">만원</span></td>
+            <td style="text-align:center;font-size:0.75rem;color:#6b7280">${i.note}</td>
         </tr>`).join('')
     ).join('');
 
@@ -14075,7 +14154,7 @@ function renderRefAsTable() {
                 <tbody>${rows}</tbody>
             </table>
         </div>
-        <div style="font-size:0.72rem;color:#9ca3af;margin-top:8px;">※ 이지리페어 항목은 시디즈닷컴 홈페이지에서 확인 · 대외비 · VAT 포함 기준</div>
+        <div style="font-size:0.72rem;color:#6b7280;margin-top:8px;">※ 이지리페어 항목은 시디즈닷컴 홈페이지에서 확인 · 대외비 · VAT 포함 기준</div>
     `;
 }
 
@@ -14284,7 +14363,7 @@ function _highlight(text, query) {
     <div class="report-modal" onclick="event.stopPropagation()">
         <div class="report-modal-handle"></div>
         <h3>🚩 오류 신고</h3>
-        <div class="report-context" id="reportContext" style="font-size:12px;color:#6b7280;margin-bottom:4px">긴급하게 수정이 필요한 내용은 담당자(옴니채널운영팀 염제명)에게 연락주세요 !</div>
+        <div class="report-context" id="reportContext" style="font-size:12px;color:#4b5563;margin-bottom:4px">긴급하게 수정이 필요한 내용은 담당자(옴니채널운영팀 염제명)에게 연락주세요 !</div>
         <div class="report-field">
             <label>오류 유형</label>
             <select id="reportCategory">
@@ -14373,7 +14452,7 @@ function _highlight(text, query) {
             </div>
         </div>
         <div id="seNameStep" style="display:none">
-            <p style="font-size:0.82rem;color:#6b7280;margin-bottom:10px;">이름을 입력해 주세요</p>
+            <p style="font-size:0.82rem;color:#4b5563;margin-bottom:10px;">이름을 입력해 주세요</p>
             <input type="text" id="seNameInput" class="se-name-input" placeholder="이름 입력"
                 onkeydown="if(event.key==='Enter')confirmSEName()">
             <div id="seNameError" style="display:none" class="se-pw-error">이름을 입력해 주세요</div>
@@ -14494,11 +14573,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 }
 #seMgmtBtn {
     position: fixed; bottom: 24px; left: 24px; z-index: 900;
-    background: transparent; color: #9ca3af;
+    background: transparent; color: #6b7280;
     border: 1px solid #e5e7eb; border-radius: 6px;
     padding: 7px 14px; font-size: 0.65rem; font-weight: 500;
     cursor: pointer; letter-spacing: 0.1em; text-transform: uppercase;
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
     opacity: 0.6; transition: opacity 0.2s, color 0.2s, border-color 0.2s;
 }
 #seMgmtBtn:hover { opacity: 1; color: #003EFF; border-color: #003EFF; }
@@ -14511,7 +14590,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #seLoginBox {
     background: #fff; border-radius: 20px; padding: 0; width: 340px;
     box-shadow: 0 24px 64px rgba(0,0,0,0.18); text-align: center;
-    font-family: 'Outfit', sans-serif; overflow: hidden;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; overflow: hidden;
 }
 #seLoginBox h3 {
     background: #003EFF; color: #fff;
@@ -14526,7 +14605,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
     border: 1.5px solid var(--se-border); background: var(--se-surface);
     color: var(--se-text); font-size: 1rem; text-align: center;
     letter-spacing: 0.2em; box-sizing: border-box;
-    transition: border-color 0.2s; font-family: 'Outfit', sans-serif;
+    transition: border-color 0.2s; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
 }
 #seLoginBox input:focus { outline: none; border-color: #003EFF; }
 #seLoginError { color: #dc2626; font-size: 0.78rem; margin: 8px 36px 0; min-height: 18px; }
@@ -14534,7 +14613,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #seLoginBox button {
     flex: 1; padding: 12px; border-radius: 10px; border: none;
     font-size: 0.85rem; font-weight: 700; cursor: pointer;
-    font-family: 'Outfit', sans-serif; transition: background 0.2s;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; transition: background 0.2s;
 }
 .se-btn-cancel  { background: var(--se-raised); color: var(--se-muted); }
 .se-btn-confirm { background: #003EFF; color: #fff; }
@@ -14542,7 +14621,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #seMgmtPanel {
     display: none; position: fixed; inset: 0; z-index: 2100;
     background: var(--se-bg); flex-direction: column; overflow: hidden;
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
 }
 #seMgmtPanel.open { display: flex; }
 .se-panel-header {
@@ -14559,7 +14638,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
     border: 1px solid rgba(255,255,255,0.3); border-radius: 6px;
     padding: 6px 18px; cursor: pointer; font-size: 0.73rem; font-weight: 600;
     letter-spacing: 0.06em; transition: background 0.2s;
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
 }
 .se-panel-header .se-close:hover { background: rgba(255,255,255,0.28); }
 .se-tabs-bar { background: #fff; border-top: 1px solid var(--se-border); flex-shrink: 0; box-shadow: 0 -4px 14px rgba(15,23,42,0.06); }
@@ -14567,7 +14646,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .se-tab {
     padding: 9px 15px; font-size: 0.86rem; font-weight: 700;
     cursor: pointer; color: #1e293b; background: #f1f5f9; border: 1px solid #dbe1ea; border-radius: 10px;
-    transition: background 0.15s, color 0.15s, border-color 0.15s; font-family: 'Outfit', sans-serif;
+    transition: background 0.15s, color 0.15s, border-color 0.15s; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
     flex-shrink: 0; white-space: nowrap;
 }
 .se-tab.active { color: #fff; background: #003EFF; border-color: #003EFF; box-shadow: 0 3px 10px rgba(0,62,255,0.28); }
@@ -14575,7 +14654,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .se-tab-sec { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 5px; border-radius: 14px; flex-shrink: 0; }
 .se-tab-sec-store { background: #f0fdf4; border: 1.5px solid #86efac; }
 .se-tab-sec-hq { background: #f8fafc; border: 1.5px solid #94a3b8; }
-.se-tab-sec-l { align-self: stretch; display: flex; align-items: center; padding: 0 10px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; color: #fff; letter-spacing: .04em; font-family: 'Outfit', sans-serif; }
+.se-tab-sec-l { align-self: stretch; display: flex; align-items: center; padding: 0 10px; border-radius: 9px; font-size: 0.78rem; font-weight: 800; color: #fff; letter-spacing: .04em; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; }
 .se-tab-sec-store .se-tab-sec-l { background: #15803d; }
 .se-tab-sec-hq .se-tab-sec-l { background: #334155; }
 .se-tab-group { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1.5px solid #a5b4fc; border-radius: 13px; background: #eef2ff; flex-shrink: 0; }
@@ -14589,7 +14668,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 @media (max-width: 600px) { .se-dash-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .se-flow { display: flex; align-items: stretch; gap: 4px; background: var(--se-surface); border: 1px solid var(--se-border); border-radius: 11px; padding: 16px 14px; margin-bottom: 12px; }
 .se-flow-s { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 2px 6px; }
-.se-flow-n { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 0.68rem; font-weight: 800; font-family: 'Outfit', sans-serif; }
+.se-flow-n { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 0.68rem; font-weight: 800; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; }
 .se-flow-t { font-size: 0.84rem; font-weight: 800; color: var(--se-text); line-height: 1.35; }
 .se-flow-a { align-self: center; color: #cbd5e1; font-size: 1.1rem; font-weight: 700; flex: 0 0 auto; }
 @media (max-width: 760px) {
@@ -14597,7 +14676,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
     .se-flow-a { transform: rotate(90deg); margin: 1px 0; }
 }
 .se-sale-sec { background: var(--se-surface); border: 1px solid var(--se-border); border-radius: 11px; padding: 16px 20px; margin-bottom: 12px; }
-.se-sale-h { display: flex; align-items: center; gap: 9px; font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; margin: 0 0 7px; color: var(--se-text); }
+.se-sale-h { display: flex; align-items: center; gap: 9px; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; font-size: 1rem; font-weight: 800; margin: 0 0 7px; color: var(--se-text); }
 .se-sale-n { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 0.78rem; font-weight: 800; flex-shrink: 0; }
 .se-sale-sub-h { font-size: 0.88rem; font-weight: 800; color: var(--se-text); margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--se-border); }
 .se-owner { margin-left: auto; font-size: 0.7rem; font-weight: 700; color: #1d4ed8;
@@ -14614,7 +14693,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .se-sale-tbl td { padding: 10px 11px; border-bottom: 1px solid var(--se-border); vertical-align: top; line-height: 1.6; color: var(--se-text); }
 .se-sale-tbl tr:last-child td { border-bottom: none; }
 .se-sale-sub { font-size: 0.72rem; color: var(--se-muted); font-weight: 600; }
-.se-grade { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; color: #fff; font-weight: 800; font-family: 'Outfit', sans-serif; }
+.se-grade { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px; color: #fff; font-weight: 800; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; }
 .se-grade-a { background: #16a34a; }
 .se-grade-b { background: #ea580c; }
 .se-ui { border: 1px solid var(--se-border); border-radius: 9px; overflow: hidden; background: var(--se-surface); margin: 11px 0 4px; }
@@ -14639,11 +14718,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .se-ui-sel::after { content: ' ▾'; color: var(--se-muted); }
 /* 짚어주는 자리 — 초록 테두리와 번호표가 한 쌍으로 움직인다 */
 .se-point { position: relative; outline: 2px solid #0f172a; outline-offset: 2px; border-radius: 7px; }
-.se-point-n { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: #0f172a; color: #fff; font-size: 0.66rem; font-weight: 800; font-family: 'Outfit', sans-serif; margin-left: 6px; vertical-align: middle; }
+.se-point-n { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: #0f172a; color: #fff; font-size: 0.66rem; font-weight: 800; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; margin-left: 6px; vertical-align: middle; }
 .se-tagwrap { width: 39.3mm; height: 51.9mm; overflow: hidden; flex: 0 0 auto; }
 /* 인쇄물과 같은 치수를 0.62배로 줄인 것 — 규칙은 SE_TAG_CSS에서 주입한다 */
 .se-tagwrap .tag { transform: scale(0.62); transform-origin: top left;
-                   font-family: 'Outfit', 'Noto Sans KR', sans-serif; color: #1a1a1a; }
+                   font-family: 'Outfit', 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif; color: #1a1a1a; }
 .se-form { border: 1px solid var(--se-border); border-collapse: collapse; font-size: 0.74rem; background: #fff; color: #111; }
 .se-form th, .se-form td { border: 1px solid #94a3b8; padding: 6px 9px; text-align: left; white-space: nowrap; }
 .se-form th { background: #f1f5f9; font-weight: 700; color: #334155; }
@@ -14658,7 +14737,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
     flex: 1; padding: 10px 14px; border-radius: 8px;
     border: 1.5px solid var(--se-border); background: #fff;
     color: var(--se-text); font-size: 0.88rem; cursor: pointer;
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
 }
 .se-store-row select:focus { outline: none; border-color: #003EFF; }
 /* 머리글을 늘 보이게 하려면 두 겹이 필요하다.
@@ -14686,7 +14765,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .se-table tr:last-child td { border-bottom: none; }
 .se-table tr:hover td { background: rgba(0,62,255,0.03); }
 .se-tag { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; background: rgba(0,62,255,0.1); color: #003EFF; }
-.se-del-btn { background: transparent; color: var(--se-danger); border: 1px solid rgba(220,38,38,0.25); border-radius: 6px; padding: 5px 12px; cursor: pointer; font-size: 0.72rem; transition: background 0.2s; font-family: 'Outfit', sans-serif; }
+.se-del-btn { background: transparent; color: var(--se-danger); border: 1px solid rgba(220,38,38,0.25); border-radius: 6px; padding: 5px 12px; cursor: pointer; font-size: 0.72rem; transition: background 0.2s; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; }
 .se-del-btn:hover { background: rgba(220,38,38,0.08); }
 .se-act { display: flex; gap: 3px; align-items: center; flex-wrap: nowrap; white-space: nowrap; }
 .se-act .se-del-btn { padding: 4px 8px; font-size: 0.7rem; white-space: nowrap; flex: 0 0 auto; }
@@ -14697,7 +14776,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
     width: 100%; padding: 10px 12px; border-radius: 8px;
     border: 1.5px solid var(--se-border); background: var(--se-surface);
     color: var(--se-text); font-size: 0.85rem; box-sizing: border-box;
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
 }
 .se-add-grid select:focus, .se-add-grid input:focus { outline: none; border-color: #003EFF; }
 .se-memo-row { margin-bottom: 12px; }
@@ -14705,7 +14784,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
     width: 100%; padding: 10px 12px; border-radius: 8px;
     border: 1.5px solid var(--se-border); background: var(--se-surface);
     color: var(--se-text); font-size: 0.85rem; box-sizing: border-box;
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif;
 }
 .se-memo-row input:focus, .se-add-row input:focus { outline: none; border-color: #003EFF; }
 .se-add-row { display: flex; gap: 10px; align-items: center; }
@@ -14714,7 +14793,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
     background: #003EFF; color: #fff; border: none;
     border-radius: 8px; padding: 10px 26px; cursor: pointer;
     font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em;
-    font-family: 'Outfit', sans-serif; white-space: nowrap; transition: background 0.2s;
+    font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; white-space: nowrap; transition: background 0.2s;
 }
 .se-save-btn:hover { background: #002ecc; }
 .se-msg { font-size: 0.78rem; margin-top: 8px; min-height: 18px; }
@@ -14726,7 +14805,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .se-ov-chip { display: inline-block; padding: 4px 10px; margin: 3px 3px 3px 0; border-radius: 20px; background: rgba(0,62,255,0.1); color: #003EFF; font-size: 0.72rem; font-weight: 600; }
 .se-ov-chip.sold { background: rgba(5,150,105,0.1); color: #059669; border: 1px solid rgba(5,150,105,0.2); }
 .se-ov-empty { color: var(--se-muted); font-size: 0.78rem; }
-.se-ov-filter { padding: 6px 16px; font-size: 0.78rem; border: 1.5px solid var(--se-border); border-radius: 20px; background: #fff; color: var(--se-muted); cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.15s; }
+.se-ov-filter { padding: 6px 16px; font-size: 0.78rem; border: 1.5px solid var(--se-border); border-radius: 20px; background: #fff; color: var(--se-muted); cursor: pointer; font-family: 'Outfit', 'Pretendard Variable', Pretendard, sans-serif; transition: all 0.15s; }
 .se-ov-filter.active { background: #003EFF; color: #fff; border-color: #003EFF; }
 .se-ov-filter:hover:not(.active) { border-color: #003EFF; color: #003EFF; }
 </style>
@@ -14746,7 +14825,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
         <button class="it" onclick="mSeClose();_openSEPw()">📖 SE 가이드</button>
         <button class="it" onclick="mSeClose();navigate('displaySale', document.querySelector('.header-nav a[onclick*=&quot;displaySale&quot;]'))">🏷️ 전시품 판매</button>
         <button class="it" onclick="mSeClose();openQboxModal()">💬 질문 상자</button>
-        <button class="it" id="mSeReport" onclick="mSeClose();openReportModal()">🚩 오류 신고<small>길게 누르면 신고 내역</small></button>
+        <button class="it" id="mSeReport" onclick="if(this._lp){this._lp=0;return}mSeClose();openReportModal()">🚩 오류 신고<small>길게 누르면 신고 내역</small></button>
     </div>
 </div>
 <script>
@@ -14770,7 +14849,7 @@ function mTab(t) {
 }
 (function () {
     const r = document.getElementById('mSeReport'); let tm = null;
-    const st = () => { tm = setTimeout(() => { tm = null; mSeClose(); openReportPanel(); }, 600); };
+    const st = () => { tm = setTimeout(() => { tm = null; r._lp = 1; mSeClose(); openReportPanel(); }, 600); };
     const cn = () => { if (tm) { clearTimeout(tm); tm = null; } };
     r.addEventListener('touchstart', st, { passive: true }); r.addEventListener('touchend', cn); r.addEventListener('touchmove', cn);
 })();
@@ -20610,7 +20689,7 @@ function seRenderLocDropdown(filter) {
     var items = f ? all.filter(function(p){return p.indexOf(f)>=0;}) : all;
     dd.innerHTML = items.length
         ? items.map(function(p){ return '<div style="padding:10px 14px;cursor:pointer;font-size:0.88rem;color:#111;" onmousedown="event.preventDefault()" onmouseenter="this.style.background=\'#f3f4f6\'" onmouseleave="this.style.background=\'\'" onclick="sePickLoc(\''+p+'\')">'+p+'</div>'; }).join('')
-        : '<div style="padding:10px 14px;font-size:0.82rem;color:#9ca3af;">일치하는 항목 없음</div>';
+        : '<div style="padding:10px 14px;font-size:0.82rem;color:#6b7280;">일치하는 항목 없음</div>';
 }
 function sePickLoc(value) {
     if (_seLocActiveInput) {
@@ -20903,7 +20982,7 @@ const seHasOutgoingDoc = row => !!(row && (row.sales_link || row.sales_order_no)
 const SE_PRINT_FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">'
     + '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     + '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">';
-const SE_PRINT_FACE = "'Outfit', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+const SE_PRINT_FACE = "'Outfit', 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif";
 const SE_SYMBOL = '<svg viewBox="0 2 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
     + '<path fill="currentColor" d="M14 2L1.25142e-05 5.67894V10.8348C-0.000528809 10.8884 0.0165056 10.9406 0.0484266 10.9833C0.0803476 11.026 0.125337 11.0566 0.176296 11.0704L10.5867 13.807L1.25142e-05 16.5973V22L14 18.3211V13.1722C14.0005 13.1186 13.9835 13.0664 13.9516 13.0237C13.9197 12.9811 13.8747 12.9504 13.8237 12.9367L3.3841 10.193L14 7.40274V2Z"/></svg>';
 const SE_PRINT_NAVY = '#0026cc';
@@ -23874,7 +23953,7 @@ function seLayoutDraw3D() {
         const [tx, ty] = P(c[0] + (cx - c[0]) * 0.5, c[1] + (cy - c[1]) * 0.5, h + 14);
         const cnt = _layoutDisplays.filter(d => d.zone_id === z.id && d._idx === 0).reduce((t, d) => t + (d.quantity || 1), 0);
         const txt = z.label + (cnt ? ` (${cnt}EA)` : '');
-        ctx.font = `900 ${Math.max(11, Math.min(15, 13 * Math.sqrt(_l3dZoom)))}px 'Outfit', sans-serif`;
+        ctx.font = `900 ${Math.max(11, Math.min(15, 13 * Math.sqrt(_l3dZoom)))}px 'Outfit', 'Pretendard Variable', Pretendard, sans-serif`;
         const tw = ctx.measureText(txt).width;
         ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.roundRect(tx - tw / 2 - 6, ty - 10, tw + 12, 20, 4); ctx.fill();
         ctx.fillStyle = zoneInk(z); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, tx, ty);
@@ -25884,7 +25963,7 @@ function seLayoutDraw() {
 
         // tag badge
         const tagFontSz = 11, tagH = 24, tagMargin = 10, tagPadX = 10;
-        _lCtx.font = `bold ${tagFontSz}px 'Outfit', sans-serif`;
+        _lCtx.font = `bold ${tagFontSz}px 'Outfit', 'Pretendard Variable', Pretendard, sans-serif`;
         const isSmall = Math.min(z.w, z.h) < tagH + tagMargin * 2 + 10;
         const suffix = (z.type === 'entrance' && z.auto ? ' · 자동문' : '') + (zCount > 0 ? ` (${zCount}EA)` : '');
         const sfxW = _lCtx.measureText(suffix).width;
@@ -25904,12 +25983,12 @@ function seLayoutDraw() {
         } else {
             // 큰 구역: 배지 배경 없이 컬러 텍스트 크게
             const lblFontSz = Math.max(11, Math.min(15, z.w / 10), 11 / _lScale);
-            _lCtx.font = `900 ${lblFontSz}px 'Outfit', sans-serif`;
+            _lCtx.font = `900 ${lblFontSz}px 'Outfit', 'Pretendard Variable', Pretendard, sans-serif`;
             // 구역명 전체 표시: 넘치면 글씨를 줄이고, 그래도 넘치면 줄바꿈
             const room = Math.max(20, z.w - 16), text = z.label + suffix;
             let fs = lblFontSz;
             const w0 = _lCtx.measureText(text).width;
-            if (w0 > room) { fs = Math.max(fs * 0.75, fs * room / w0); _lCtx.font = `900 ${fs.toFixed(1)}px 'Outfit', sans-serif`; }
+            if (w0 > room) { fs = Math.max(fs * 0.75, fs * room / w0); _lCtx.font = `900 ${fs.toFixed(1)}px 'Outfit', 'Pretendard Variable', Pretendard, sans-serif`; }
             const lines = [];
             let cur = '';
             for (const ch of text) {
@@ -25946,7 +26025,7 @@ function seLayoutDraw() {
                     }
                 }
                 _lCtx.setLineDash([]);
-                _lCtx.font = `bold 8px 'Outfit', sans-serif`;
+                _lCtx.font = `bold 8px 'Outfit', 'Pretendard Variable', Pretendard, sans-serif`;
                 _lCtx.fillStyle = '#9CA3AF';
                 // 열 번호: 구역 위쪽 바깥
                 if (gc > 1) {
@@ -25972,7 +26051,7 @@ function seLayoutDraw() {
                 const wmSize = Math.min(z.w, z.h - GH) * 0.28;
                 _lCtx.save();
                 _lCtx.globalAlpha = 0.05;
-                _lCtx.font = `900 ${Math.max(14, wmSize)}px 'Outfit', sans-serif`;
+                _lCtx.font = `900 ${Math.max(14, wmSize)}px 'Outfit', 'Pretendard Variable', Pretendard, sans-serif`;
                 _lCtx.fillStyle = '#374151';
                 _lCtx.textAlign = 'center'; _lCtx.textBaseline = 'middle';
                 _lCtx.fillText(gt === 'tier' ? `${gc}개×${gf}층` : `${gc}×${gf}`, gridCenterX, gridCenterY);
@@ -27475,7 +27554,7 @@ document.addEventListener('keydown', e => {
     <div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;padding:24px 28px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.4);max-width:min(340px,90vw);">
         <div id="qrModalLabel" style="font-size:0.95rem;font-weight:700;color:#1d4ed8;margin-bottom:14px;"></div>
         <img id="qrModalImg" src="" alt="QR 코드" style="width:100%;max-width:280px;height:auto;border-radius:8px;display:block;margin:0 auto;">
-        <div style="margin-top:14px;font-size:0.78rem;color:#6b7280;">화면 밖 클릭 또는 ✕ 로 닫기</div>
+        <div style="margin-top:14px;font-size:0.78rem;color:#4b5563;">화면 밖 클릭 또는 ✕ 로 닫기</div>
     </div>
     <button onclick="closeQrModal()" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer;">✕</button>
 </div>
@@ -27505,7 +27584,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #catDaily .cd-notice p{margin:0;font-size:.88rem;color:#374151;line-height:1.55}
 #catDaily .cd-notice button{margin-top:10px;background:#0D3BFF;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.85rem;font-weight:700;cursor:pointer}
 #catDaily h3{margin:0 0 4px;font-size:1.1rem;color:#111827}
-#catDaily .cd-sub{margin:0 0 14px;font-size:.85rem;color:#6b7280}
+#catDaily .cd-sub{margin:0 0 14px;font-size:.85rem;color:#4b5563}
 #catDaily .cd-moods{display:flex;justify-content:space-between;gap:6px;margin-bottom:14px}
 #catDaily .cd-moods button{flex:1;background:#f9fafb;border:2px solid #e5e7eb;border-radius:12px;padding:8px 2px;cursor:pointer;font-size:.72rem;color:#374151;line-height:1.3}
 #catDaily .cd-moods button span{display:block;font-size:1.7rem;margin-bottom:2px}
@@ -27513,7 +27592,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #catDaily select,#catDaily input{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:9px 10px;font-size:.88rem;margin-bottom:8px;font-family:inherit}
 #catDaily .cd-btns{display:flex;gap:8px;margin-top:6px}
 #catDaily .cd-btns button{flex:1;border:none;border-radius:10px;padding:11px;font-size:.92rem;font-weight:700;cursor:pointer}
-#catDaily .cd-skip{background:#f3f4f6;color:#6b7280}
+#catDaily .cd-skip{background:#f3f4f6;color:#4b5563}
 #catDaily .cd-send{background:#0D3BFF;color:#fff}
 #catDaily .cd-send:disabled{opacity:.4;cursor:default}
 #catDaily .cd-done{font-size:1rem;color:#111827;padding:18px 0 8px}
@@ -27583,7 +27662,7 @@ else setTimeout(catDailyInit, 700);
   <div style="background:#fff;color:#111827;border-radius:14px;width:min(760px,94vw);max-height:84vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.25);overflow:hidden">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #e5e7eb">
       <b style="font-size:1rem">😊 오늘의 기분 모아보기</b>
-      <button onclick="document.getElementById('catMoodModal').style.display='none'" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#6b7280">✕</button>
+      <button onclick="document.getElementById('catMoodModal').style.display='none'" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#4b5563">✕</button>
     </div>
     <div id="catMoodBody" style="flex:1;overflow-y:auto;padding:18px 22px;font-size:.9rem"></div>
   </div>
@@ -27605,25 +27684,25 @@ async function catMoodOpen() {
     body.textContent = '불러오는 중…';
     let rows;
     try { rows = await catMoodLoad(); } catch (e) { body.textContent = '불러오기 실패: ' + e.message; return; }
-    if (!rows.length) { body.innerHTML = '<div style="text-align:center;color:#6b7280;padding:30px 0">아직 모인 기록이 없어요.</div>'; return; }
+    if (!rows.length) { body.innerHTML = '<div style="text-align:center;color:#4b5563;padding:30px 0">아직 모인 기록이 없어요.</div>'; return; }
     const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const name = id => { try { return (seStores().find(s => s.id === id) || {}).name || id; } catch (e) { return id; } };
     const emo = v => CAT_MOODS[5 - v][0];
     const avg = a => (a.reduce((x, r) => x + r.mood, 0) / a.length).toFixed(1);
     const d = t => { const x = new Date(t); return (x.getMonth() + 1) + '/' + x.getDate() + ' ' + String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
     const first = new Date(rows[rows.length - 1].created_at), last = new Date(rows[0].created_at);
-    const dist = [5, 4, 3, 2, 1].map(v => { const n = rows.filter(r => r.mood === v).length; return `<div style="flex:1;text-align:center;background:#f9fafb;border-radius:10px;padding:8px 2px"><div style="font-size:1.5rem">${emo(v)}</div><b>${n}</b><div style="font-size:.72rem;color:#6b7280">${CAT_MOODS[5 - v][1]}</div></div>`; }).join('');
+    const dist = [5, 4, 3, 2, 1].map(v => { const n = rows.filter(r => r.mood === v).length; return `<div style="flex:1;text-align:center;background:#f9fafb;border-radius:10px;padding:8px 2px"><div style="font-size:1.5rem">${emo(v)}</div><b>${n}</b><div style="font-size:.72rem;color:#4b5563">${CAT_MOODS[5 - v][1]}</div></div>`; }).join('');
     const by = {}; rows.forEach(r => (by[r.store_id || ''] = by[r.store_id || ''] || []).push(r));
     const storeRows = Object.entries(by).sort((a, b) => avg(a[1]) - avg(b[1])).map(([k, a]) =>
-        `<tr><td style="padding:6px 8px">${k ? esc(name(k)) : '<span style="color:#9ca3af">매장 미선택</span>'}</td><td style="text-align:center">${a.length}</td><td style="text-align:center">${emo(Math.round(avg(a)))} ${avg(a)}</td><td style="padding:6px 8px">${a.map(r => emo(r.mood)).join('')}</td></tr>`).join('');
-    const notes = rows.filter(r => r.note).map(r => `<li style="margin-bottom:6px">${emo(r.mood)} ${esc(r.note)} <span style="color:#9ca3af;font-size:.78rem">— ${r.store_id ? esc(name(r.store_id)) : '매장 미선택'}, ${d(r.created_at)}</span></li>`).join('');
+        `<tr><td style="padding:6px 8px">${k ? esc(name(k)) : '<span style="color:#6b7280">매장 미선택</span>'}</td><td style="text-align:center">${a.length}</td><td style="text-align:center">${emo(Math.round(avg(a)))} ${avg(a)}</td><td style="padding:6px 8px">${a.map(r => emo(r.mood)).join('')}</td></tr>`).join('');
+    const notes = rows.filter(r => r.note).map(r => `<li style="margin-bottom:6px">${emo(r.mood)} ${esc(r.note)} <span style="color:#6b7280;font-size:.78rem">— ${r.store_id ? esc(name(r.store_id)) : '매장 미선택'}, ${d(r.created_at)}</span></li>`).join('');
     body.innerHTML = `
-        <div style="color:#6b7280;margin-bottom:10px">${d(first)} ~ ${d(last)} · 총 <b style="color:#111827">${rows.length}건</b> · 평균 ${emo(Math.round(avg(rows)))} ${avg(rows)} / 5</div>
+        <div style="color:#4b5563;margin-bottom:10px">${d(first)} ~ ${d(last)} · 총 <b style="color:#111827">${rows.length}건</b> · 평균 ${emo(Math.round(avg(rows)))} ${avg(rows)} / 5</div>
         <div style="display:flex;gap:6px;margin-bottom:18px">${dist}</div>
-        <b>매장별</b> <span style="color:#9ca3af;font-size:.78rem">(평균 낮은 순)</span>
+        <b>매장별</b> <span style="color:#6b7280;font-size:.78rem">(평균 낮은 순)</span>
         <table style="width:100%;border-collapse:collapse;margin:6px 0 18px;font-size:.86rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">매장</th><th>건수</th><th>평균</th><th style="text-align:left;padding:6px 8px">기록</th></tr></thead><tbody>${storeRows}</tbody></table>
-        <b>남긴 한마디</b> <span style="color:#9ca3af;font-size:.78rem">${rows.filter(r => r.note).length}건</span>
-        ${notes ? `<ul style="margin:6px 0 18px;padding-left:4px;list-style:none">${notes}</ul>` : '<div style="color:#9ca3af;margin:6px 0 18px">없음</div>'}
+        <b>남긴 한마디</b> <span style="color:#6b7280;font-size:.78rem">${rows.filter(r => r.note).length}건</span>
+        ${notes ? `<ul style="margin:6px 0 18px;padding-left:4px;list-style:none">${notes}</ul>` : '<div style="color:#6b7280;margin:6px 0 18px">없음</div>'}
         <div style="border-top:1px solid #e5e7eb;padding-top:14px;display:flex;gap:8px;justify-content:flex-end">
             <button onclick="catMoodPrint()" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:9px 14px;cursor:pointer">🖨 인쇄</button>
             <button onclick="catMoodClear()" style="border:none;background:#ef4444;color:#fff;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer">확인 완료 · 기록 ${rows.length}건 지우기</button>
@@ -27651,7 +27730,7 @@ document.addEventListener('DOMContentLoaded', () => catReady.then(() => { if (ca
   <div style="background:#fff;color:#111827;border-radius:14px;width:min(880px,95vw);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.25);overflow:hidden">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid #e5e7eb">
       <b style="font-size:1rem">👥 접속·활동</b>
-      <button onclick="document.getElementById('catActModal').style.display='none'" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#6b7280">✕</button>
+      <button onclick="document.getElementById('catActModal').style.display='none'" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#4b5563">✕</button>
     </div>
     <div id="catActBody" style="flex:1;overflow-y:auto;padding:16px 22px;font-size:.88rem"></div>
   </div>
@@ -27729,7 +27808,7 @@ function catActRender() {
     const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return _actDay(d); });
     const perDay = days.map(d => uniq(visits.filter(r => _actDay(r.at) === d), r => r.device || r.id));
     const mx = Math.max(1, ...perDay);
-    const bars = days.map((d, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:.68rem;color:#6b7280">${perDay[i] || ''}</div><div style="width:70%;height:${Math.round(perDay[i] / mx * 70) + 2}px;background:${d === today ? '#0D3BFF' : '#c7d2fe'};border-radius:3px 3px 0 0"></div><div style="font-size:.62rem;color:#9ca3af">${d.slice(8)}</div></div>`).join('');
+    const bars = days.map((d, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-size:.68rem;color:#4b5563">${perDay[i] || ''}</div><div style="width:70%;height:${Math.round(perDay[i] / mx * 70) + 2}px;background:${d === today ? '#0D3BFF' : '#c7d2fe'};border-radius:3px 3px 0 0"></div><div style="font-size:.62rem;color:#6b7280">${d.slice(8)}</div></div>`).join('');
     // 지역 → 매장 (오늘, 직원·본사 기기)
     const staffToday = tv.filter(r => roleOf(r) !== 'guest');
     const byStore = {};
@@ -27737,7 +27816,7 @@ function catActRender() {
     const regions = {};
     Object.entries(byStore).forEach(([k, set]) => { const s = _actStore(k); const rg = k ? (s.region || '기타') : '미지정'; (regions[rg] = regions[rg] || []).push([k ? (s.name || k) : '매장 미지정', set.size]); });
     const regionHtml = Object.keys(regions).length ? Object.entries(regions).sort((a, b) => b[1].reduce((x, y) => x + y[1], 0) - a[1].reduce((x, y) => x + y[1], 0)).map(([rg, list]) =>
-        `<div style="margin-bottom:6px"><b>${_actEsc(rg)}</b> <span style="color:#6b7280">${list.reduce((x, y) => x + y[1], 0)}명</span> — ${list.sort((a, b) => b[1] - a[1]).map(([n, c]) => `${_actEsc(n)} ${c}`).join(' · ')}</div>`).join('') : '<div style="color:#9ca3af">오늘 직원 접속 없음</div>';
+        `<div style="margin-bottom:6px"><b>${_actEsc(rg)}</b> <span style="color:#4b5563">${list.reduce((x, y) => x + y[1], 0)}명</span> — ${list.sort((a, b) => b[1] - a[1]).map(([n, c]) => `${_actEsc(n)} ${c}`).join(' · ')}</div>`).join('') : '<div style="color:#6b7280">오늘 직원 접속 없음</div>';
     // 계정별 요약 (최근 14일)
     const accts = {};
     rows.filter(r => r.actor).forEach(r => {
@@ -27747,18 +27826,18 @@ function catActRender() {
         if (r.source === 'db') a.edits++; else if (r.action !== 'visit') a.views++;
     });
     const acctRows = Object.entries(accts).sort((a, b) => b[1].last.localeCompare(a[1].last)).map(([em, a]) =>
-        `<tr style="cursor:pointer;border-bottom:1px solid #f3f4f6" onclick="catActAccount('${_actEsc(em)}')"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(em))}</td><td style="text-align:center">${a.days.size}일</td><td style="text-align:center">${a.edits}</td><td style="text-align:center">${a.views}</td><td style="padding:6px 8px;color:#6b7280">${_actTime(a.last)}</td></tr>`).join('');
+        `<tr style="cursor:pointer;border-bottom:1px solid #f3f4f6" onclick="catActAccount('${_actEsc(em)}')"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(em))}</td><td style="text-align:center">${a.days.size}일</td><td style="text-align:center">${a.edits}</td><td style="text-align:center">${a.views}</td><td style="padding:6px 8px;color:#4b5563">${_actTime(a.last)}</td></tr>`).join('');
     body.innerHTML = `
-        <div style="color:#6b7280;margin-bottom:8px">오늘 접속 <span style="font-size:.75rem">(기기 기준 · 같은 기기 여러 번은 1명)</span></div>
+        <div style="color:#4b5563;margin-bottom:8px">오늘 접속 <span style="font-size:.75rem">(기기 기준 · 같은 기기 여러 번은 1명)</span></div>
         <div style="display:flex;gap:6px;margin-bottom:16px">${tile(uniq(tv, r => r.device || r.id), '전체', '#eef2ff')}${tile(cnt('staff'), '매장 직원', '#f0fdf4')}${tile(cnt('guest'), '고객(비로그인)', '#fefce8')}${tile(cnt('hq'), '본사', '#f3f4f6')}</div>
         <b>최근 14일 접속</b>
         <div style="display:flex;align-items:flex-end;height:100px;margin:6px 0 16px;border-bottom:1px solid #e5e7eb">${bars}</div>
-        <b>오늘 지역·매장별</b> <span style="color:#9ca3af;font-size:.75rem">(직원·본사 기기)</span>
+        <b>오늘 지역·매장별</b> <span style="color:#6b7280;font-size:.75rem">(직원·본사 기기)</span>
         <div style="margin:6px 0 16px;font-size:.85rem">${regionHtml}</div>
-        <b>계정별 활동</b> <span style="color:#9ca3af;font-size:.75rem">(최근 14일 · 누르면 상세)</span>
-        <table style="width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:.85rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">아이디</th><th>접속일</th><th>수정</th><th>조회·검색</th><th style="text-align:left;padding:6px 8px">마지막 활동</th></tr></thead><tbody>${acctRows || '<tr><td colspan="5" style="padding:14px;text-align:center;color:#9ca3af">기록 없음</td></tr>'}</tbody></table>
+        <b>계정별 활동</b> <span style="color:#6b7280;font-size:.75rem">(최근 14일 · 누르면 상세)</span>
+        <table style="width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:.85rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">아이디</th><th>접속일</th><th>수정</th><th>조회·검색</th><th style="text-align:left;padding:6px 8px">마지막 활동</th></tr></thead><tbody>${acctRows || '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7280">기록 없음</td></tr>'}</tbody></table>
         <div style="margin:4px 0 14px"><button onclick="catAcctOpen()" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font-family:inherit">🔑 매장 계정 관리 · 비밀번호 초기화</button></div>
-        <div style="color:#9ca3af;font-size:.72rem">기록은 ${CAT_ACT_KEEP_DAYS}일 보관 후 자동 삭제 · 구매자 이름·연락처·견적서 고객 정보는 기록하지 않음</div>`;
+        <div style="color:#6b7280;font-size:.72rem">기록은 ${CAT_ACT_KEEP_DAYS}일 보관 후 자동 삭제 · 구매자 이름·연락처·견적서 고객 정보는 기록하지 않음</div>`;
 }
 
 function _actLine(r) {
@@ -27790,11 +27869,11 @@ async function catAcctOpen() {
     const rows = (data || []).map(a => {
         const nm = a.store_id === '*' ? (CAT_TEAMS[_actWho(a.email)] || '팀') + (CAT_VIEWERS.includes(_actWho(a.email)) ? ' (보기 전용)' : '') : (_actStore(a.store_id).name || a.store_id);
         const st = a.pw_temp ? '<span style="color:#b45309">초기 비밀번호</span>' : '<span style="color:#16a34a">변경함</span>';
-        return `<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(a.email))}</td><td style="padding:6px 8px">${_actEsc(nm)}</td><td style="text-align:center">${st}</td><td style="padding:6px 8px;color:#6b7280">${a.last_sign_in_at ? _actTime(a.last_sign_in_at) : '-'}</td><td style="text-align:right;padding:6px 8px"><button onclick="catAcctReset('${_actEsc(a.email)}')" style="border:1px solid #fca5a5;color:#b91c1c;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:.8rem">초기화</button></td></tr>`;
+        return `<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(a.email))}</td><td style="padding:6px 8px">${_actEsc(nm)}</td><td style="text-align:center">${st}</td><td style="padding:6px 8px;color:#4b5563">${a.last_sign_in_at ? _actTime(a.last_sign_in_at) : '-'}</td><td style="text-align:right;padding:6px 8px"><button onclick="catAcctReset('${_actEsc(a.email)}')" style="border:1px solid #fca5a5;color:#b91c1c;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:.8rem">초기화</button></td></tr>`;
     }).join('');
     body.innerHTML = `<button onclick="catActRender()" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;margin-bottom:10px">← 전체</button>
         <b style="margin-left:8px">🔑 매장 계정 관리</b>
-        <div style="color:#6b7280;font-size:.8rem;margin:6px 0 10px">초기화하면 공용(staff) 계정과 같은 비밀번호로 돌아가고, 다음 로그인 때 비밀번호 변경 안내가 다시 뜹니다.</div>
+        <div style="color:#4b5563;font-size:.8rem;margin:6px 0 10px">초기화하면 공용(staff) 계정과 같은 비밀번호로 돌아가고, 다음 로그인 때 비밀번호 변경 안내가 다시 뜹니다.</div>
         <table style="width:100%;border-collapse:collapse;font-size:.85rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">아이디</th><th style="text-align:left;padding:6px 8px">매장</th><th>비밀번호</th><th style="text-align:left;padding:6px 8px">마지막 로그인</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 async function catAcctReset(em) {
@@ -27808,8 +27887,8 @@ function catActAccount(em) {
     const list = _actRows.filter(r => r.actor === em);
     const body = document.getElementById('catActBody');
     body.innerHTML = `<button onclick="catActRender()" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;margin-bottom:10px">← 전체</button>
-        <b style="margin-left:8px">${_actEsc(_actWho(em))}</b> <span style="color:#6b7280">최근 14일 ${list.length}건</span>
-        <div style="margin-top:8px">${list.slice(0, 500).map(r => `<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #f3f4f6"><span style="color:#9ca3af;min-width:78px">${_actTime(r.at)}</span><span style="min-width:0;word-break:break-all">${r.source === 'db' ? '✏️ ' : ''}${_actLine(r)}</span></div>`).join('')}</div>`;
+        <b style="margin-left:8px">${_actEsc(_actWho(em))}</b> <span style="color:#4b5563">최근 14일 ${list.length}건</span>
+        <div style="margin-top:8px">${list.slice(0, 500).map(r => `<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #f3f4f6"><span style="color:#6b7280;min-width:78px">${_actTime(r.at)}</span><span style="min-width:0;word-break:break-all">${r.source === 'db' ? '✏️ ' : ''}${_actLine(r)}</span></div>`).join('')}</div>`;
 }
 
 // 관리자 바 배지: 오늘 접속 기기 수
