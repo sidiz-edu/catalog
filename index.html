@@ -26742,7 +26742,7 @@ function seRenderPlan(st, W, H) {
         _lPhotoExport = true; const cv = document.createElement('canvas'); _l3D = false; _lSelected = null; _lMulti = new Set(); _lPlaceSelected = null; _lWallMode = false; _lFlash = null; _lDpr = 1;
         const ratio = (() => { _lCanvas = { width: W, height: H }; return seFitTo(W, 1e9, 30); })();
         const h = H || Math.round(Math.min(2800, Math.max(700, W * (ratio || 0.7)))); cv.width = W; cv.height = h; _lCanvas = cv; _lCtx = cv.getContext('2d'); seFitTo(W, h, 30);
-        seLayoutDraw(); return cv;
+        seLayoutDraw(); if (_lNumMap) seNumBadges2D(); return cv;
     } finally {
         _lPhotoExport = false; _layoutZones = sv.z; _lMeta.room = sv.room; _lCanvas = sv.cv; _lCtx = sv.ctx; _lDpr = sv.dpr; _lScale = sv.s; _lPanX = sv.px; _lPanY = sv.py; _lSelected = sv.sel; _lMulti = sv.mu; _l3D = sv.l3; _lPlaceSelected = sv.ps; _lWallMode = sv.wm; _lFlash = sv.fl;
         sv.dp.forEach(([d, x, y, r, c, f, t, z, ty]) => Object.assign(d, { pos_x: x, pos_y: y, rot: r, col: c, frm: f, tier: t, zone_id: z, typ: ty }));
@@ -26758,21 +26758,62 @@ function se3Capture() {
         if (!isFinite(x) || !isFinite(y)) return; c.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`; const tw = c.measureText(e.textContent).width, pw = (parseFloat(cs.paddingLeft) || 0) * k, ph = (parseFloat(cs.paddingTop) || 0) * k, fh = parseFloat(cs.fontSize) * k;
         if (cs.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) { c.fillStyle = cs.backgroundColor; c.beginPath(); c.roundRect(x - tw / 2 - pw, y - fh / 2 - ph, tw + pw * 2, fh + ph * 2, 4 * k); c.fill(); }
         c.fillStyle = cs.color; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e.textContent, x, y); });
+    if (_lNumMap) { const w = wrap.clientWidth || 600, h = wrap.clientHeight || 400, v = new _se3.THREE.Vector3();
+        (_se3.pick || []).forEach(g => { const n = g.userData.d && _lNumMap.get(g.userData.d); if (!n) return; v.set(g.position.x, g.position.y + 1.3, g.position.z).project(cam);
+            seNumBadge(c, (v.x + 1) / 2 * w * k, (1 - v.y) / 2 * h * k, 11 * k, n); }); }
     return cv;
+}
+// ── 인쇄: 배치도 번호 ↔ 전시품 목록 ──
+let _lNumMap = null;
+function seNumBadge(c, x, y, r, n) {
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = '#DC2626'; c.fill(); c.lineWidth = r * 0.18; c.strokeStyle = '#fff'; c.stroke();
+    c.fillStyle = '#fff'; c.font = `800 ${r * (n > 99 ? 0.95 : 1.15)}px 'Outfit',sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, x, y + r * 0.05); c.restore();
+}
+function seNumBadges2D() {
+    const c = _lCtx; _lNumMap.forEach((n, d) => { if (d.pos_x == null) return; const v = seChipVisualPos(d), z = _lZoneOf(d);
+        c.save(); c.translate(_lPanX, _lPanY); c.scale(_lScale, _lScale); seZoneXform(c, z); const r = Math.max(18 / _lScale, Math.min(v.chipW, v.chipH) * 0.3 || 0); seNumBadge(c, v.cx - v.chipW / 2 + r * 0.3, v.cy - v.chipH / 2 + r * 0.3, r, n); c.restore(); });
+}
+// 번호 매기기: 공간 순서(위→아래, 왼→오른) → 공간 안에서 줄(위→아래) → 왼→오른
+function seNumberItems() {
+    const only = _lFocus && _lSelected && _layoutZones.includes(_lSelected) ? _lSelected : null;
+    const zs = [..._layoutZones].sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2) || a.x - b.x), zi = z => { const i = zs.indexOf(z); return i < 0 ? 1e6 : i; };
+    const zOf = d => { const z = _lZoneOf(d); return z && SE_DESK_T(z.type) ? (seHostOf(z) || z) : z; };
+    const placed = _layoutDisplays.filter(d => d.pos_x != null && d.pos_y != null && (!only || _lZoneOf(d) === only || zOf(d) === only))
+        .sort((a, b) => zi(zOf(a)) - zi(zOf(b)) || Math.round(a.pos_y / 60) - Math.round(b.pos_y / 60) || a.pos_x - b.pos_x);
+    const map = new Map(); placed.forEach((d, i) => map.set(d, i + 1));
+    const rows = placed.map(d => ({ n: map.get(d), d, z: zOf(d) })), un = only ? [] : _layoutDisplays.filter(d => d.pos_x == null || d.pos_y == null);
+    return { map, rows, un, only };
+}
+function seListHtml(rows, un) {
+    const pn = d => (SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name, cn = d => seAutoColor(d).name || d.color_code || '';
+    const tr = (n, d, extra = '') => `<tr><td class="n">${n}</td><td>${seH(pn(d))}</td><td class="m">${seH(d.sku || '')}</td><td>${seH(cn(d))}</td><td>${seH(extra || d.memo || '')}</td></tr>`;
+    const G = []; rows.forEach(r => { const k = r.z ? r.z.id : '_'; let g = G.find(x => x.k === k); if (!g) G.push(g = { k, z: r.z, L: [] }); g.L.push(r); });
+    let h = `<table><thead><tr><th class="n">번호</th><th>제품명</th><th>품번(SKU)</th><th>색상</th><th>비고</th></tr></thead><tbody>`;
+    G.forEach(g => { h += `<tr class="g"><td colspan="5">${seH(g.z ? seZName(g.z) : '구역 없음')} <span>${g.L.length}개</span></td></tr>` + g.L.map(r => tr(r.n, r.d)).join(''); });
+    if (un.length) h += `<tr class="g u"><td colspan="5">미배치 (배치도에 아직 안 놓음) <span>${un.length}개</span></td></tr>` + un.map(d => tr('–', d)).join('');
+    return h + `</tbody></table><div class="tot">배치 ${rows.length}개${un.length ? ` · 미배치 ${un.length}개 · 합계 ${rows.length + un.length}개` : ''}</div>`;
 }
 function seExport(fmt) {
     if (!_layoutStore || !_layoutZones.length) return alert('저장할 배치도가 없어요.');
-    const body = _l3D && _se3 && _se3.ready ? se3Capture() : seRenderPlan(null, 2200, 0);
+    const NB = fmt === 'pdf' ? seNumberItems() : null; _lNumMap = NB && NB.map;
+    let body; try { body = _l3D && _se3 && _se3.ready ? se3Capture() : seRenderPlan(null, 2200, 0); } finally { _lNumMap = null; }
     const nm = document.getElementById('seStoreSelect')?.selectedOptions[0]?.textContent?.trim() || _layoutStore, now = new Date(), ymd = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
     const hh = Math.round(body.width * 0.045), cv = document.createElement('canvas'); cv.width = body.width; cv.height = body.height + hh; const c = cv.getContext('2d');
     c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(body, 0, hh);
     c.fillStyle = '#1b2a4a'; c.fillRect(0, 0, cv.width, hh); c.fillStyle = '#fff'; c.textBaseline = 'middle';
-    c.font = `800 ${hh * 0.42}px 'Outfit',sans-serif`; c.fillText(`${nm} 배치도 (${_l3D ? '입체' : '평면'})`, hh * 0.4, hh / 2);
+    c.font = `800 ${hh * 0.42}px 'Outfit',sans-serif`; c.fillText(`${nm} 배치도 (${_l3D ? '입체' : '평면'})${NB && NB.only ? ' · ' + seZName(NB.only) : ''}`, hh * 0.4, hh / 2);
     c.font = `500 ${hh * 0.3}px 'Outfit',sans-serif`; c.textAlign = 'right'; c.fillText(ymd, cv.width - hh * 0.4, hh / 2);
     const url = cv.toDataURL('image/png'), file = `${nm}_배치도_${ymd.replace(/\./g, '')}`;
     if (fmt === 'pdf') {
         const w = window.open('', '_blank'); if (!w) return alert('팝업이 막혀 있어요. 팝업을 허용한 뒤 다시 눌러 주세요.');
-        w.document.write(`<!DOCTYPE html><html><head><title>${seH(file)}</title><style>@page{size:A4 landscape;margin:8mm}html,body{margin:0}img{width:100%;height:auto;display:block}</style></head><body><img src="${url}" onload="setTimeout(()=>print(),300)"></body></html>`); w.document.close();
+        const css = `@page{size:A4 landscape;margin:8mm}html,body{margin:0;font-family:'Pretendard','Malgun Gothic',sans-serif;color:#0f172a}
+            .p1{height:190mm;display:flex;align-items:center;justify-content:center;page-break-after:always}.p1 img{max-width:100%;max-height:190mm;display:block}
+            h2{font-size:15px;margin:0 0 6px;color:#1b2a4a}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #CBD5E1;padding:3px 6px;text-align:left}
+            th{background:#1b2a4a;color:#fff}td.n,th.n{width:34px;text-align:center;font-weight:800}td.n{color:#DC2626}td.m{font-family:monospace;font-size:10.5px}
+            tr.g td{background:#EEF2FF;font-weight:800;color:#1b2a4a}tr.g span{font-weight:500;color:#64748B;margin-left:6px}tr.u td{background:#FEF2F2;color:#B91C1C}
+            tr{page-break-inside:avoid}thead{display:table-header-group}.tot{margin-top:6px;font-size:12px;font-weight:700;text-align:right}`;
+        w.document.write(`<!DOCTYPE html><html><head><title>${seH(file)}</title><style>${css}</style></head><body><div class="p1"><img src="${url}" onload="setTimeout(()=>print(),400)"></div>
+            <h2>${seH(nm)} 전시품 목록${NB.only ? ' · ' + seH(seZName(NB.only)) : ''} <span style="font-weight:400;font-size:11px;color:#64748B">(${ymd} · 번호 = 배치도의 빨간 번호)</span></h2>${seListHtml(NB.rows, NB.un)}</body></html>`); w.document.close();
     } else { const a = document.createElement('a'); a.href = url; a.download = file + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
     seLog(`배치도 ${fmt === 'pdf' ? 'PDF' : '이미지'} 저장`);
 }
