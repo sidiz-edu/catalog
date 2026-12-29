@@ -14987,10 +14987,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                             <button onclick="seLayoutClear()" style="display:block;width:100%;text-align:left;padding:7px 10px;border:none;background:none;cursor:pointer;font-size:0.8rem;color:#DC2626;">🗑 구역 전체 지우기</button></div>
                     </div>
                 </div>
-                <div id="seZoneTabs"></div>
                 <div id="seZoneCard" style="display:none;"></div>
                 <div id="seLayoutCanvasWrap" style="flex:1; position:relative; background:#f0f2ff; border:1px solid rgba(13,59,255,0.12); border-radius:4px; overflow:hidden;">
                     <canvas id="seLayoutCanvas" style="display:block; width:100%; height:100%;"></canvas>
+                    <div id="seZoneTabs"></div>
                 </div>
                 <div id="seChipTooltip" style="display:none;position:fixed;background:#1e293b;color:#f1f5f9;border-radius:8px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,0.35);pointer-events:none;z-index:9999;min-width:160px;max-width:220px;font-family:'Outfit',sans-serif;font-size:13px;line-height:1.4;"></div>
                 <!-- 사이드 패널 (모드별로 내용 전환) -->
@@ -23805,7 +23805,7 @@ function se3Show() {
         _se3 = { ready: false, models: {}, loading: {} };
         const ov = document.createElement('div'); ov.id = 'se3Wrap';
         ov.style.cssText = 'position:absolute;inset:0;background:#F8FAFC;z-index:2;';
-        ov.innerHTML = '<div id="se3Msg" style="position:absolute;left:12px;top:10px;font:12px sans-serif;color:#64748B;z-index:3;pointer-events:none">입체 화면 준비 중…</div><div id="se3Lab" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3"></div>';
+        ov.innerHTML = '<div id="se3Msg" style="position:absolute;left:12px;top:50px;font:12px sans-serif;color:#64748B;z-index:3;pointer-events:none">입체 화면 준비 중…</div><div id="se3Lab" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3"></div>';
         host.appendChild(ov); _se3.wrap = ov;
         se3Load().then(L => {
             Object.assign(_se3, L);
@@ -25336,7 +25336,8 @@ function seZoneBarSync() {
     const sig = L.map(z => z.id + z.label + z.type).join('|') + (sel ? sel.id : '') + _lFocus + _lZoomOn + _l3D; if (sig === _lBarSig) return; _lBarSig = sig;
     if (!L.length) { el.innerHTML = ''; el.style.display = 'none'; return; }
     const b = (on, extra = '') => `flex:none;padding:4px 10px;border-radius:999px;border:1px solid ${on ? '#003EFF' : '#CBD5E1'};background:${on ? '#003EFF' : '#fff'};color:${on ? '#fff' : '#334155'};font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;${extra}`;
-    el.style.cssText = 'display:flex;gap:6px;align-items:center;margin:0 0 6px;';
+    el.style.cssText = 'position:absolute;top:6px;left:6px;right:6px;z-index:25;display:flex;gap:6px;align-items:center;padding:4px 6px;background:rgba(255,255,255,.92);border:1px solid #E2E8F0;border-radius:10px;box-shadow:0 2px 8px rgba(15,23,42,.08);';
+    el.onpointerdown = e => e.stopPropagation(); el.onwheel = e => e.stopPropagation();
     el.innerHTML = `<div style="display:flex;gap:5px;overflow-x:auto;flex:1;min-width:0;padding:2px 0;scrollbar-width:thin">
         <button onclick="seZoneGo(null)" style="${b(!sel)}">전체</button>
         ${L.map(z => `<button data-zid="${z.id}" onclick="seZoneGo('${z.id}')" style="${b(sel === z)}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${z.color || '#94A3B8'};margin-right:5px;vertical-align:0"></span>${seZName(z).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';')}</button>`).join('')}</div>
@@ -25353,10 +25354,11 @@ function seZoneGo(id) {
 function seFocusToggle() { _lFocus = !_lFocus; localStorage.setItem('seFocus', _lFocus ? '1' : '0'); if (_lFocus && !_lSelected) seLayoutToast('공간을 고르면 나머지가 흑백으로 보여요'); seRedraw(); }
 function seZoomOnToggle() { _lZoomOn = !_lZoomOn; localStorage.setItem('seZoomOn', _lZoomOn ? '1' : '0'); const z = _lSelected; if (_lZoomOn && z) seZoneGo(z.id); else if (!_lZoomOn) seZoomToFit(); else seRedraw(); }
 function seZoomToZone(z) {
-    if (!_lCanvas) return; const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr, pad = 40, P = seCorners(z);
+    if (!_lCanvas) return; const r = _lCanvas.getBoundingClientRect(), W = _lCanvas.width / _lDpr, top = 46, pad = 30, P = seCorners(z);
+    const H = Math.max(200, Math.min(_lCanvas.height / _lDpr, window.innerHeight - Math.max(0, r.top) - 90)); // 화면에 실제로 보이는 높이
     const x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1]));
-    _lScale = Math.max(0.1, Math.min(4, Math.min((W - pad * 2) / Math.max(1, x1 - x0), (H - pad * 2) / Math.max(1, y1 - y0))));
-    _lPanX = W / 2 - (x0 + x1) / 2 * _lScale; _lPanY = H / 2 - (y0 + y1) / 2 * _lScale; seLayoutDraw(); seUpdateZoomLabel();
+    _lScale = Math.max(0.1, Math.min(1.6, Math.min((W - pad * 2) / Math.max(1, x1 - x0), (H - top - pad * 2) / Math.max(1, y1 - y0))));
+    _lPanX = W / 2 - (x0 + x1) / 2 * _lScale; _lPanY = top + (H - top) / 2 - (y0 + y1) / 2 * _lScale; seLayoutDraw(); seUpdateZoomLabel();
 }
 function se3FocusZone(z) {
     if (!_se3 || !_se3.ready) return; const K = 0.01 * _se3.sc, P = seCorners(z), sv = [_se3.center, _se3.bounds, _se3.fitZoom];
@@ -25400,7 +25402,7 @@ function seSelectZone(id) {
 }
 function seLayoutToast(m) {
     let t = document.getElementById('seToast'); const W = document.getElementById('seLayoutCanvasWrap'); if (!W) return;
-    if (!t) { t = document.createElement('div'); t.id = 'seToast'; t.style.cssText = 'position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:40;background:#1F2937;color:#fff;font-size:12.5px;padding:7px 14px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.2)'; W.appendChild(t); }
+    if (!t) { t = document.createElement('div'); t.id = 'seToast'; t.style.cssText = 'position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:40;background:#1F2937;color:#fff;font-size:12.5px;padding:7px 14px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.2)'; W.appendChild(t); }
     t.textContent = m; t.style.display = ''; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600);
 }
 function seZoneStartDraw(t) {
