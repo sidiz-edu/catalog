@@ -25339,26 +25339,32 @@ function seAutoPlaceAll() {
     seRenderPlaceList(); seLayoutDraw();
 }
 
+// 전시품 자리 저장: 같은 행은 잠깐 모았다가 마지막 상태만 한 번, 지난번과 같으면 안 보냄 (디스크 사용량 절약)
+const _seSaveQ = {}, _seSaved = {};
 function seSaveVirtualItemPos(vItem) {
     const baseId = vItem.id;
-    const qty = vItem.quantity || 1;
-    if (qty <= 1) {
-        const up = { pos_x: vItem.pos_x, pos_y: vItem.pos_y };
-        const ex = seExtra(vItem), has = Object.keys(ex).length > 0;
-        if (has || vItem._hadRot) { up.positions_json = has ? JSON.stringify([{ x: vItem.pos_x, y: vItem.pos_y, ...ex }]) : null; vItem._hadRot = has; }
-        _sb.from('store_displays').update(up).eq('id', baseId).then(seSaveErr); // then이 있어야 실제로 요청이 나감
-        return;
-    }
-    // 수량 여러 개: 같은 행 저장을 잠깐 모아서 한 번에 (동시에 여러 번 보내면 순서가 꼬임)
-    clearTimeout(_seSaveQ[baseId]);
-    _seSaveQ[baseId] = setTimeout(() => {
-        delete _seSaveQ[baseId];
-        const siblings = _layoutDisplays.filter(d => d.id === baseId).sort((a, b) => a._idx - b._idx);
-        const positions = siblings.map(s => ({ x: s.pos_x ?? null, y: s.pos_y ?? null, ...seExtra(s) }));
-        _sb.from('store_displays').update({ positions_json: JSON.stringify(positions), pos_x: siblings[0]?.pos_x ?? null, pos_y: siblings[0]?.pos_y ?? null }).eq('id', baseId).then(seSaveErr);
-    }, 150);
+    clearTimeout(_seSaveQ[baseId]?.t);
+    _seSaveQ[baseId] = { v: vItem, t: setTimeout(() => seSaveItemNow(baseId), 700) };
 }
-const _seSaveQ = {};
+function seSaveItemNow(baseId) {
+    const q = _seSaveQ[baseId]; if (!q) return null; clearTimeout(q.t); delete _seSaveQ[baseId];
+    const vItem = q.v, qty = vItem.quantity || 1;
+    let up;
+    if (qty <= 1) {
+        const d = vItem; up = { pos_x: d.pos_x ?? null, pos_y: d.pos_y ?? null };
+        const ex = seExtra(d), has = Object.keys(ex).length > 0;
+        if (has || d._hadRot) { up.positions_json = has ? JSON.stringify([{ x: d.pos_x, y: d.pos_y, ...ex }]) : null; d._hadRot = has; }
+    } else {
+        let sib = _layoutDisplays.filter(d => d.id === baseId); if (!sib.length) sib = [vItem];
+        sib.sort((a, b) => a._idx - b._idx);
+        up = { positions_json: JSON.stringify(sib.map(d => ({ x: d.pos_x ?? null, y: d.pos_y ?? null, ...seExtra(d) }))), pos_x: sib[0]?.pos_x ?? null, pos_y: sib[0]?.pos_y ?? null };
+    }
+    const key = JSON.stringify(up); if (_seSaved[baseId] === key) return null;
+    _seSaved[baseId] = key;
+    return _sb.from('store_displays').update(up).eq('id', baseId).then(r => { if (r && r.error) delete _seSaved[baseId]; seSaveErr(r); });
+}
+function seFlushItemSaves() { return Promise.all(Object.keys(_seSaveQ).map(seSaveItemNow).filter(Boolean)); }
+window.addEventListener('pagehide', () => { seFlushItemSaves(); });
 function seSaveErr(r) { if (r && r.error) { console.warn('배치 저장 실패', r.error); _layoutDirty = true; } }
 
 function seFitPer(id, n) {
@@ -26209,7 +26215,9 @@ async function seLayoutLoadStore() {
     const storeId = document.getElementById('seStoreSelect').value;
     if (!storeId) return;
     seSpaceRelease();
+    await seFlushItemSaves();
     if (_layoutDirty && _layoutStore) await seZonesPersist(); // 매장 바꾸기 전에 남은 변경 저장
+    _lZoneSnap = null;
     await seMetaFlush(); if (_lWallMode) seWallMode(false); _lMulti.clear(); _lClip = _lClip; _undoStack.length = 0;
     if (!_lWho) _sb.auth.getUser().then(r => { _lWho = ((r.data && r.data.user && r.data.user.email) || '').split('@')[0]; });
     seSaveState('✓ 자동 저장');
@@ -26386,17 +26394,23 @@ let _lSaving = false;
 var _lLocked = false, _lPanelHide = null, _seWork = false; // 잠금(다른 창에서 작업 중) · 닫아 둔 구역 창 · 이 창이 공간 작업 창인지
 function seSaveState(t, c) { const e = document.getElementById('seSaveState'); if (e) { e.textContent = t; e.style.color = c || '#047857'; }
     const q = document.getElementById('seRailSave'); if (q) { q.textContent = t[0] === '✓' || t[0] === '⚠' ? t[0] : '…'; q.title = t; q.style.color = c || '#047857'; } }
+let _lZoneSnap = null; // 마지막으로 저장한 구역 상태 (바뀐 것만 보내기용)
 async function seZonesPersist() {
     if (!_layoutStore || _lSaving || _lLocked) return false;
     const ov = seOverlapList(); if (ov.length) { seSaveState('⚠ 겹친 구역이 있어 저장 대기', '#DC2626'); return false; }
     _lSaving = true; _layoutDirty = false; seSaveState('저장 중…', '#64748B');
     try {
-        const rows = _layoutZones.map(z => ({
+        const all = _layoutZones.map(z => ({
             id: z.id, store_id: _layoutStore, zone_type: z.type, zone_name: z.label, color: z.color,
             x: Math.round(z.x), y: Math.round(z.y), w: Math.round(z.w), h: Math.round(z.h),
             grid_cols: z.grid_cols || 3, grid_floors: z.grid_floors || 1,
             grid_type: (z.grid_type || 'grid') + seFlagStr(z) + seShelfStr(z),
             ...(_lHasHeight ? { height_cm: z.height_cm ?? null } : {}), updated_by: 'SE' }));
+        // 지난번 저장과 비교해 바뀐 구역만 보냄 (같은 매장일 때만)
+        const keys = new Map(all.map(r => [r.id, JSON.stringify(r)]));
+        const snap = _lZoneSnap && _lZoneSnap.store === _layoutStore ? _lZoneSnap.map : null;
+        const rows = snap ? all.filter(r => snap.get(r.id) !== keys.get(r.id)) : all;
+        const removed = !snap || [...snap.keys()].some(id => !keys.has(id));
         let error = null;
         if (rows.length) {
             ({ error } = await _sb.from('store_zones').upsert(rows));
@@ -26407,18 +26421,19 @@ async function seZonesPersist() {
                 rows.forEach(r => { const i = r.grid_type.indexOf(';s='); if (i >= 0) { r.zone_name = `[s=${r.grid_type.slice(i + 3)}] ` + r.zone_name; r.grid_type = r.grid_type.slice(0, i); } });
                 ({ error } = await _sb.from('store_zones').upsert(rows)); }
         }
-        if (!error) { // 지운 구역만 삭제
+        if (!error && removed) { // 지운 구역만 삭제
             let q = _sb.from('store_zones').delete().eq('store_id', _layoutStore).not('zone_type', 'in', '(meta,version)');
-            if (rows.length) q = q.not('id', 'in', `(${rows.map(r => r.id).join(',')})`);
+            if (all.length) q = q.not('id', 'in', `(${all.map(r => r.id).join(',')})`);
             ({ error } = await q);
         }
+        _lZoneSnap = error ? null : { store: _layoutStore, map: keys };
         if (error) { _layoutDirty = true; seSaveState('⚠ 저장 실패 — 다시 시도 중', '#DC2626'); console.warn(error); return false; }
         seSyncLocations(); // 구역 이름이 바뀌면 전시품 위치도 맞춤
         const t = new Date(); seSaveState(`✓ 저장됨 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`);
         return true;
     } finally { _lSaving = false; }
 }
-setInterval(() => { if (_layoutDirty && _layoutStore && !_lMove && !_lResize && !_lDrag && !_lPlaceDrag) seZonesPersist(); }, 1200);
+setInterval(() => { if (_layoutDirty && _layoutStore && !_lMove && !_lResize && !_lDrag && !_lPlaceDrag) seZonesPersist(); }, 3000);
 async function seLayoutSave() {
     if (!_layoutStore) return alert('매장을 먼저 선택하세요.');
     const ov = seOverlapList(); if (ov.length) return alert('서로 겹친 구역이 있어 저장할 수 없습니다. 빨간 구역을 옮기거나 줄여 주세요.\n\n' + ov.join('\n'));
@@ -27022,6 +27037,7 @@ let _seHold = null, _seTake = null; // _seHold: 이 작업 창이 맡고 있는 
 const seSpaceSay = (t, store) => _seBC && _seBC.postMessage({ t, store });
 async function seFlushAll() {
     for (let i = 0; i < 50 && _lSaving; i++) await new Promise(r => setTimeout(r, 100));
+    await seFlushItemSaves();
     if (_layoutDirty && !(await seZonesPersist())) return false;
     await seMetaFlush(); return !_layoutDirty && !_lMetaDirty;
 }
