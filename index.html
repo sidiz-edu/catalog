@@ -23892,6 +23892,14 @@ function se3CfgOf(d) {
 const se3File = d => { const c = se3CfgOf(d); return c && c.t !== c.L[0][0] ? c.key + '_' + c.t : se3Key(d.product_id); };
 const SE3_DESK_LIFT = 0.55; // 책상은 의자보다 덜 튀게 밝게
 // 방 구역 벽: 문 자리를 비우고 문짝(여닫이 반쯤 열림 · 미닫이 반쯤 밀림 · 자동문 유리 두 짝)
+// 회색 카펫: 잔결 무늬 텍스처 (1m 반복)
+function se3Carpet(T, w, d) {
+    if (!_se3.carpetTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); c.fillStyle = '#9A9DA1'; c.fillRect(0, 0, 128, 128);
+        for (let i = 0; i < 2600; i++) { const v = 140 + Math.random() * 40 | 0; c.fillStyle = `rgba(${v},${v},${v + 3},.35)`; c.fillRect(Math.random() * 128, Math.random() * 128, 1.5, 1.5); }
+        const t = _se3.carpetTex = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; }
+    const t = _se3.carpetTex.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, w), Math.max(1, d));
+    return new T.MeshStandardMaterial({ map: t, roughness: 1, metalness: 0 });
+}
 function se3ZoneWalls(z, h, t, m, box, root, T, K, Mt) {
     const DH = Math.min(h, 2.1), leaf = Mt('#E7E2DA', { roughness: 0.6 }), glass = Mt('#7DD3FC', { transparent: true, opacity: 0.45, roughness: 0.1, depthWrite: false }), fr = Mt('#475569', { roughness: 0.4, metalness: 0.4 });
     ['t', 'b', 'l', 'r'].forEach(s => {
@@ -24046,8 +24054,8 @@ function se3Build() {
             addLab(z.label || '사물함', [zx, H + 0.18, zz], 'background:#475569;color:#fff;font:bold 11px sans-serif;padding:2px 8px;border-radius:3px;');
             return; }
         if (z.type === 'desk_tri') { se3TriGeo(z).forEach(([g, c]) => { const m = new T.Mesh(g, Mt(c, { roughness: 0.55 })); m.castShadow = m.receiveShadow = true; root.add(m); }); return; }
-        if (z.type !== 'entrance') box(w, 0.005, d, zx, 0.003, zz, z.type === 'storage' ? stf : ZONE_KEY[z.type] ? zf : zf2, false);
-        const h = se3IsTier(z) ? 0 : seZoneH(z) * 0.01;
+        if (z.type !== 'entrance') box(w, z.type === 'fitting' ? 0.012 : 0.005, d, zx, z.type === 'fitting' ? 0.006 : 0.003, zz, z.type === 'fitting' ? se3Carpet(T, w, d) : z.type === 'storage' ? stf : ZONE_KEY[z.type] ? zf : zf2, false);
+        const h = se3IsTier(z) || z.type === 'fitting' ? 0 : seZoneH(z) * 0.01; // 피팅존: 벽 없이 회색 카펫
         if (se3IsTier(z)) { const S = se3Tier(z), G = seShelfGeom(z), sm = Mt('#D6DAE0', { roughness: 0.6 }), H = S.gf * S.ls, dep = G.dep * K, L = G.L * K;
             const sg = new T.Group(); sg.position.set(G.cx * K, 0, G.cy * K); sg.rotation.y = -G.a; root.add(sg); // 선반 방향
             const sb = (bw, bh, bd, x, y, m) => { const o = new T.Mesh(new T.BoxGeometry(bw, bh, bd), m); o.position.set(x, y, 0); o.castShadow = o.receiveShadow = true; sg.add(o); };
@@ -25909,7 +25917,7 @@ function seRenderAssignPanel(zone) {
             const dim2Label = gt === 'tier' ? '단' : '열';
             gc.style.display = '';
             const T = zone.type, showType = !['fitting', 'panorama', 'entrance'].includes(T) && !SE_DESK_T(T) && !seNoGrid(zone),
-                showH = T !== 'entrance' && !SE_DESK_T(T), showShelf = ['storage', 'sitting', 'ldlw', 'muuve_vp', 'kids', 'focus', 'repair', 'custom', 'checkin', 'community', 'consulting'].includes(T);
+                showH = T !== 'entrance' && T !== 'fitting' && !SE_DESK_T(T), showShelf = ['storage', 'sitting', 'ldlw', 'muuve_vp', 'kids', 'focus', 'repair', 'custom', 'checkin', 'community', 'consulting'].includes(T);
             gc.innerHTML = `
                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"><b style="font-size:0.82rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${zone.label}</b>
                     <button onclick="seRenameZone('${zone.id}')" title="이름 바꾸기" style="${btn}width:auto;padding:0 6px;font-size:11px">✏️ 이름</button></div>
