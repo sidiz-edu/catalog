@@ -170,6 +170,21 @@
             max-width: 520px;
             line-height: 1.7;
         }
+        .hero-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+        .hero-top .hero-badge { margin-bottom:0; }
+        .hero-date { color:rgba(255,255,255,.75); font-size:.85rem; }
+        .hero-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; max-width:720px; margin-top:22px; }
+        .hero-tool { display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px 8px; border-radius:14px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; font-size:.95rem; font-weight:600; cursor:pointer; font-family:inherit; transition:background .15s; }
+        .hero-tool span { font-size:1.4rem; line-height:1; }
+        .hero-tool:hover { background:rgba(255,255,255,.22); }
+        .hero-tool.main { background:#fff; color:#0D3BFF; border-color:#fff; }
+        .hero-news { display:flex; flex-direction:column; gap:8px; max-width:720px; margin-top:16px; }
+        .hero-news:empty { display:none; }
+        .hero-news-row { display:flex; align-items:center; gap:10px; background:#fff; color:#0f172a; border-radius:12px; padding:10px 14px; font-size:.9rem; cursor:pointer; border:none; text-align:left; font-family:inherit; width:100%; }
+        .hero-news-row b { flex-shrink:0; font-size:.75rem; padding:3px 8px; border-radius:999px; background:#e8edff; color:#0D3BFF; }
+        .hero-news-row .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .hero-news-row .go { flex-shrink:0; color:#0D3BFF; font-size:.8rem; font-weight:600; }
+        @media (max-width: 700px) { .hero-tools { grid-template-columns:repeat(2,minmax(0,1fr)); } }
         .hero-badge {
             display: inline-block;
             background: rgba(59,130,246,0.2);
@@ -1108,7 +1123,7 @@
 
             /* 히어로 */
             .hero { padding: 44px 20px 36px; }
-            .hero h1 { font-size: 1.75rem; letter-spacing: -0.5px; }
+            .hero h1 { font-size: 1.75rem; letter-spacing: -0.5px; margin-bottom: 8px; }
             .hero p { font-size: 0.92rem; }
 
             /* 섹션 */
@@ -4097,9 +4112,16 @@
 <!-- HERO -->
 <div class="hero" id="heroSection">
     <div class="hero-inner">
-        <div class="hero-badge" data-editable data-key="hero-badge" contenteditable="false">SITTING EXPERT'S CHOICE</div>
-        <h1 data-editable data-key="hero-h1" contenteditable="false">당신의 몸이 기억하는<br>올바른 앉음</h1>
-        <p data-editable data-key="hero-p" contenteditable="false">시디즈는 인체공학 연구를 기반으로, 오래 앉아도 편안한 의자를 설계합니다. 나에게 맞는 의자를 찾아보세요.</p>
+        <div class="hero-top"><span class="hero-badge">SIDIZ CATALOG · SITTING EXPERT</span><span class="hero-date" id="heroDate"></span></div>
+        <h1 data-editable data-key="hero2-h1" contenteditable="false">SE를 위한 모바일 도구</h1>
+        <p id="heroHello">매장에서 바로 찾고, 설명하고, 관리하세요.</p>
+        <div class="hero-tools">
+            <button class="hero-tool main" onclick="heroGo('find')"><span>🔍</span>제품 찾기</button>
+            <button class="hero-tool" onclick="heroGo('sale')"><span>🏷️</span>전시품 판매</button>
+            <button class="hero-tool" onclick="heroGo('zone')"><span>🗺️</span>우리 매장 공간</button>
+            <button class="hero-tool" onclick="heroGo('guide')"><span>📖</span>SE 가이드</button>
+        </div>
+        <div class="hero-news" id="heroNews"></div>
     </div>
 </div>
 
@@ -6350,10 +6372,12 @@ const _catSet = session => {
                 _catUser.store = data.store_id;
                 const t = document.getElementById('catWhoTag');
                 if (t) { try { t.textContent = (seStores().find(s => s.id === data.store_id) || {}).name || '매장 로그인'; } catch (e) {} }
+                window.heroHello && heroHello();
             }
         });
     }
     document.body.classList.toggle('cat-logged-in', !!_catUser);
+    window.heroHello && heroHello();
     const tag = document.getElementById('catWhoTag');
     if (tag) tag.textContent = _catUser ? (_catUser.role === 'hq' ? '본사 로그인' : '매장 로그인') : '';
     const pb = document.getElementById('catPwBtn');
@@ -11053,6 +11077,48 @@ function toggleNavDropdown(toggleEl) {
     if (window.innerWidth > 768) return;
     dropdown.classList.toggle('open');
 }
+
+// ── 첫 화면 상단: SE 도구 버튼 + 오늘의 소식 ──
+// 공지는 여기에 추가 (until 지나면 자동으로 숨김)
+const HERO_NEWS = [
+    { until: '2026-12-31', tag: '공지', text: '공간 배치도 12월 31일까지 완료 댓글 부탁드려요', go: 'zone' }
+];
+function heroGo(k) {
+    if (k === 'find') { const i = document.getElementById('heroSearchInput'); if (i) { i.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => i.focus({ preventScroll: true }), 450); } }
+    else if (k === 'sale') navigate('displaySale', document.querySelector('.header-nav a[onclick*="displaySale"]'));
+    else if (k === 'zone') catRequireLogin(() => { openSEPanel(); setTimeout(() => { try { seSwitchTab('zone'); } catch (e) {} }, 300); });
+    else if (k === 'guide') _openSEPw();
+    else if (k === 'promo') { const b = document.getElementById('promoBanner'); if (b) { if (!b.classList.contains('open')) togglePromoBanner(); b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+}
+function heroHello() {
+    const el = document.getElementById('heroHello'); if (!el) return;
+    let msg = '매장에서 바로 찾고, 설명하고, 관리하세요.';
+    if (typeof _catUser !== 'undefined' && _catUser) {
+        let name = '';
+        if (_catUser.store) { try { name = (seStores().find(s => s.id === _catUser.store) || {}).name || ''; } catch (e) {} }
+        msg = name ? name.replace(/^시디즈\s*/, '') + ' SE님, 오늘도 좋은 하루 되세요' : _catUser.role === 'hq' ? '본사 로그인 중 · 매장을 함께 살펴봐요' : msg;
+    }
+    el.textContent = msg;
+}
+function heroNewsRender() {
+    const box = document.getElementById('heroNews'); if (!box) return;
+    const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const dt = document.getElementById('heroDate'); if (dt) dt.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')';
+    const rows = [];
+    const pc = [...document.querySelectorAll('.promo-card[data-promo-end]')].find(c => c.dataset.promoEnd >= today);
+    const pn = pc && pc.querySelector('.promo-card-name');
+    if (pn) rows.push({ tag: '행사', text: pn.textContent.trim(), go: 'promo', btn: '자세히' });
+    HERO_NEWS.filter(n => n.until >= today).forEach(n => rows.push({ ...n, btn: '바로가기' }));
+    box.innerHTML = '';
+    rows.forEach(r => {
+        const b = document.createElement('button'); b.className = 'hero-news-row'; b.onclick = () => heroGo(r.go);
+        b.innerHTML = '<b></b><span class="t"></span><span class="go"></span>';
+        b.children[0].textContent = r.tag; b.children[1].textContent = r.text; b.children[2].textContent = r.btn + ' ›';
+        box.appendChild(b);
+    });
+}
+document.addEventListener('DOMContentLoaded', () => { heroNewsRender(); heroHello(); });
+if (document.readyState !== 'loading') setTimeout(() => { heroNewsRender(); heroHello(); }, 0);
 
 // ── 이달의 행사 & 쿠폰 ──
 // 달 표기와 종료된 행사를 손으로 지우게 두면 넘어간 것이 그대로 남는다
