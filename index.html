@@ -23544,7 +23544,7 @@ function seLayoutNotice() {
     if (pd < 1.9) { n.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:0.76rem;';
         n.innerHTML = `🖥️ 시팅 파노라마 깊이가 ${pd.toFixed(1)}m라 LED와 바 책상 사이에 의자 놓을 자리가 좁아요. 2m 이상으로 늘려 주세요.`; return; }
     n.style.cssText = miss ? 'display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:0.76rem;' : 'display:none';
-    n.innerHTML = miss ? `🚪 출입문이 없어 매장 앞(입구) 방향을 정할 수 없어요. 의자·LED 방향이 어긋날 수 있습니다. <button onclick="seWallMode(true);seLayoutToast('출입문이 있는 벽을 누르고 🚪 출입문을 누르세요')" style="padding:2px 10px;border-radius:5px;border:1px solid #EA580C;background:#fff;color:#EA580C;font-weight:700;cursor:pointer;font-size:0.74rem">벽에 출입문 놓기</button>` : '';
+    n.innerHTML = miss ? `🚪 출입문이 없어 매장 앞(입구) 방향을 정할 수 없어요. 의자·LED 방향이 어긋날 수 있습니다. <button onclick="seWallMode(true);seLayoutToast('입구가 있는 면을 누르고 🚪 출입문 · ⇢ 개방 입구 · ⇢ 면 전체 입구 중에서 고르세요')" style="padding:2px 10px;border-radius:5px;border:1px solid #EA580C;background:#fff;color:#EA580C;font-weight:700;cursor:pointer;font-size:0.74rem">입구 놓기 (문·개방)</button>` : '';
 }
 function seViewSeg() {
     [['seSeg2D', !_l3D], ['seSeg3D', _l3D]].forEach(([id, on]) => { const b = document.getElementById(id); if (b) { b.style.background = on ? '#003EFF' : '#fff'; b.style.color = on ? '#fff' : '#003EFF'; } });
@@ -26283,7 +26283,7 @@ function seZoneBarUpdate() {
     else if (_lWallMode && _lWallSel && _lMeta.room) {
         const R = _lMeta.room, s = _lWallSel;
         if (s.t === 'e') { const t = R.e[s.i] || 'w'; key = 'e' + s.i + t;
-            html = `<span class="nm">이 변은</span>${btn('▬ 벽', `seWallSetEdge('w')`, '막힌 벽', t === 'w' ? 'on' : '')}${btn('🪟 창문', `seWallSetEdge('g')`, '유리창', t === 'g' ? 'on' : '')}${btn('┄ 뚫림', `seWallSetEdge('o')`, '벽 없이 열린 곳', t === 'o' ? 'on' : '')}${sp}${btn('🚪 출입문', 'seDoorAdd()', '누른 자리에 출입문 놓기')}${btn('⇢ 개방 입구', `seDoorAdd('open')`, '문 없이 고객이 들어오는 곳 (몰 매장)')}${btn('🚻 화장실', 'seDoorAdd(true)', '누른 자리에 화장실 문 표시')}`;
+            html = `<span class="nm">이 변은</span>${btn('▬ 벽', `seWallSetEdge('w')`, '막힌 벽', t === 'w' ? 'on' : '')}${btn('🪟 창문', `seWallSetEdge('g')`, '유리창', t === 'g' ? 'on' : '')}${btn('┄ 뚫림', `seWallSetEdge('o')`, '벽 없이 열린 곳', t === 'o' ? 'on' : '')}${sp}${btn('🚪 출입문', 'seDoorAdd()', '누른 자리에 출입문 놓기')}${btn('⇢ 개방 입구', `seDoorAdd('open')`, '문 없이 고객이 들어오는 곳 (몰 매장)')}${btn('⇢ 면 전체 입구', 'seEdgeEntry()', '이 면 전체가 열려 있고 고객이 들어오는 곳')}${btn('🚻 화장실', 'seDoorAdd(true)', '누른 자리에 화장실 문 표시')}`;
             const a = R.pts[s.i], b = R.pts[(s.i + 1) % R.pts.length]; anchor = [[a[0] + (b[0] - a[0]) * (s.t0 ?? 0.5), a[1] + (b[1] - a[1]) * (s.t0 ?? 0.5)]]; key += s.t0; }
         else if (s.t === 'd') { const d = R.doors[s.i]; key = 'd' + s.i + d.k + d.w + !!d.main; const G = seDoorGeom(d);
             html = SE_WC(d) ? `<span class="nm">🚻 화장실 문</span>${btn('－', `seDoorSet('w',-10)`, '좁게 (10cm)')}<span class="nm" style="padding:0 2px;color:#fff">${d.w}cm</span>${btn('＋', `seDoorSet('w',10)`, '넓게 (10cm)')}${btn('🗑', 'seWallDelete()', '지우기 (Delete)')}` : `<span class="nm">출입문</span>${Object.entries(SE_DOOR_K).map(([k, l]) => btn(l, `seDoorSet('k','${k}')`, l, d.k === k ? 'on' : '')).join('')}${sp}${btn('－', `seDoorSet('w',-20)`, '좁게 (20cm)')}<span class="nm" style="padding:0 2px;color:#fff">${d.w}cm</span>${btn('＋', `seDoorSet('w',20)`, '넓게 (20cm)')}${sp}${btn(d.main ? '★ 주 출입문' : '☆ 주 출입문', `seDoorSet('main',true)`, '매장 앞(입구) 방향 기준', d.main ? 'on' : '')}${btn('🗑', 'seWallDelete()', '출입문 지우기 (Delete)')}`;
@@ -26473,10 +26473,16 @@ function seDoorAdd(wc) {
     sePushUndo(); R.doors ||= []; const d = wc ? { e: s.i, t: s.t0 ?? 0.5, w: 90, k: 'wc' } : { e: s.i, t: s.t0 ?? 0.5, w: op ? 300 : 180, k: op ? 'open' : 'auto', ...(R.doors.some(q => !SE_WC(q)) ? {} : { main: true }) }; seDoorClamp(d); R.doors.push(d);
     _lWallSel = { t: 'd', i: R.doors.length - 1 }; B_k_reset(); seMetaSave(); seLog(wc ? '화장실 추가' : op ? '개방 입구 추가' : '출입문 추가'); seRedraw();
 }
+function seEdgeEntry() { // 몰 매장: 고른 면 전체를 열린 입구로
+    const s = _lWallSel, R = _lMeta.room; if (!s || s.t !== 'e' || !R) return; const [, , L] = seEdgeAt(s.i);
+    sePushUndo(); R.e[s.i] = 'o'; R.doors = (R.doors || []).filter(d => d.e !== s.i);
+    R.doors.push({ e: s.i, t: 0.5, w: Math.round(L * seFitScale() * 0.98), k: 'open', ...(R.doors.some(q => !SE_WC(q)) ? {} : { main: true }) });
+    _lWallSel = { t: 'd', i: R.doors.length - 1 }; B_k_reset(); seMetaSave(); seLog('면 전체 입구'); seRedraw();
+}
 function seDoorSet(key, v) {
     const s = _lWallSel, d = s && s.t === 'd' && seRoomDoors()[s.i]; if (!d) return; sePushUndo();
     if (key === 'main') seRoomDoors().forEach(q => delete q.main);
-    if (key === 'w') { d.w = Math.max(60, Math.min(800, d.w + v)); seDoorClamp(d); } else d[key] = v;
+    if (key === 'w') { d.w = Math.max(60, Math.min(3000, d.w + v)); seDoorClamp(d); } else d[key] = v;
     B_k_reset(); seMetaSave(); seLog(key === 'k' ? `출입문 종류: ${SE_DOOR_K[v]}` : key === 'main' ? '주 출입문 지정' : `출입문 폭 ${d.w}cm`); seRedraw();
 }
 function seDoorDraw2D(c, lab) {
