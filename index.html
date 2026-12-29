@@ -23875,10 +23875,12 @@ function se3CfgOf(d) {
     return { key, L, t: H[0], name: H[1], auto: A[0] };
 }
 const se3File = d => { const c = se3CfgOf(d); return c && c.t !== c.L[0][0] ? c.key + '_' + c.t : se3Key(d.product_id); };
+const SE3_DESK_LIFT = 0.55; // 책상은 의자보다 덜 튀게 밝게
 function se3Model(key, cb) {
     const M = _se3.models; if (M[key]) return cb(M[key]);
     (_se3.loading[key] ||= []).push(cb); if (_se3.loading[key].length > 1) return;
-    _se3.loader.load('assets/3d/' + key + '.glb', g => { g.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); M[key] = g.scene; _se3.loading[key].forEach(f => f(g.scene)); delete _se3.loading[key]; },
+    _se3.loader.load('assets/3d/' + key + '.glb', g => { g.scene.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true;
+            if (key === 'desk1' && o.material && o.material.map) { const m = o.material = o.material.clone(); m.emissive = new _se3.THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = SE3_DESK_LIFT; } }); M[key] = g.scene; _se3.loading[key].forEach(f => f(g.scene)); delete _se3.loading[key]; },
         undefined, () => { M[key] = null; _se3.loading[key].forEach(f => f(null)); delete _se3.loading[key]; });
 }
 // 책상 위 태블릿 (스탠드 + 화면에 제품 이름)
