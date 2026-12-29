@@ -6637,6 +6637,7 @@ async function hashString(str) {
 let _logoLongPressed = false;
 function goHome() {
     if (_logoLongPressed) return; // 롱프레스 완료 시 홈 이동 차단
+    if (document.body.classList.contains('guest-mode')) { location.href = location.pathname; return; } // 공유 링크 화면 → 카탈로그 첫 화면
     navigate('products', document.querySelector('.header-nav a:first-child'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
