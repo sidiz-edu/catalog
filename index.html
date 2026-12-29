@@ -14647,11 +14647,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
             <select id="seStoreSelect" onchange="seOnStoreChange()" style="background:var(--se-raised);color:var(--se-text);border:1px solid var(--se-border);border-radius:6px;padding:5px 8px;font-size:0.82rem;min-width:160px;max-width:260px;">
                 <option value="">-- 전체 매장 --</option>
             </select>
-            <span title="악세사리는 전시품 목록에서 관리하지 않습니다." style="display:inline-flex;align-items:center;gap:5px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:3px 9px;font-size:0.76rem;font-weight:700;color:#b45309;white-space:nowrap;">⚠️ 악세사리는 관리하지 않음</span>
+            <span id="seAccNote" title="악세사리는 전시품 목록에서 관리하지 않습니다." style="display:inline-flex;align-items:center;gap:5px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:3px 9px;font-size:0.76rem;font-weight:700;color:#b45309;white-space:nowrap;">⚠️ 악세사리는 관리하지 않음</span>
         </div>
         <span id="catWhoTag" style="margin-right:8px;font-size:0.78rem;color:var(--se-muted);"></span>
         <button class="se-close" id="catPwBtn" onclick="catOpenPw(false)" style="margin-right:6px;display:none;">비밀번호 변경</button>
-        <button class="se-close" onclick="catLogout()" style="margin-right:6px;">로그아웃</button>
+        <button class="se-close" id="seLogoutBtn" onclick="catLogout()" style="margin-right:6px;">로그아웃</button>
         <button class="se-close" onclick="closeSEPanel()">닫기</button>
     </div>
     <div class="se-panel-body">
@@ -14911,6 +14911,43 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 #seZonePalette .zp .lb { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
                 #seZonePalette .zp .ct { font-size:0.68rem; padding:0 6px; border-radius:999px; background:#E2E8F0; color:#475569; font-weight:700; }
                 #seMobBar { display:none; }
+                #seRail, #sePanelX, #seMenuFoldBtn { display:none; }
+                /* PC·노트북: 배치도 높이를 화면에 맞추고(메뉴만 따로 스크롤), 구역 정보는 고를 때만 배치도 위에 띄운다 */
+                @media (min-width: 901px) {
+                    #seLayoutBody { min-height:0; }
+                    #seLayoutBody > #seLayoutCanvasWrap { min-height:220px; min-width:0; }
+                    #seSideMenu { min-height:0; }
+                    #seSideMenu .sm-scroll { flex:1; min-height:0; overflow-y:auto; }
+                    #seLayoutBody > #seZoneAssignPanel { position:absolute; right:8px; top:52px; max-height:calc(100% - 60px); width:236px !important; z-index:26; border-radius:10px !important; box-shadow:0 8px 24px rgba(15,23,42,.18); }
+                    #seLayoutBody:not(.has-zone) > #seZoneAssignPanel { display:none !important; }
+                    #seZoneAssignPanel #seGridControls { flex-shrink:1 !important; min-height:0; overflow-y:auto; }
+                    #seZoneAssignPanel #sePlaceList { flex:1 1 auto !important; min-height:90px; }
+                    #sePanelX { display:block; }
+                    #seMenuFoldBtn { display:flex; }
+                    #seLayoutBody.menu-fold > #seSideMenu { display:none; }
+                    #seLayoutBody.menu-fold > #seRail { display:flex; order:-2; flex:none; width:54px; box-sizing:border-box; flex-direction:column; gap:2px; padding:4px; overflow-y:auto; scrollbar-width:none; background:var(--se-surface); border:1px solid var(--se-border); border-radius:8px; font-family:'Outfit',sans-serif; }
+                }
+                #seRail button { flex:none; display:flex; flex-direction:column; align-items:center; gap:1px; padding:4px 0 3px; font-size:0.62rem; font-weight:700; line-height:1.1; border:1px solid transparent; border-radius:6px; background:none; color:#334155; cursor:pointer; white-space:nowrap; font-family:inherit; }
+                #seRail button i { font-style:normal; font-size:1rem; line-height:1; }
+                #seRail button:hover { background:#F1F5F9; border-color:#CBD5E1; }
+                #seRail .main { background:#003EFF; color:#fff; }
+                #seRail .main:hover { background:#0033D6; }
+                #seLayoutBody.se-view-only > #seRail .sm-edit { display:none !important; }
+                #seMenuFoldBtn { align-items:center; justify-content:center; gap:5px; width:100%; padding:6px 0; border:none; border-bottom:1px solid var(--se-border); background:#FAFBFC; color:#475569; font-size:0.74rem; font-weight:700; cursor:pointer; font-family:inherit; }
+                #seMenuFoldBtn:hover { background:#F1F5F9; }
+                #seMgmtPanel.se-on-zone .se-tabs { padding:4px 16px; }
+                #seMgmtPanel.se-on-zone .se-tab { padding:5px 11px; font-size:0.78rem; }
+                #seMgmtPanel.se-on-zone .se-tab-sec { padding:2px 4px 2px 2px; }
+                #seMgmtPanel.se-on-zone .se-panel-header { height:48px; margin-bottom:0; }
+                #seMgmtPanel.se-on-zone #seTabLayout { padding:8px 10px !important; }
+                /* 새 창(공간 작업 창): 배치도만 남긴다 */
+                #seMgmtPanel.se-work .se-tabs-bar, #seMgmtPanel.se-work #catPwBtn, #seMgmtPanel.se-work #seLogoutBtn, #seMgmtPanel.se-work #seAccNote, #seMgmtPanel.se-work .se-pop-btn { display:none !important; }
+                #seMgmtPanel.se-work .se-panel-header { height:42px; padding:0 12px; }
+                #seSpaceLock { position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(241,245,249,.9); border-radius:6px; }
+                #seSpaceLock > div { max-width:400px; background:#fff; border:1px solid #E2E8F0; border-radius:14px; box-shadow:0 12px 36px rgba(15,23,42,.16); padding:22px 24px; text-align:center; word-break:keep-all; color:#1F2937; font-size:0.84rem; line-height:1.6; }
+                #seSpaceLock b { display:block; font-size:1rem; margin-bottom:4px; }
+                #seSpaceLock button { margin-top:14px; padding:9px 16px; border:none; border-radius:8px; background:#003EFF; color:#fff; font-weight:700; cursor:pointer; font-family:inherit; }
+                #seSpaceLock button:disabled { opacity:.55; cursor:default; }
                 @media (max-width: 900px) { #seLayoutBody { flex-direction: column; } #seLayoutBody > #seZoneAssignPanel { width: auto !important; max-height: 260px; order: 1 !important; } #seSideMenu { width:auto; max-height:52vh; order:0; } #seSideMenu .sm-scroll { overflow:auto; flex:1; } #seLayoutCanvasWrap { min-height: 62vh; order:2; }
                     #seMobBar { display:flex; order:-3; gap:6px; align-items:center; }
                     #seMobBar button { padding:7px 12px; border:1px solid var(--se-border); border-radius:8px; background:#fff; font-size:0.8rem; font-weight:700; cursor:pointer; color:#1F2937; }
@@ -14920,12 +14957,25 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
             <div id="seLayoutBody" style="flex:1; display:flex; gap:12px; position:relative;">
                 <div id="seMobBar"><button onclick="seMobToggle('menu',this)">☰ 메뉴</button><button onclick="seMobToggle('list',this)">📋 구역 전시품</button>
                     <span style="flex:1"></span><button onclick="if(_l3D) seToggle3D()">▦ 평면</button><button onclick="if(!_l3D) seToggle3D()">🧊 입체</button></div>
+                <div id="seRail">
+                    <button onclick="seMenuFold(false)" title="왼쪽 메뉴 펼치기"><i>☰</i>메뉴</button>
+                    <button id="seRailSeg" onclick="seToggle3D()"></button>
+                    <button onclick="seZoomToFit()" title="전체가 보이게 맞춤"><i>⊡</i>전체</button>
+                    <button onclick="seRotateLayout()" title="보는 방향 90° 회전"><i>↻</i>회전</button>
+                    <button class="sm-edit main" onclick="sePickOpen()" title="전시품 놓기"><i>＋</i>전시품</button>
+                    <button class="sm-edit" onclick="seUndo()" title="되돌리기 (Ctrl+Z)"><i>↩</i>되돌리기</button>
+                    <button id="seRailBig" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)"><i>⛶</i>크게</button>
+                    <button class="se-pop-btn" onclick="seSpaceOpen()" title="새 창에서 이 매장 공간만 크게 열어 작업"><i>↗</i>새 창</button>
+                    <span id="seRailSave" style="margin-top:auto;text-align:center;font-size:0.8rem;font-weight:700;color:#047857;cursor:default" title="✓ 자동 저장">✓</span>
+                </div>
                 <div id="seSideMenu">
+                    <button id="seMenuFoldBtn" onclick="seMenuFold(true)" title="메뉴를 접고 배치도를 넓게 보기">◀ 메뉴 접고 넓게 보기</button>
                     <div class="sm-scroll">
                         <div class="sm-sec" data-k="view"><div class="sm-t">보기</div>
                         <div style="display:flex;border:1px solid #003EFF;border-radius:6px;overflow:hidden;margin-bottom:5px;">
                             <button id="seSeg2D" onclick="if(_l3D) seToggle3D()" style="flex:1;padding:6px 0;font-size:0.78rem;border:none;cursor:pointer;font-weight:700;">▦ 평면</button>
                             <button id="seSeg3D" onclick="if(!_l3D) seToggle3D()" style="flex:1;padding:6px 0;font-size:0.78rem;border:none;cursor:pointer;font-weight:700;">🧊 입체</button></div>
+                        <button class="sm-b se-pop-btn" onclick="seSpaceOpen()" style="justify-content:center;font-weight:700;color:#003EFF;border-color:#003EFF" title="새 창에서 이 매장 공간만 크게 열어 작업">↗ 새 창에서 작업하기</button>
                         <div class="sm-g4">
                             <button id="seBigBtn" class="sm-i" onclick="seLayoutBig()" title="배치도를 화면 가득 보기 (Esc로 닫기)"><i>⛶</i>크게</button>
                             <button id="seViewOnlyBtn" class="sm-i" onclick="seSetViewOnly(!_lViewOnly)" title="편집 메뉴를 숨기고 보기만 (휴대폰용)"><i>👁</i>보기만</button>
@@ -14995,7 +15045,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
                 <div id="seChipTooltip" style="display:none;position:fixed;background:#1e293b;color:#f1f5f9;border-radius:8px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,0.35);pointer-events:none;z-index:9999;min-width:160px;max-width:220px;font-family:'Outfit',sans-serif;font-size:13px;line-height:1.4;"></div>
                 <!-- 사이드 패널 (모드별로 내용 전환) -->
                 <div id="seZoneAssignPanel" style="order:-1;width:220px;flex-shrink:0;background:var(--se-surface);border:1px solid var(--se-border);border-radius:4px;display:flex;flex-direction:column;overflow:hidden;">
-                    <div style="padding:10px 16px;border-bottom:1px solid var(--se-border);flex-shrink:0;">
+                    <div style="padding:10px 16px;border-bottom:1px solid var(--se-border);flex-shrink:0;position:relative;">
+                        <button id="sePanelX" onclick="sePanelClose()" title="이 창 닫기 (구역을 다시 누르면 열림)" aria-label="닫기" style="position:absolute;right:6px;top:6px;width:28px;height:28px;border:none;border-radius:6px;background:none;color:#64748B;font-size:0.95rem;cursor:pointer;">✕</button>
                         <div style="font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--se-muted);">매장 내 공간</div>
                         <div id="seAssignZoneName" style="font-size:0.78rem;color:var(--se-muted);margin-top:3px;font-family:'Outfit',sans-serif;">구역을 클릭하면 이동합니다</div>
                     </div>
@@ -16904,6 +16955,7 @@ function openSEPanel(keepHash) {
 
 }
 function closeSEPanel() {
+    if (_seWork) { seSpaceClose(); return; }
     document.getElementById('seMgmtPanel').classList.remove('open');
     localStorage.removeItem('seAuth');
     history.replaceState(null, '', location.pathname + location.search);
@@ -16981,6 +17033,7 @@ function seSwitchTab(tab, lazy) {
     document.querySelectorAll('.se-tab').forEach(t =>
         t.classList.toggle('active', t.dataset.tab === tab));
     const isLayout = tab === 'zone';
+    const mp = document.getElementById('seMgmtPanel'); mp.classList.toggle('se-on-zone', isLayout); mp.classList.toggle('se-work', _seWork && isLayout);
     document.getElementById('seTabDash').style.display      = tab === 'dash'     ? '' : 'none';
     // 매장 드롭다운은 매장 단위로 보는 탭에서만 — 대시보드·판매 프로세스·전체 현황·본사 업무는 전 매장 기준이다
     document.getElementById('seStoreBar').style.display =
@@ -17039,6 +17092,12 @@ function seRestoreFromHash() {
         if (!catIsHq()) { openAdminModal(); return; }
         try { enterAdminMode(true); } catch (e) { console.error('enterAdminMode 실패', e); }
         try { seSwitchToRequest(); } catch (e) { console.error('seSwitchToRequest 실패', e); }
+        return;
+    }
+    // 공간 작업 창 (새 창에서 작업하기)
+    if (h.startsWith('#se-space=')) {
+        const id = decodeURIComponent(h.slice(10));
+        catRequireLogin(() => { try { seSpaceStart(id); } catch (e) { console.error('seSpaceStart 실패', e); } });
         return;
     }
     // 전시 관리(SE) 패널
@@ -23441,6 +23500,7 @@ const _lHandleCursor = { nw:'nw-resize', n:'n-resize', ne:'ne-resize', e:'e-resi
                           se:'se-resize', s:'s-resize', sw:'sw-resize', w:'w-resize' };
 
 function seLayoutInit() {
+    seMenuFoldInit();
     const storeId = document.getElementById('seStoreSelect').value;
     if (storeId && storeId !== _layoutStore) seLayoutLoadStore();
     // palette
@@ -23532,7 +23592,7 @@ function seLayoutBig() {
     const t = document.getElementById('seTabLayout'), b = document.getElementById('seBigBtn');
     const on = !t.classList.contains('se-layout-big');
     t.classList.toggle('se-layout-big', on);
-    if (b) b.textContent = on ? '✕ 닫기' : '⛶ 크게 보기';
+    [b, document.getElementById('seRailBig')].forEach(q => { if (q) q.innerHTML = on ? '<i>✕</i>닫기' : '<i>⛶</i>크게'; });
 }
 // ── 입체 보기 (보기 전용) ──
 let _l3D = false, _l3dRot = 0, _l3dZoom = 1, _l3dPan = { x: 0, y: 0 }, _l3dDrag = null, _lHasHeight = false;
@@ -23551,6 +23611,7 @@ function seViewSeg() {
     [['seSeg2D', !_l3D], ['seSeg3D', _l3D]].forEach(([id, on]) => { const b = document.getElementById(id); if (b) { b.style.background = on ? '#003EFF' : '#fff'; b.style.color = on ? '#fff' : '#003EFF'; } });
     document.querySelectorAll('.se-2d-only').forEach(e => e.style.display = _l3D ? 'none' : 'flex');
     document.querySelectorAll('.se-3d-only').forEach(e => e.style.display = _l3D ? 'flex' : 'none');
+    const rs = document.getElementById('seRailSeg'); if (rs) { rs.innerHTML = _l3D ? '<i>▦</i>평면' : '<i>🧊</i>입체'; rs.title = _l3D ? '평면으로 보기' : '입체로 보기'; }
     if (_l3D && typeof _lWallMode !== 'undefined' && _lWallMode) seWallMode(false);
 }
 function seToggle3D() {
@@ -23559,6 +23620,7 @@ function seToggle3D() {
     if (_lCanvas) _lCanvas.style.cursor = _l3D ? 'grab' : 'default';
     if (!_l3D) se3Hide();
     seLayoutDraw();
+    if (_l3D && _se3 === false) se3Notice(_lCanvas && _lCanvas.parentElement);
 }
 function seLayoutDraw3D() {
     if (_se3 !== false) { se3Show(); if (_se3 && _se3.ready) return; }
@@ -23849,13 +23911,25 @@ function se3Show() {
             new ResizeObserver(() => { se3Size(); if (!_se3.moved) se3Fit(); else se3Draw(); }).observe(ov);
             se3Hint();
             se3Build(); se3Fit();
-        }).catch(err => { console.warn('3D 불러오기 실패', err); ov.remove(); _se3 = false; seLayoutDraw(); });
+        }).catch(err => { console.warn('3D 불러오기 실패', err); ov.remove(); _se3 = false; seLayoutDraw(); se3Notice(host); });
         return;
     }
     const fresh = _se3.wrap.style.display === 'none'; _se3.wrap.style.display = '';
     if (_se3.ready) { se3Build(); se3Hint(); if (fresh) { se3Size(); _se3.moved = false; se3Fit(); } }
 }
-function se3Hide() { if (_se3 && _se3.wrap) _se3.wrap.style.display = 'none'; }
+function se3Hide() { if (_se3 && _se3.wrap) _se3.wrap.style.display = 'none'; const n = document.getElementById('se3Notice'); if (n) n.remove(); }
+// 3D를 못 띄워 간단한 그림으로 대신할 때: 이유(브라우저 그래픽 꺼짐 / 불러오기 실패)와 해결 방법 안내
+function se3HasGL() { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } }
+function se3Notice(host) {
+    const old = document.getElementById('se3Notice'); if (old) old.remove();
+    if (!_l3D || !host) return;
+    const gl = se3HasGL(), n = document.createElement('div'); n.id = 'se3Notice'; n.setAttribute('role', 'status');
+    n.style.cssText = 'position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;box-sizing:border-box;width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;background:#fff;border:1px solid #F59E0B;border-radius:12px;box-shadow:0 4px 16px rgba(15,23,42,.14);font-size:0.82rem;line-height:1.5;color:#374151;';
+    n.innerHTML = `<div style="flex:1 1 260px;word-break:keep-all"><b style="color:#92400E">${gl ? '3D 모델을 불러오지 못해 간단한 그림으로 보여드려요' : '이 브라우저의 3D 그래픽이 꺼져 있어 간단한 그림으로 보여드려요'}</b><br>${gl ? '인터넷 연결을 확인하고 다시 시도해 주세요. 계속 안 되면 배치도를 저장한 뒤 새로고침해 주세요.' : '배치도를 저장한 뒤 브라우저를 완전히 종료했다가 다시 열어 주세요. (맥 Cmd+Q)'}</div>
+        <div style="display:flex;gap:6px"><button type="button" onclick="se3Retry()" style="padding:7px 12px;border:0;border-radius:8px;background:#003EFF;color:#fff;font-weight:700;cursor:pointer">다시 시도</button><button type="button" onclick="this.closest('#se3Notice').remove()" style="padding:7px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#374151;cursor:pointer">닫기</button></div>`;
+    host.appendChild(n);
+}
+function se3Retry() { const n = document.getElementById('se3Notice'); if (n) n.remove(); _se3 = null; seLayoutDraw(); }
 function se3Size() { const { R, wrap } = _se3, w = wrap.clientWidth || 600, h = wrap.clientHeight || 400; R.setSize(w, h, false); se3Frustum(); }
 function se3Frustum() { const { cam, wrap } = _se3, asp = (wrap.clientWidth || 600) / (wrap.clientHeight || 400), v = _se3.span || 5;
     cam.left = -v * asp; cam.right = v * asp; cam.top = v; cam.bottom = -v; cam.updateProjectionMatrix(); }
@@ -23863,8 +23937,10 @@ function se3Fit() { if (!_se3 || !_se3.ready) return; const { cam, ctl } = _se3,
     ctl.target.set(c[0], 0.4, c[1]); cam.position.set(c[0] + Math.sin(a) * D, D * 0.95, c[1] + Math.cos(a) * D); cam.zoom = 1; se3Frustum(); ctl.update();
     const B = _se3.bounds; if (B) { cam.updateMatrixWorld(); const T = _se3.THREE, v = new T.Vector3(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         for (const x of [B[0], B[2]]) for (const z of [B[1], B[3]]) for (const y of [0, 1.4]) { v.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
-        cam.zoom = _se3.fitZoom = Math.min((cam.right - cam.left) / (x1 - x0), (cam.top - cam.bottom) / (y1 - y0)) * 0.94;
-        const t0 = ctl.target.clone(), tz = t0.clone().applyMatrix4(cam.matrixWorldInverse).z, t1 = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, tz).applyMatrix4(cam.matrixWorld);
+        const W = _se3.wrap.clientWidth || 600, H = _se3.wrap.clientHeight || 400, IT = Math.min(66, H * 0.25), IR = Math.min(sePanelInset(), W * 0.4);
+        const pw = (cam.right - cam.left) / W, ph = (cam.top - cam.bottom) / H; // 화면 1px이 차지하는 길이(확대 1 기준)
+        cam.zoom = _se3.fitZoom = Math.min(pw * (W - IR) / (x1 - x0), ph * (H - IT) / (y1 - y0)) * 0.94;
+        const t0 = ctl.target.clone(), tz = t0.clone().applyMatrix4(cam.matrixWorldInverse).z, t1 = new T.Vector3((x0 + x1) / 2 + IR / 2 * pw / cam.zoom, (y0 + y1) / 2 + IT / 2 * ph / cam.zoom, tz).applyMatrix4(cam.matrixWorld);
         cam.position.add(t1.clone().sub(t0)); ctl.target.copy(t1);
         cam.updateProjectionMatrix(); ctl.update(); }
     se3Draw(); }
@@ -24250,7 +24326,7 @@ function seZoneShift(z, ox, oy) {
 let _lKeyMove = null;
 document.addEventListener('keydown', e => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (k && (_lViewOnly || _lWallMode)) return;
+    if (k && (_lViewOnly || _lWallMode || _lLocked)) return;
     if (k && seSel().length > 1 && seLayoutActive() && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '')) return seMultiNudge(k, e);
     const z = _lSelected; if (!k || !z || !_layoutZones.includes(z)) return;
     const t = document.getElementById('seTabLayout'); if (!t || t.style.display === 'none' || !t.offsetParent && !t.classList.contains('se-layout-big')) return;
@@ -25348,13 +25424,13 @@ function seZoneBarSync() {
 function seZoneGo(id) {
     const z = id && _layoutZones.find(q => q.id === id);
     seSelectOnly(z || null); _lPlaceSelected = null;
-    if (!z) { if (_lZoomOn) seZoomToFit(); else seRedraw(); return; }
+    if (!z) { seRedraw(); if (_lZoomOn) seZoomToFit(); return; }
     if (_l3D) { se3Build(); if (_lZoomOn) se3FocusZone(z); } else { if (_lZoomOn) seZoomToZone(z); else seLayoutDraw(); }
 }
 function seFocusToggle() { _lFocus = !_lFocus; localStorage.setItem('seFocus', _lFocus ? '1' : '0'); if (_lFocus && !_lSelected) seLayoutToast('공간을 고르면 나머지가 흑백으로 보여요'); seRedraw(); }
 function seZoomOnToggle() { _lZoomOn = !_lZoomOn; localStorage.setItem('seZoomOn', _lZoomOn ? '1' : '0'); const z = _lSelected; if (_lZoomOn && z) seZoneGo(z.id); else if (!_lZoomOn) seZoomToFit(); else seRedraw(); }
 function seZoomToZone(z) {
-    if (!_lCanvas) return; const r = _lCanvas.getBoundingClientRect(), W = _lCanvas.width / _lDpr, top = 46, pad = 30, P = seCorners(z);
+    if (!_lCanvas) return; const r = _lCanvas.getBoundingClientRect(), W = Math.max(200, _lCanvas.width / _lDpr - sePanelInset()), top = 46, pad = 30, P = seCorners(z);
     const H = Math.max(200, Math.min(_lCanvas.height / _lDpr, window.innerHeight - Math.max(0, r.top) - 90)); // 화면에 실제로 보이는 높이
     const x0 = Math.min(...P.map(p => p[0])), x1 = Math.max(...P.map(p => p[0])), y0 = Math.min(...P.map(p => p[1])), y1 = Math.max(...P.map(p => p[1]));
     _lScale = Math.max(0.1, Math.min(1.6, Math.min((W - pad * 2) / Math.max(1, x1 - x0), (H - top - pad * 2) / Math.max(1, y1 - y0))));
@@ -25882,11 +25958,12 @@ let _layoutDisplays = []; // 해당 매장의 전시품 목록
 async function seLayoutLoadStore() {
     const storeId = document.getElementById('seStoreSelect').value;
     if (!storeId) return;
+    seSpaceRelease();
     if (_layoutDirty && _layoutStore) await seZonesPersist(); // 매장 바꾸기 전에 남은 변경 저장
     await seMetaFlush(); if (_lWallMode) seWallMode(false); _lMulti.clear(); _lClip = _lClip; _undoStack.length = 0;
     if (!_lWho) _sb.auth.getUser().then(r => { _lWho = ((r.data && r.data.user && r.data.user.email) || '').split('@')[0]; });
     seSaveState('✓ 자동 저장');
-    _layoutStore = storeId; _layoutZones = []; _lSelected = null; _layoutDirty = false;
+    _layoutStore = storeId; _layoutZones = []; _lSelected = null; _layoutDirty = false; seSpaceCheck();
     _layoutDisplays = []; _lPanX = 0; _lPanY = 0; _lScale = 1;
     seRenderAssignPanel(null);
 
@@ -25989,6 +26066,8 @@ async function seToggleDisplayZone(displayId, zoneId) {
 
 function seRenderAssignPanel(zone) {
     _lZoneFilter = zone || null;
+    if (!zone || zone.id !== _lPanelHide) _lPanelHide = null;
+    document.getElementById('seLayoutBody')?.classList.toggle('has-zone', !!zone && !_lPanelHide);
     const nameEl = document.getElementById('seAssignZoneName');
     if (nameEl) nameEl.textContent = zone ? `📍 ${zone.label}` : '구역을 클릭하면 해당 전시품만 표시됩니다';
     const gc = document.getElementById('seGridControls');
@@ -26054,9 +26133,11 @@ function seRenderAssignPanel(zone) {
 
 // ── 구역 자동 저장: 바뀐 것만 반영 (예전처럼 전부 지우고 다시 넣지 않음) ──
 let _lSaving = false;
-function seSaveState(t, c) { const e = document.getElementById('seSaveState'); if (e) { e.textContent = t; e.style.color = c || '#047857'; } }
+var _lLocked = false, _lPanelHide = null, _seWork = false; // 잠금(다른 창에서 작업 중) · 닫아 둔 구역 창 · 이 창이 공간 작업 창인지
+function seSaveState(t, c) { const e = document.getElementById('seSaveState'); if (e) { e.textContent = t; e.style.color = c || '#047857'; }
+    const q = document.getElementById('seRailSave'); if (q) { q.textContent = t[0] === '✓' || t[0] === '⚠' ? t[0] : '…'; q.title = t; q.style.color = c || '#047857'; } }
 async function seZonesPersist() {
-    if (!_layoutStore || _lSaving) return false;
+    if (!_layoutStore || _lSaving || _lLocked) return false;
     const ov = seOverlapList(); if (ov.length) { seSaveState('⚠ 겹친 구역이 있어 저장 대기', '#DC2626'); return false; }
     _lSaving = true; _layoutDirty = false; seSaveState('저장 중…', '#64748B');
     try {
@@ -26120,16 +26201,16 @@ function seZoomToFit() {
     if (!_layoutZones.length || !_lCanvas) return;
     if (_l3D) { _l3dZoom = 1; _l3dPan = { x: 0, y: 0 }; if (_se3 && _se3.ready) se3Fit(); else seLayoutDraw(); return; }
     const W = _lCanvas.width / _lDpr, H = _lCanvas.height / _lDpr;
-    const pad = 24;
+    const pad = 24, top = 40; // 위쪽 공간 버튼 줄 높이
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     _layoutZones.forEach(z => seCorners(z).forEach(([x, y]) => {
         minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
     }));
     (_lMeta.room?.pts || []).forEach(([x, y]) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); });
     const bW = maxX - minX, bH = maxY - minY;
-    _lScale = Math.max(0.1, Math.min(4, Math.min((W - pad*2) / bW, (H - pad*2) / bH)));
+    _lScale = Math.max(0.1, Math.min(4, Math.min((W - pad*2) / bW, (H - top - pad*2) / bH)));
     _lPanX = (W - bW * _lScale) / 2 - minX * _lScale;
-    _lPanY = (H - bH * _lScale) / 2 - minY * _lScale;
+    _lPanY = top + (H - top - bH * _lScale) / 2 - minY * _lScale;
     seLayoutDraw(); seUpdateZoomLabel();
 }
 function seZoomStep(factor) {
@@ -26201,7 +26282,7 @@ function seMetaLoad(rows) {
 let _lMetaDirty = false, _lMetaT = 0;
 function seMetaSave() { _lMetaDirty = true; clearTimeout(_lMetaT); _lMetaT = setTimeout(seMetaFlush, 700); }
 async function seMetaFlush() {
-    clearTimeout(_lMetaT); if (!_lMetaDirty || !_layoutStore) return; _lMetaDirty = false;
+    clearTimeout(_lMetaT); if (!_lMetaDirty || !_layoutStore || _lLocked) return; _lMetaDirty = false;
     if (!_lMeta.id) _lMeta.id = crypto.randomUUID();
     const { error } = await _sb.from('store_zones').upsert({ id: _lMeta.id, store_id: _layoutStore, zone_type: 'meta', zone_name: '배치도 설정', color: '#000000',
         x: 0, y: 0, w: 1, h: 1, grid_cols: 1, grid_floors: 1, grid_type: 'meta;' + JSON.stringify({ room: _lMeta.room, views: _lMeta.views, log: _lMeta.log, staff: _lMeta.staff }), updated_by: 'SE' });
@@ -26394,7 +26475,7 @@ function seZoneBarUpdate() {
 }
 
 // ── 키보드 ──
-const seLayoutActive = () => { const t = document.getElementById('seTabLayout'); return !!t && t.style.display !== 'none' && (!!t.offsetParent || t.classList.contains('se-layout-big')) && !!_layoutStore; };
+const seLayoutActive = () => { const t = document.getElementById('seTabLayout'); return !!t && !_lLocked && t.style.display !== 'none' && (!!t.offsetParent || t.classList.contains('se-layout-big')) && !!_layoutStore; };
 document.addEventListener('keydown', e => {
     if (!seLayoutActive() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '') || e.target.isContentEditable) return;
     if (e.key === ' ') { e.preventDefault(); if (!_lSpace) { _lSpace = true; if (_lCanvas && !_l3D) _lCanvas.style.cursor = 'grab'; } return; }
@@ -26672,6 +26753,91 @@ function se3Room(T, root, K, Mt, box, addLab) {
     }
     (R.cols || []).forEach(([x, y, w, h]) => box(w * K, 2.4, h * K, (x + w / 2) * K, 1.2, (y + h / 2) * K, Mt('#94A3B8')));
 }
+
+// ── 배치도에 집중: 메뉴 접기 · 구역 창 닫기 · 새 창에서 작업 ──
+const seWide = () => window.innerWidth > 900;
+const sePanelInset = () => { const e = document.getElementById('seZoneAssignPanel'); return seWide() && e && e.offsetWidth ? e.offsetWidth + 14 : 0; };
+function seMenuFold(on, keep) {
+    document.getElementById('seLayoutBody')?.classList.toggle('menu-fold', !!on);
+    if (!keep) try { localStorage.setItem('seMenuFold', on ? '1' : '0'); } catch {}
+}
+// 고른 적이 없으면 노트북 폭에서는 접어 두고, 큰 화면에서는 펼친다
+function seMenuFoldInit() { let v = null; try { v = localStorage.getItem('seMenuFold'); } catch {} seMenuFold(v == null ? window.innerWidth < 1440 : v === '1', true); }
+function sePanelClose() { _lPanelHide = _lSelected ? _lSelected.id : null; document.getElementById('seLayoutBody')?.classList.remove('has-zone'); }
+
+// 저장할 때 자기 창에 없는 구역은 DB에서 지워지므로, 같은 매장은 한 창에서만 고칠 수 있게 한다.
+// 작업 창이 열려 있는 동안 다른 창의 배치도는 잠그고, 닫히면 다시 불러온다.
+const _seBC = 'BroadcastChannel' in window ? new BroadcastChannel('seSpace') : null;
+let _seHold = null, _seTake = null; // _seHold: 이 작업 창이 맡고 있는 매장
+const seSpaceSay = (t, store) => _seBC && _seBC.postMessage({ t, store });
+async function seFlushAll() {
+    for (let i = 0; i < 50 && _lSaving; i++) await new Promise(r => setTimeout(r, 100));
+    if (_layoutDirty && !(await seZonesPersist())) return false;
+    await seMetaFlush(); return !_layoutDirty && !_lMetaDirty;
+}
+function seSpaceCheck() {
+    seSpaceUnlock(); const store = _layoutStore; seSpaceSay('who', store);
+    if (_seWork) { history.replaceState(null, '', '#se-space=' + encodeURIComponent(store)); seSpaceTitle();
+        setTimeout(() => { if (!_lLocked && _layoutStore === store) { _seHold = store; seSpaceSay('on', store); } }, 250); }
+}
+function seSpaceRelease() { if (_seHold) { const s = _seHold; _seHold = null; seSpaceSay('off', s); } }
+function seSpaceTitle() { const o = document.getElementById('seStoreSelect')?.selectedOptions[0]; document.title = '공간 작업 · ' + (o && o.value ? o.textContent : 'SIDIZ'); }
+function seSpaceLock() {
+    if (_lLocked) return; _lLocked = true; _layoutDirty = false; _lMetaDirty = false;
+    const d = document.createElement('div'); d.id = 'seSpaceLock';
+    d.innerHTML = '<div role="status"><b>새 창에서 작업 중이에요</b>작업이 겹쳐 지워지지 않도록 여기서는 잠시 잠가 두었어요.<br>작업 창을 닫으면 바뀐 내용으로 다시 열려요.<br><button onclick="seSpaceTake(this)">작업 창 닫고 여기서 계속하기</button><div id="seSpaceLockMsg" style="margin-top:10px;color:#B45309;font-weight:700"></div></div>';
+    document.getElementById('seLayoutBody')?.appendChild(d);
+}
+function seSpaceUnlock() { _lLocked = false; clearTimeout(_seTake); document.getElementById('seSpaceLock')?.remove(); }
+function seSpaceReload() { // 잠금이 풀리면 바뀐 배치를 다시 불러온다
+    seSpaceUnlock(); _layoutDirty = false; _lMetaDirty = false; _layoutStore = null;
+    if (document.querySelector('.se-tab.active')?.dataset.tab === 'zone') seLayoutLoadStore();
+}
+function seSpaceTake(b) {
+    b.disabled = true; b.textContent = '작업 창 저장 중…'; seSpaceSay('take', _layoutStore);
+    _seTake = setTimeout(seSpaceReload, 8000); // 작업 창이 비정상 종료돼 답이 없을 때
+}
+if (_seBC) _seBC.onmessage = async ({ data: m }) => {
+    if (m.t === 'who') { if (_seHold && m.store === _seHold) seSpaceSay('on', _seHold); }
+    else if (m.t === 'on') { if (!_seHold && m.store === _layoutStore) seSpaceLock(); }
+    else if (m.t === 'off') { if (_lLocked && m.store === _layoutStore) seSpaceReload(); }
+    else if (m.t === 'busy') { if (_lLocked && m.store === _layoutStore) { clearTimeout(_seTake); const b = document.querySelector('#seSpaceLock button'); if (b) { b.disabled = false; b.textContent = '작업 창 닫고 여기서 계속하기'; }
+        const q = document.getElementById('seSpaceLockMsg'); if (q) q.textContent = '작업 창에 저장되지 않은 내용이 있어요. 겹친 구역이 있는지 확인해 주세요.'; } }
+    else if (m.t === 'take' && _seHold && m.store === _seHold) seSpaceClose(true);
+};
+async function seSpaceClose(asked) {
+    const s = _seHold;
+    if (!_lLocked && !(await seFlushAll())) {
+        if (asked) return seSpaceSay('busy', s);
+        if (!confirm('아직 저장되지 않은 내용이 있어요. 겹친 구역이 있으면 저장되지 않습니다.\n그래도 닫을까요?')) return;
+        _layoutDirty = false; _lMetaDirty = false;
+    }
+    await new Promise(r => setTimeout(r, 400)); // 의자 위치처럼 바로 보내는 저장이 끝날 시간
+    seSpaceRelease(); window.close();
+    setTimeout(() => { if (!window.closed) { history.replaceState(null, '', location.pathname + '#se'); location.reload(); } }, 300); // 주소로 직접 연 창은 스스로 닫을 수 없다
+}
+async function seSpaceOpen() {
+    const id = document.getElementById('seStoreSelect').value;
+    if (!id) return seLayoutToast('매장을 먼저 골라 주세요');
+    if (_lLocked) return;
+    const sw = screen.availWidth, sh = screen.availHeight;
+    const w = window.open('', 'seSpace_' + id, `popup,left=${screen.availLeft || 0},top=${screen.availTop || 0},width=${sw},height=${sh}`);
+    if (!w) return seLayoutToast('새 창이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요');
+    let fresh = true; try { fresh = w.location.href === 'about:blank'; } catch {}
+    if (!fresh) { w.location.hash = 'se-space=' + encodeURIComponent(id); w.focus(); return; }
+    if (_layoutStore === id && !(await seFlushAll())) { w.close(); return seLayoutToast('저장되지 않은 내용이 있어 새 창을 열지 못했어요. 겹친 구역을 확인해 주세요'); }
+    w.location.href = location.pathname + location.search + '#se-space=' + encodeURIComponent(id); w.focus();
+}
+function seSpaceStart(id) {
+    if (!seStores().some(s => s.id === id)) { location.hash = 'se'; return openSEPanel(true); }
+    _seWork = true; openSEPanel(true); document.getElementById('seStoreSelect').value = id; seSwitchTab('zone');
+}
+window.addEventListener('hashchange', () => { // 이미 열린 작업 창에 다른 매장을 다시 열었을 때
+    if (!_seWork || !location.hash.startsWith('#se-space=')) return; const id = decodeURIComponent(location.hash.slice(10)), sel = document.getElementById('seStoreSelect');
+    if (id !== sel.value && [...sel.options].some(o => o.value === id)) { sel.value = id; seLayoutLoadStore(); }
+});
+window.addEventListener('pagehide', seSpaceRelease);
+window.addEventListener('beforeunload', e => { if (_seWork && !_lLocked && (_layoutDirty || _lMetaDirty || _lSaving)) { seFlushAll(); e.preventDefault(); e.returnValue = ''; } });
 
 // ── 보기 전용 (휴대폰) ──
 function seSetViewOnly(on) {
@@ -27194,7 +27360,7 @@ let _cdMood = 0;
 const _cdToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 function catDailyInit() {
     const q = new URLSearchParams(location.search);
-    if (['s','p','detail','st','stores','cart','se'].some(k => q.has(k)) || document.body.classList.contains('guest-mode')) return;
+    if (['s','p','detail','st','stores','cart','se'].some(k => q.has(k)) || document.body.classList.contains('guest-mode') || location.hash.startsWith('#se-space=')) return;
     try { if (localStorage.getItem('catDailyDone') === _cdToday()) return; } catch (e) {}
     const notice = _cdToday() <= CAT_NOTICE.until ? `<div class="cd-notice"><b>${CAT_NOTICE.title}</b><p>${CAT_NOTICE.body}</p><button onclick="catDailyGoFaq()">FAQ 보러 가기 →</button></div>` : '';
     let stores = [];
