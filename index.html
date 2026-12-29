@@ -6361,7 +6361,8 @@ const _catSet = session => {
     // 초기 비밀번호(pw_temp)면 바꿀 때까지 변경 창을 띄운다
     if (_catUser && session.user.user_metadata && session.user.user_metadata.pw_temp && sessionStorage.getItem('catPwLater') !== id) setTimeout(() => catOpenPw(true), 300);
 };
-const catReady = _sb.auth.getSession().then(({ data }) => _catSet(data && data.session)).catch(() => {});
+// 만료된 세션 갱신이 오래 걸려도 버튼이 멈추지 않게 최대 4초만 기다림 (늦게 끝나면 onAuthStateChange가 반영)
+const catReady = Promise.race([_sb.auth.getSession().then(({ data }) => _catSet(data && data.session)), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
 _sb.auth.onAuthStateChange((_e, session) => _catSet(session));
 // 로그인이 필요한 화면은 이걸로 감싼다 — 이미 로그인했으면 바로, 아니면 로그인 창을 띄운 뒤 실행
 let _catAfter = null, _catNeedHq = false;
