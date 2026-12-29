@@ -23907,8 +23907,8 @@ function se3ZoneWalls(z, h, t, m, box, root, T, K, Mt) {
         const a = { t: [z.x, z.y], b: [z.x, z.y + z.h], l: [z.x, z.y], r: [z.x + z.w, z.y] }[s], hz = s === 't' || s === 'b', L = hz ? z.w : z.h;
         const seg = (u0, u1, y0, y1) => { if (u1 - u0 < 0.5 || y1 - y0 < 0.01) return; const cu = (u0 + u1) / 2, len = (u1 - u0) * K;
             hz ? box(len, y1 - y0, t, (a[0] + cu) * K, (y0 + y1) / 2, a[1] * K, m, false) : box(t, y1 - y0, len, a[0] * K, (y0 + y1) / 2, (a[1] + cu) * K, m, false); };
-        let u = 0; G.forEach(({ g }) => { seg(u, g.c - g.hw, 0, h); seg(g.c - g.hw, g.c + g.hw, DH, h); u = g.c + g.hw; }); seg(u, L, 0, h);
-        G.forEach(({ d, g }) => { const W = g.hw * 2 * K, [px, pz] = g.p0.map(v => v * K), [mx, mz] = g.m.map(v => v * K), ang = Math.atan2(-g.uy, g.ux);
+        let u = 0; G.forEach(({ d, g }) => { seg(u, g.c - g.hw, 0, h); if (d.k !== 'open') seg(g.c - g.hw, g.c + g.hw, DH, h); u = g.c + g.hw; }); seg(u, L, 0, h);
+        G.forEach(({ d, g }) => { if (d.k === 'open') return; const W = g.hw * 2 * K, [px, pz] = g.p0.map(v => v * K), [mx, mz] = g.m.map(v => v * K), ang = Math.atan2(-g.uy, g.ux);
             const piece = (w, mat, x, zq, ry) => { const o = new T.Mesh(new T.BoxGeometry(w, DH - 0.02, 0.035), mat); o.position.set(x, DH / 2, zq); o.rotation.y = ry; o.castShadow = true; root.add(o); };
             if (d.k === 'swing') { const op = -0.9 * Math.sign(g.ux * g.ny - g.uy * g.nx || 1), ry = ang + op, cx = px + Math.cos(ry) * W / 2, cz = pz - Math.sin(ry) * W / 2; piece(W, leaf, cx, cz, ry); }
             else if (d.k === 'slide') piece(W, leaf, mx - g.ux * W * 0.25 + g.nx * 0.05, mz - g.uy * W * 0.25 + g.ny * 0.05, ang);
@@ -25079,9 +25079,15 @@ function seMobToggle(k, btn) {
     setTimeout(() => { if (_l3D && _se3 && _se3.ready) { se3Size(); se3Draw(); } else if (typeof seLayoutResize === 'function') seLayoutResize(); else seLayoutDraw(); }, 30);
 }
 // ── 방 구역(오픈커뮤니티룸·컨설팅룸·창고) 문: z.doors = [{s: 't'|'b'|'l'|'r', t: 변 위 위치 0~1, w: 폭 cm, k: 'swing'|'slide'|'auto'}] ──
-const SE_ZDOOR_T = ['community', 'consulting', 'storage'], SE_ZDK = { swing: 'w', slide: 'l', auto: 'a' }, SE_SIDE = { t: '위', b: '아래', l: '왼쪽', r: '오른쪽' };
+const SE_ZDOOR_T = ['community', 'consulting', 'storage'], SE_ZDK = { swing: 'w', slide: 'l', auto: 'a', open: 'o' }, SE_SIDE = { t: '위', b: '아래', l: '왼쪽', r: '오른쪽' };
 const seZDoorStr = z => z.doors && z.doors.length ? ';d=' + z.doors.map(d => d.s + Math.round(d.t * 100) + 'x' + Math.round(d.w) + SE_ZDK[d.k]).join(',') : '';
-const seZDoorParse = t => t.split(',').map(x => /^([tblr])(\d+)x(\d+)([wla])$/.exec(x)).filter(Boolean).map(m => ({ s: m[1], t: +m[2] / 100, w: +m[3], k: { w: 'swing', l: 'slide', a: 'auto' }[m[4]] }));
+const seZDoorParse = t => t.split(',').map(x => /^([tblr])(\d+)x(\d+)([wlao])$/.exec(x)).filter(Boolean).map(m => ({ s: m[1], t: +m[2] / 100, w: +m[3], k: { w: 'swing', l: 'slide', a: 'auto', o: 'open' }[m[4]] }));
+// 개방 입구(문 없음, 몰 매장 등): 열린 폭 점선 + 안쪽으로 들어오는 화살표
+function seOpenMark(c, p0, p1, m, nx, ny, hw, S) {
+    c.strokeStyle = '#16A34A'; c.fillStyle = '#16A34A'; c.lineWidth = Math.max(1.5, 2 / S); c.setLineDash([5 / S, 4 / S]); c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); c.setLineDash([]);
+    const L = Math.min(hw * 0.9, 40 / S), a = 7 / S; [-0.5, 0, 0.5].filter(k => hw > 30 / S || !k).forEach(k => { const bx = m[0] + (p1[0] - p0[0]) * k * 0.6, by = m[1] + (p1[1] - p0[1]) * k * 0.6, ex = bx + nx * L, ey = by + ny * L;
+        c.beginPath(); c.moveTo(bx - nx * L * 0.3, by - ny * L * 0.3); c.lineTo(ex, ey); c.stroke(); c.beginPath(); c.moveTo(ex + nx * a, ey + ny * a); c.lineTo(ex - ny * a * 0.7, ey + nx * a * 0.7); c.lineTo(ex + ny * a * 0.7, ey - nx * a * 0.7); c.fill(); });
+}
 function seZDoorGeom(z, d) { // 구역 기준(돌리기 전) 좌표: 양 끝 p0·p1, 가운데 m, 변 방향 u, 안쪽 n
     const E = { t: [[z.x, z.y], [z.x + z.w, z.y], [0, 1]], b: [[z.x, z.y + z.h], [z.x + z.w, z.y + z.h], [0, -1]], l: [[z.x, z.y], [z.x, z.y + z.h], [1, 0]], r: [[z.x + z.w, z.y], [z.x + z.w, z.y + z.h], [-1, 0]] }[d.s];
     const [a, b, [nx, ny]] = E, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, hw = Math.min(L / 2, d.w / seFitScale() / 2), c = Math.max(hw, Math.min(L - hw, d.t * L));
@@ -25090,6 +25096,7 @@ function seZDoorGeom(z, d) { // 구역 기준(돌리기 전) 좌표: 양 끝 p0�
 function seZDoorDraw2D(c, z) {
     const S = _lScale; (z.doors || []).forEach(d => { const G = seZDoorGeom(z, d), { p0, p1, nx, ny, ux, uy, hw, m } = G; c.save(); c.lineCap = 'butt';
         c.strokeStyle = '#FCFCFD'; c.lineWidth = Math.max(5, 4 / S); c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke();
+        if (d.k === 'open') { seOpenMark(c, p0, p1, m, nx, ny, hw, S); c.restore(); return; }
         c.fillStyle = '#1F2937'; const q = Math.max(3, 3 / S); [p0, p1].forEach(p => c.fillRect(p[0] - q / 2, p[1] - q / 2, q, q)); c.lineWidth = Math.max(1.5, 2 / S);
         if (d.k === 'auto') { c.strokeStyle = '#0284C7'; const o = 3 / S; c.beginPath(); c.moveTo(p0[0] + nx * o, p0[1] + ny * o); c.lineTo(m[0] + nx * o, m[1] + ny * o); c.moveTo(p1[0] - nx * o, p1[1] - ny * o); c.lineTo(m[0] - nx * o, m[1] - ny * o); c.stroke(); }
         else if (d.k === 'slide') { c.strokeStyle = '#475569'; const o = 4 / S; c.beginPath(); c.moveTo(p0[0] + nx * o, p0[1] + ny * o); c.lineTo(m[0] + ux * hw * 0.15 + nx * o, m[1] + uy * hw * 0.15 + ny * o); c.stroke();
@@ -26276,7 +26283,7 @@ function seZoneBarUpdate() {
     else if (_lWallMode && _lWallSel && _lMeta.room) {
         const R = _lMeta.room, s = _lWallSel;
         if (s.t === 'e') { const t = R.e[s.i] || 'w'; key = 'e' + s.i + t;
-            html = `<span class="nm">이 변은</span>${btn('▬ 벽', `seWallSetEdge('w')`, '막힌 벽', t === 'w' ? 'on' : '')}${btn('🪟 창문', `seWallSetEdge('g')`, '유리창', t === 'g' ? 'on' : '')}${btn('┄ 뚫림', `seWallSetEdge('o')`, '벽 없이 열린 곳', t === 'o' ? 'on' : '')}${sp}${btn('🚪 출입문', 'seDoorAdd()', '누른 자리에 출입문 놓기')}${btn('🚻 화장실', 'seDoorAdd(true)', '누른 자리에 화장실 문 표시')}`;
+            html = `<span class="nm">이 변은</span>${btn('▬ 벽', `seWallSetEdge('w')`, '막힌 벽', t === 'w' ? 'on' : '')}${btn('🪟 창문', `seWallSetEdge('g')`, '유리창', t === 'g' ? 'on' : '')}${btn('┄ 뚫림', `seWallSetEdge('o')`, '벽 없이 열린 곳', t === 'o' ? 'on' : '')}${sp}${btn('🚪 출입문', 'seDoorAdd()', '누른 자리에 출입문 놓기')}${btn('⇢ 개방 입구', `seDoorAdd('open')`, '문 없이 고객이 들어오는 곳 (몰 매장)')}${btn('🚻 화장실', 'seDoorAdd(true)', '누른 자리에 화장실 문 표시')}`;
             const a = R.pts[s.i], b = R.pts[(s.i + 1) % R.pts.length]; anchor = [[a[0] + (b[0] - a[0]) * (s.t0 ?? 0.5), a[1] + (b[1] - a[1]) * (s.t0 ?? 0.5)]]; key += s.t0; }
         else if (s.t === 'd') { const d = R.doors[s.i]; key = 'd' + s.i + d.k + d.w + !!d.main; const G = seDoorGeom(d);
             html = SE_WC(d) ? `<span class="nm">🚻 화장실 문</span>${btn('－', `seDoorSet('w',-10)`, '좁게 (10cm)')}<span class="nm" style="padding:0 2px;color:#fff">${d.w}cm</span>${btn('＋', `seDoorSet('w',10)`, '넓게 (10cm)')}${btn('🗑', 'seWallDelete()', '지우기 (Delete)')}` : `<span class="nm">출입문</span>${Object.entries(SE_DOOR_K).map(([k, l]) => btn(l, `seDoorSet('k','${k}')`, l, d.k === k ? 'on' : '')).join('')}${sp}${btn('－', `seDoorSet('w',-20)`, '좁게 (20cm)')}<span class="nm" style="padding:0 2px;color:#fff">${d.w}cm</span>${btn('＋', `seDoorSet('w',20)`, '넓게 (20cm)')}${sp}${btn(d.main ? '★ 주 출입문' : '☆ 주 출입문', `seDoorSet('main',true)`, '매장 앞(입구) 방향 기준', d.main ? 'on' : '')}${btn('🗑', 'seWallDelete()', '출입문 지우기 (Delete)')}`;
@@ -26441,7 +26448,7 @@ function seWallReset() {
 }
 
 // ── 벽 위 출입문: {e: 변 번호, t: 변 위 위치 0~1(가운데), w: 폭 cm, k: 'auto'|'slide'|'swing', main} ──
-const SE_DOOR_K = { auto: '자동문', slide: '미닫이', swing: '여닫이' }, SE_WC = d => d.k === 'wc';
+const SE_DOOR_K = { auto: '자동문', slide: '미닫이', swing: '여닫이', open: '개방 입구' }, SE_WC = d => d.k === 'wc';
 const seDoorLab = d => SE_WC(d) ? '🚻 화장실' : (d.main ? '★ ' : '') + SE_DOOR_K[d.k];
 const seRoomDoors = () => (_lMeta.room && _lMeta.room.doors) || [];
 function seEdgeAt(i) { const P = _lMeta.room.pts, a = P[i], b = P[(i + 1) % P.length]; return [a, b, Math.hypot(b[0] - a[0], b[1] - a[1]) || 1]; }
@@ -26462,8 +26469,9 @@ const seDoorPts = () => seRoomDoors().map(d => seDoorGeom(d).m);
 function seDoorClamp(d) { const [, , L] = seEdgeAt(d.e), h = Math.min(0.5, d.w / seFitScale() / 2 / L); d.t = Math.max(h, Math.min(1 - h, d.t)); }
 function seDoorAdd(wc) {
     const s = _lWallSel, R = _lMeta.room; if (!s || s.t !== 'e' || !R) return;
-    sePushUndo(); R.doors ||= []; const d = wc ? { e: s.i, t: s.t0 ?? 0.5, w: 90, k: 'wc' } : { e: s.i, t: s.t0 ?? 0.5, w: 180, k: 'auto', ...(R.doors.some(q => !SE_WC(q)) ? {} : { main: true }) }; seDoorClamp(d); R.doors.push(d);
-    _lWallSel = { t: 'd', i: R.doors.length - 1 }; B_k_reset(); seMetaSave(); seLog(wc ? '화장실 추가' : '출입문 추가'); seRedraw();
+    const op = wc === 'open'; if (op) wc = false;
+    sePushUndo(); R.doors ||= []; const d = wc ? { e: s.i, t: s.t0 ?? 0.5, w: 90, k: 'wc' } : { e: s.i, t: s.t0 ?? 0.5, w: op ? 300 : 180, k: op ? 'open' : 'auto', ...(R.doors.some(q => !SE_WC(q)) ? {} : { main: true }) }; seDoorClamp(d); R.doors.push(d);
+    _lWallSel = { t: 'd', i: R.doors.length - 1 }; B_k_reset(); seMetaSave(); seLog(wc ? '화장실 추가' : op ? '개방 입구 추가' : '출입문 추가'); seRedraw();
 }
 function seDoorSet(key, v) {
     const s = _lWallSel, d = s && s.t === 'd' && seRoomDoors()[s.i]; if (!d) return; sePushUndo();
@@ -26479,6 +26487,7 @@ function seDoorDraw2D(c, lab) {
             c.fillStyle = SE_WC(d) ? '#0F766E' : d.main ? '#003EFF' : '#475569'; c.beginPath(); c.roundRect(lx - tw / 2, ly - fs * 0.8, tw, fs * 1.6, 3 / S); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, lx, ly + 0.5 / S); c.restore(); return; }
         c.save(); c.lineCap = 'butt';
         c.strokeStyle = '#FCFCFD'; c.lineWidth = lw * 1.6; c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); // 벽 지우기
+        if (d.k === 'open') { seOpenMark(c, p0, p1, G.m, nx, ny, hw, S); if (sel) { c.strokeStyle = 'rgba(0,62,255,.45)'; c.lineWidth = 14 / S; c.lineCap = 'round'; c.beginPath(); c.moveTo(...p0); c.lineTo(...p1); c.stroke(); } c.restore(); return; }
         c.fillStyle = '#1F2937'; [p0, p1].forEach(q => c.fillRect(q[0] - lw / 2, q[1] - lw / 2, lw, lw)); // 문틀
         c.lineWidth = Math.max(2, 2 / S);
         if (d.k === 'auto') { c.strokeStyle = '#0284C7'; const m = G.m, o = 3 / S; // 유리 미닫이 두 짝
@@ -26561,6 +26570,8 @@ function se3Room(T, root, K, Mt, box, addLab) {
             else if (t === 'g') { seg(u0, u1, 0.12, 0.06, 0.1, sillM); seg(u0, u1, 1.1, 0.67, 0.03, glassM, false); seg(u0, u1, 0.04, 1.24, 0.06, sillM, false); }
             else seg(u0, u1, 0.01, 0.005, 0.05, openM, false); };
         let u = 0; cuts.forEach(([c0, c1, d]) => { wall(u, c0); u = c1;
+            if (d.k === 'open') { seg(c0, c1, 0.006, 0.004, 0.6, Mt('#22C55E', { transparent: true, opacity: 0.55 }), false); // 개방 입구: 바닥 초록 띠만
+                const [lx, lz] = at((c0 + c1) / 2); addLab && addLab(seDoorLab(d), [lx, 1.2, lz], `background:${d.main ? '#003EFF' : '#16A34A'};color:#fff;font:bold 11px sans-serif;padding:2px 7px;border-radius:3px;white-space:nowrap`); return; }
             [c0, c1].forEach(q => { const [px, pz] = at(q), o = new T.Mesh(new T.BoxGeometry(0.06, 2.1, 0.12), frameM); o.position.set(px, 1.05, pz); o.rotation.y = -ang; root.add(o); }); // 문틀
             seg(c0, c1, 0.06, 2.13, 0.12, frameM, false);
             if (d.k === 'auto') { const m = (c0 + c1) / 2; seg(c0, m - 0.002, 2.05, 1.03, 0.02, doorM, false); seg(m + 0.002, c1, 2.05, 1.03, 0.02, doorM, false); }
