@@ -23220,11 +23220,11 @@ function seSeats(t, room = seHostOf(t)) { // [{x, y, th}] — th: 의자가 보�
     return S.filter(ok);
 }
 const seTablesIn = z => seSeatRoom(z) ? _layoutZones.filter(t => SE_SEAT_T(t.type) && seHostOf(t) === z) : [];
-const seFit2 = z => !!z && z.type === 'fitting' && z.per === 2 && !seTriFit(z);
+const seFit2 = z => !!z && z.type === 'fitting' && !seTriFit(z); // 피팅존 책상은 언제나 의자 2개까지
 function seFitSeats(z) { // 피팅존 책상 1개에 의자 2개: 칸 가운데에서 책상 긴 방향으로 좌우 ±40cm
     const gc = z.grid_cols || 3, gf = z.grid_floors || 1, GH = Math.min(40, z.h * 0.3), cw = z.w / gc, ch = (z.h - GH) / gf, o = Math.min(40 / seFitScale(), cw * 0.3), S = [];
-    for (let j = 0; j < gf; j++) for (let i = 0; i < gc; i++) { const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, th = seFaceBase(x, y, z), ax = Math.cos(th), ay = -Math.sin(th);
-        S.push({ x: x - ax * o, y: y - ay * o, th }, { x: x + ax * o, y: y + ay * o, th }); }
+    [-1, 1].forEach(g => { for (let j = 0; j < gf; j++) for (let i = 0; i < gc; i++) { const x = z.x + (i + 0.5) * cw, y = z.y + GH + (j + 0.5) * ch, th = seFaceBase(x, y, z), ax = Math.cos(th), ay = -Math.sin(th);
+        S.push({ x: x + g * ax * o, y: y + g * ay * o, th }); } }); // 책상마다 한 자리씩 먼저, 그다음 옆자리
     return S;
 }
 const seSeatsOf = z => seFit2(z) ? seFitSeats(z) : seTablesIn(z).flatMap(t => seSeats(t, z));
@@ -23248,6 +23248,16 @@ function seFreeSpot(z, x, y, self) { // 벽·가구·다른 의자와 겹치지 
     return { cx: p0[0], cy: p0[1] };
 }
 // 의자들을 빈 의자 자리부터 채우고, 남으면 방 안에 고르게 (seatOnly: 자리가 없으면 그대로 둠). 놓은 개수를 돌려줌
+// 피팅존 의자가 책상 자리에 없으면 가장 가까운 빈 자리로 (가로·세로 바꿨을 때, 예전 1인 배치 불러올 때)
+function seFitNormalize(only) {
+    _layoutZones.filter(z => seFit2(z) && (!only || z === only)).forEach(z => {
+        const S = seFitSeats(z), tol = Math.max(3, 12 / seFitScale()), ch = _layoutDisplays.filter(d => d.pos_x != null && d.pos_y != null && _lZoneOf(d) === z);
+        const used = new Set(), off = [];
+        ch.forEach(d => { const n = S.map((s, i) => [i, Math.hypot(s.x - d.pos_x, s.y - d.pos_y)]).sort((a, b) => a[1] - b[1])[0]; if (n && n[1] <= tol && !used.has(n[0])) used.add(n[0]); else off.push(d); });
+        off.forEach(d => { const n = S.map((s, i) => [i, Math.hypot(s.x - d.pos_x, s.y - d.pos_y)]).filter(([i]) => !used.has(i)).sort((a, b) => a[1] - b[1])[0]; if (!n) return;
+            used.add(n[0]); d.pos_x = Math.round(S[n[0]].x); d.pos_y = Math.round(S[n[0]].y); if (!document.body.classList.contains('se-readonly')) seSaveVirtualItemPos(d); });
+    });
+}
 function seFillSeats(z, items, seatOnly, seats = seSeatsOf(z)) {
     const n = Math.max(1, Math.ceil(Math.sqrt(items.length))); let k = 0, done = 0;
     items.forEach(d => { const s = seats.find(q => seSeatFree(q, [d])); let p = s && { cx: s.x, cy: s.y };
@@ -25039,8 +25049,8 @@ async function seAdjustGrid(zoneId, dim, delta) {
     const zone = _layoutZones.find(z => z.id === zoneId);
     if (!zone) return;
     if (dim === 'cols')   zone.grid_cols   = Math.max(1, Math.min(6, (zone.grid_cols   || 3) + delta));
-    if (dim === 'floors') zone.grid_floors = Math.max(1, Math.min(4, (zone.grid_floors || 1) + delta));
-    seLayoutDraw();
+    if (dim === 'floors') zone.grid_floors = Math.max(1, Math.min(8, (zone.grid_floors || 1) + delta));
+    seFitNormalize(zone); seRedraw();
     seRenderAssignPanel(zone);
     await _sb.from('store_zones').update({ grid_cols: zone.grid_cols, grid_floors: zone.grid_floors }).eq('id', zoneId);
 }
@@ -25864,6 +25874,7 @@ async function seLayoutLoadStore() {
     seLayoutRefreshPalette();
     se3ViewsRender(); seSmInit();
     if (seSetViewOnly._auto === undefined) { seSetViewOnly._auto = true; if (window.innerWidth < 700) seSetViewOnly(true); }
+    seFitNormalize();
     seLayoutDraw();
     if (_layoutZones.length) setTimeout(() => seZoomToFit(), 50);
 }
@@ -25921,9 +25932,7 @@ function seRenderAssignPanel(zone) {
                     ${T === 'table_hex' ? `지름 <input type="number" min="60" max="600" step="10" value="${seRealCm(Math.min(zone.w, zone.h))}" onchange="seTableSize('${zone.id}','d',this.value)" style="width:58px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> cm`
                     : `폭 <input type="number" min="30" max="600" step="10" value="${seRealCm(zone.w)}" onchange="seTableSize('${zone.id}','w',this.value)" style="width:54px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> × 깊이 <input type="number" min="30" max="600" step="10" value="${seRealCm(zone.h)}" onchange="seTableSize('${zone.id}','h',this.value)" style="width:54px;padding:2px 4px;border:1px solid var(--se-border);border-radius:3px"> cm`}</div>
                     <div style="font-size:0.68rem;color:var(--se-muted);margin-bottom:6px">${T === 'table_hex' ? '삼각 테이블 6개 · 한 변 ' + Math.round(seRealCm(Math.min(zone.w, zone.h)) / 2) + 'cm' : '높이 72cm (추정)'}</div>` : ''}
-                ${T === 'fitting' && !seTriFit(zone) ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:0.72rem;color:var(--se-muted)">책상 1개에 의자
-                    ${[1, 2].map(n => `<button onclick="seFitPer('${zone.id}',${n})" style="${btn};${(zone.per || 1) === n ? 'background:#003EFF;color:#fff;border-color:#003EFF' : ''}">${n}개</button>`).join('')}
-                    <span style="font-size:0.66rem">· 책상 ${(zone.grid_cols || 3) * (zone.grid_floors || 1)}개 = 가로×세로</span></div>` : ''}
+                ${T === 'fitting' && !seTriFit(zone) ? `<div style="margin-bottom:6px;font-size:0.72rem;color:var(--se-muted)">책상 ${(zone.grid_cols || 3) * (zone.grid_floors || 1)}개 (가로×세로) · 책상마다 의자 2개까지</div>` : ''}
                 ${T === 'locker' ? `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
                     <span style="font-size:0.72rem;color:var(--se-muted);">가로 칸</span>
                     <button style="${btn}" onclick="seLockerSet('${zone.id}','c',-1)">−</button><b style="min-width:18px;text-align:center">${zone.grid_cols || 5}</b><button style="${btn}" onclick="seLockerSet('${zone.id}','c',1)">+</button>
