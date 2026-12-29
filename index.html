@@ -3827,6 +3827,43 @@
 <style>
 #seTabLayout.se-layout-big { position:fixed !important; inset:0 !important; margin:0 !important; z-index:10050; height:auto !important; overflow-y:auto; background:var(--se-surface, #fff); padding:12px 14px !important; }
 </style>
+<style id="uxP1">
+/* ── 1순위 UX: 필터 묶음 · 짧은 카드 · 하단 탭 바 ── */
+.cat-seg { display:inline-flex; gap:4px; padding:4px; background:#eef1f8; border-radius:12px; margin-bottom:12px; }
+.cat-seg button { border:none; background:transparent; padding:7px 14px; border-radius:9px; font-size:.85rem; font-weight:600; color:#64748b; cursor:pointer; font-family:inherit; }
+.cat-seg button.on { background:#fff; color:#0f172a; box-shadow:0 1px 3px rgba(15,23,42,.12); }
+#catFilterMain.seg-main .fg-etc { display:none !important; }
+#catFilterMain.seg-etc .cat-filter-btn:not(.fg-etc) { display:none !important; }
+#mTabBar, #mSeSheet { display:none; }
+@media (max-width: 768px) {
+    #catFilterMain { flex-wrap:nowrap; margin-bottom:14px; }
+    #catFilterMain .cat-filter-btn { flex-shrink:0; }
+    .product-grid { gap:10px; }
+    .product-card { border-radius:14px; }
+    .product-card:hover { transform:none; }
+    .product-card-img { height:140px; }
+    .product-card-img .badge { top:8px; left:8px; font-size:.6rem; padding:3px 7px; }
+    .product-card-body { padding:12px; }
+    .product-card-body h3 { font-size:1.05rem; margin-bottom:2px; }
+    .product-card-body .subtitle { font-size:.76rem; margin-bottom:4px; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+    .product-card-body p { font-size:.8rem; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .product-card-body .price { font-size:1.05rem; margin-top:8px; gap:4px; }
+    .nav-fab, .report-fab, .qbox-fab, #seMgmtBtn { display:none !important; }
+    body:not(.guest-mode) #mTabBar { display:grid; }
+    body:not(.guest-mode) { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+    #mTabBar { position:fixed; left:0; right:0; bottom:0; z-index:950; grid-template-columns:repeat(5,1fr); background:#fff; border-top:1px solid #e3e7ef; padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
+    #mTabBar button { display:flex; flex-direction:column; align-items:center; gap:2px; border:none; background:none; font-size:.68rem; font-weight:600; color:#64748b; font-family:inherit; cursor:pointer; padding:2px 0; }
+    #mTabBar button span { font-size:1.25rem; line-height:1.1; filter:grayscale(1); opacity:.7; }
+    #mTabBar button.on { color:#0D3BFF; }
+    #mTabBar button.on span { filter:none; opacity:1; }
+    #mSeSheet.open { display:flex; position:fixed; inset:0; z-index:960; background:rgba(15,23,42,.45); align-items:flex-end; }
+    #mSeSheet .sh { width:100%; background:#fff; border-radius:18px 18px 0 0; padding:10px 16px calc(18px + env(safe-area-inset-bottom)); }
+    #mSeSheet .grip { width:40px; height:4px; border-radius:2px; background:#d6dbe6; margin:0 auto 12px; }
+    #mSeSheet h4 { font-size:.95rem; margin:0 0 10px; color:#0f172a; }
+    #mSeSheet .it { display:flex; align-items:center; gap:12px; width:100%; border:none; background:#f4f6fb; border-radius:12px; padding:13px 14px; margin-bottom:8px; font-size:.95rem; font-weight:600; color:#0f172a; font-family:inherit; cursor:pointer; text-align:left; }
+    #mSeSheet .it small { margin-left:auto; color:#94a3b8; font-weight:400; font-size:.75rem; }
+}
+</style>
 </head>
 <body>
 
@@ -4351,7 +4388,11 @@
         <button class="hero-search-clear" id="heroSearchClear" onclick="heroClear()">✕</button>
     </div>
 
-    <div class="cat-filter-bar">
+    <div class="cat-seg" id="catSeg">
+        <button class="on" onclick="catSegSet('main', this)">의자 종류</button>
+        <button onclick="catSegSet('etc', this)">부품·전시품·기타</button>
+    </div>
+    <div class="cat-filter-bar seg-main" id="catFilterMain">
         <button class="cat-filter-btn active" data-cat="전체"     onclick="filterProducts('전체')">전체</button>
         <button class="cat-filter-btn"         data-cat="워크"     onclick="filterProducts('워크')">워크</button>
         <button class="cat-filter-btn"         data-cat="게이밍"   onclick="filterProducts('게이밍')">게이밍</button>
@@ -4360,10 +4401,10 @@
         <button class="cat-filter-btn"         data-cat="리빙다이닝" onclick="filterProducts('리빙다이닝')">리빙다이닝</button>
         <button class="cat-filter-btn"         data-cat="싯부스터" onclick="filterProducts('싯부스터')">싯부스터</button>
         <button class="cat-filter-btn"         data-cat="그로잉"   onclick="filterProducts('그로잉')">그로잉</button>
-        <button class="cat-filter-btn"         data-cat="P굿즈"    onclick="filterProducts('P굿즈')">P굿즈</button>
-        <button class="cat-filter-btn"         data-cat="이지리페어" onclick="filterProducts('이지리페어')">이지리페어</button>
-        <button class="cat-filter-btn sale-display-cat-btn" data-cat="전시품 판매" onclick="filterProducts('전시품 판매')">🏷️ 전시품 판매</button>
-        <button class="cat-filter-btn disc-cat-btn" data-cat="단종 제품" onclick="filterProducts('단종 제품')">단종 제품</button>
+        <button class="cat-filter-btn fg-etc"  data-cat="P굿즈"    onclick="filterProducts('P굿즈')">P굿즈</button>
+        <button class="cat-filter-btn fg-etc"  data-cat="이지리페어" onclick="filterProducts('이지리페어')">이지리페어</button>
+        <button class="cat-filter-btn fg-etc sale-display-cat-btn" data-cat="전시품 판매" onclick="filterProducts('전시품 판매')">🏷️ 전시품 판매</button>
+        <button class="cat-filter-btn fg-etc disc-cat-btn" data-cat="단종 제품" onclick="filterProducts('단종 제품')">단종 제품</button>
     </div>
 
     <div id="repairSubFilter" style="display:none; margin-bottom:4px;">
@@ -14691,6 +14732,54 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 </style>
 
 <button id="seMgmtBtn" onclick="openSELogin()">SE Management</button>
+<!-- ══ 휴대폰 하단 탭 바 ══ -->
+<nav id="mTabBar">
+    <button class="on" data-t="home" onclick="mTab('home')"><span>🏠</span>홈</button>
+    <button data-t="prod" onclick="mTab('prod')"><span>🪑</span>제품</button>
+    <button data-t="compare" onclick="mTab('compare')"><span>⚖️</span>비교</button>
+    <button data-t="jaryo" onclick="mTab('jaryo')"><span>📚</span>자료실</button>
+    <button data-t="se" onclick="mTab('se')"><span>💼</span>SE</button>
+</nav>
+<div id="mSeSheet" onclick="if(event.target===this)mSeClose()">
+    <div class="sh"><div class="grip"></div><h4>SE 메뉴</h4>
+        <button class="it" onclick="mSeClose();openSELogin()">📊 SE Management<small>로그인</small></button>
+        <button class="it" onclick="mSeClose();_openSEPw()">📖 SE 가이드</button>
+        <button class="it" onclick="mSeClose();navigate('displaySale', document.querySelector('.header-nav a[onclick*=&quot;displaySale&quot;]'))">🏷️ 전시품 판매</button>
+        <button class="it" onclick="mSeClose();openQboxModal()">💬 질문 상자</button>
+        <button class="it" id="mSeReport" onclick="mSeClose();openReportModal()">🚩 오류 신고<small>길게 누르면 신고 내역</small></button>
+    </div>
+</div>
+<script>
+function catSegSet(g, btn) {
+    document.querySelectorAll('#catSeg button').forEach(b => b.classList.toggle('on', b === btn));
+    const bar = document.getElementById('catFilterMain');
+    bar.classList.toggle('seg-main', g === 'main'); bar.classList.toggle('seg-etc', g === 'etc');
+    bar.scrollLeft = 0;
+}
+function mTabSync(t) { document.querySelectorAll('#mTabBar button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+function mSeClose() { document.getElementById('mSeSheet').classList.remove('open'); }
+function mTab(t) {
+    const link = k => document.querySelector('.header-nav a[onclick*="\'' + k + '\'"]');
+    if (t === 'se') { document.getElementById('mSeSheet').classList.add('open'); return; }
+    if (t === 'jaryo') { openJaryo(document.querySelector('.header-nav .faq-nav-link')); mTabSync(t); return; }
+    if (t === 'compare') { navigate('compare', link('compare')); mTabSync(t); return; }
+    navigate('products', link('products'));
+    if (t === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else setTimeout(() => { const el = document.querySelector('#products .section-label') || document.getElementById('heroSearchInput'); el && el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    mTabSync(t);
+}
+(function () {
+    const r = document.getElementById('mSeReport'); let tm = null;
+    const st = () => { tm = setTimeout(() => { tm = null; mSeClose(); openReportPanel(); }, 600); };
+    const cn = () => { if (tm) { clearTimeout(tm); tm = null; } };
+    r.addEventListener('touchstart', st, { passive: true }); r.addEventListener('touchend', cn); r.addEventListener('touchmove', cn);
+})();
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof navigate !== 'function') return;
+    const nav0 = navigate;
+    window.navigate = function (id) { const r = nav0.apply(this, arguments); mTabSync(id === 'products' ? 'home' : id === 'compare' ? 'compare' : id === 'faq' || id === 'reference' ? 'jaryo' : ''); return r; };
+});
+</script>
 
 <div class="se-overlay" id="seLoginOverlay">
     <div id="seLoginBox">
