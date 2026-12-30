@@ -14836,6 +14836,20 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .as-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .as-date{font-size:.8rem;font-weight:600;color:#334155}
 .as-st{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:999px;background:#fef2f2;color:#b91c1c}
+.as-media{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.as-th{position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;background:#f1f5f9;cursor:pointer;flex-shrink:0}
+.as-media.sm .as-th{width:52px;height:52px}
+.as-th img,.as-th video{width:100%;height:100%;object-fit:cover;display:block}
+.as-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem;background:rgba(15,23,42,.25);pointer-events:none}
+.as-rm{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(15,23,42,.7);color:#fff;font-size:.8rem;line-height:1;cursor:pointer;padding:0}
+.as-file{align-self:flex-start;border:1px dashed #cbd5e1;border-radius:8px;padding:8px 14px!important;color:#334155!important;cursor:pointer;flex-direction:row!important;background:#fff}
+.as-file input{display:none}
+.as-hint{font-weight:400;color:#94a3b8;font-size:.72rem}
+.as-meta a{color:#2563eb;text-decoration:none}
+#asViewer{position:fixed;inset:0;z-index:3100;background:rgba(2,6,23,.88);display:none;align-items:center;justify-content:center;padding:20px}
+#asViewer.on{display:flex}
+#asViewer img,#asViewer video{max-width:100%;max-height:100%;border-radius:8px}
+#asViewer .as-x{position:absolute;top:14px;right:18px;color:#fff;font-size:2rem}
 .as-tag{font-size:.68rem;color:#64748b;border:1px solid #e2e8f0;border-radius:999px;padding:1px 7px}
 .as-st.s1{background:#fff7ed;color:#c2410c}.as-st.s2{background:#f1f5f9;color:#475569}
 .as-link{margin-left:auto;border:none;background:none;color:#2563eb;font-size:.78rem;cursor:pointer;padding:0}
@@ -14879,6 +14893,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .ic-mute{color:#94a3b8}
 .ic-last{display:flex;gap:8px;align-items:center;font-size:.78rem;color:#334155;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+<div id="asViewer" onclick="if(event.target===this)asViewClose()"></div>
 <div id="asModal" onclick="if(event.target===this)asClose()"><div class="as-box"><div id="asHead"></div><div id="asBody"></div></div></div>
 
 <!-- ══ 휴대폰 하단 탭 바 ══ -->
@@ -23148,8 +23163,9 @@ function asRender() {
             ${problem ? `<div class="as-sec"><div class="as-lab">문제</div><div class="as-txt">${asEsc(problem)}</div></div>` : ''}
             ${insp ? `<div class="as-sec"><div class="as-lab">점검</div><div class="as-txt">${asEsc(x.inspection)}</div></div>` : ''}
             ${action ? `<div class="as-sec"><div class="as-lab">조치</div><div class="as-txt">${action}</div></div>` : ''}
+            ${asMediaHtml(x.media)}
             ${dates.length ? `<div class="as-dates">${dates.map(([k, v]) => `<span><em>${k}</em>${asEsc(v)}</span>`).join('<i></i>')}</div>` : ''}
-            ${meta ? `<div class="as-meta">${meta}</div>` : ''}
+            ${meta || x.source_url ? `<div class="as-meta">${meta}${x.source_url ? `${meta ? ' · ' : ''}<a href="${asEsc(x.source_url)}" target="_blank" rel="noopener">원문 보기</a>` : ''}</div>` : ''}
             ${H.length ? `<details class="as-hist"><summary>변경 이력 ${H.length}</summary>${H.slice().reverse().map(h => `<div><span>${h.t ? new Date(h.t).toLocaleString('sv-SE').slice(0, 16) : ''}</span>${asEsc(h.u || '')} · ${asEsc(h.c || '')}</div>`).join('')}</details>` : ''}
         </div>`;
     }).join('');
@@ -23162,17 +23178,21 @@ function asFormHtml(x) {
     const st = x.status || '접수';
     return `<div class="as-form">
         <label>상태<div class="as-seg">${AS_STEPS.map(k => `<button type="button" class="${k === st ? 'on' : ''}" onclick="asSeg(this)">${k}</button>`).join('')}</div></label>
-        <div class="as-f3"><label>접수일<input type="date" id="asDate" value="${asEsc(x.issue_date || new Date().toLocaleDateString('sv-SE'))}"></label>
+        <div class="as-f3"><label>접수일<input type="date" id="asDate" value="${asEsc(x.issue_date || (x.id ? '' : new Date().toLocaleDateString('sv-SE')))}"></label>
         <label>점검일<input type="date" id="asInspect" value="${asEsc(x.inspect_date || '')}"></label>
         <label>조치일<input type="date" id="asDone" value="${asEsc(x.done_date || '')}"></label></div>
         <label>문제<textarea id="asProblem" rows="2" placeholder="예: 틸팅 레버가 헛돎">${asEsc(x.symptom || '')}</textarea></label>
         <label>조치<textarea id="asAction" rows="2" placeholder="예: 컨택센터 접수, 엔지니어님 방문 후 레버 교체">${asEsc(x.action || '')}</textarea></label>
+        <label>사진·영상<span class="as-hint">사진은 자동으로 줄이고, 영상은 720p로 압축해 올려요 (영상 최대 ${AS_VID_MAX}초)</span></label>
+        <div id="asMediaEdit">${asMediaHtml(x.media || [], true)}</div>
+        <div class="as-media" id="asPend"></div>
+        <label class="as-file">+ 사진·영상 추가<input type="file" accept="image/*,video/*" multiple onchange="asPick(this)"></label>
         <div class="as-btns">${x.id && catIsHq() ? `<button class="as-del" onclick="asDelete('${x.id}')">삭제</button>` : ''}<span style="flex:1"></span>
             <button class="as-cancel" onclick="_asCtx.edit=null;asRender()">취소</button><button class="as-save" onclick="asSave()">저장</button></div>
     </div>`;
 }
 function asSeg(b) { b.parentNode.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); const d = document.getElementById('asDone'); if (b.textContent === '완료' && !d.value) d.value = new Date().toLocaleDateString('sv-SE'); }
-function asEdit(id) { _asCtx.edit = id ? { ...(_asRows[_asCtx.row.store_id] || []).find(x => x.id === id) } : {}; asRender(); document.getElementById('asProblem')?.focus(); }
+function asEdit(id) { _asCtx.edit = id ? { ...(_asRows[_asCtx.row.store_id] || []).find(x => x.id === id) } : {}; _asCtx.edit.media = [...(_asCtx.edit.media || [])]; _asCtx.pend = []; asRender(); document.getElementById('asProblem')?.focus(); }
 async function asSave() {
     const { row, edit } = _asCtx, v = id => document.getElementById(id).value.trim();
     const status = document.querySelector('.as-seg .on')?.textContent || '접수';
@@ -23181,19 +23201,29 @@ async function asSave() {
     // 변경 이력: 무엇이 바뀌었는지 한 줄로 남김 (기록은 덮어써도 이력은 쌓임)
     const L = { status: '상태', issue_date: '접수일', inspect_date: '점검일', done_date: '조치일', symptom: '문제', action: '조치' };
     const ch = edit.id ? Object.keys(L).filter(k => (edit[k] || null) !== rec[k]).map(k => k === 'status' ? `상태 ${edit.status || '-'} → ${rec.status}` : ['symptom', 'action'].includes(k) ? `${L[k]} 수정` : `${L[k]} ${rec[k] || '삭제'}`) : ['기록 추가 (' + status + ')'];
+    const before = ((_asRows[row.store_id] || []).find(x => x.id === edit.id) || {}).media || [];
+    const removed = before.filter(m => !edit.media.some(n => n.p === m.p));
+    if (_asCtx.pend.length || removed.length) ch.push(`사진·영상 ${_asCtx.pend.length ? _asCtx.pend.length + '개 추가' : ''}${_asCtx.pend.length && removed.length ? ', ' : ''}${removed.length ? removed.length + '개 삭제' : ''}`);
     if (edit.id && !ch.length) { _asCtx.edit = null; asRender(); return; }
     rec.history = [...(Array.isArray(edit.history) ? edit.history : []), { t: new Date().toISOString(), u: seWho(), c: ch.join(', ') }];
     const btn = document.querySelector('.as-save'); btn.disabled = true; btn.textContent = '저장 중…';
+    const media = [...edit.media];
+    try { for (let i = 0; i < _asCtx.pend.length; i++) media.push(await asUpload(_asCtx.pend[i], row.store_id, m => btn.textContent = `${i + 1}/${_asCtx.pend.length} ${m}`)); }
+    catch (e) { btn.disabled = false; btn.textContent = '저장'; alert(e.message); return; }
+    rec.media = media.length ? media : null;
     let r;
     if (edit.id) r = await _sb.from('display_issues').update({ ...rec, updated_at: new Date().toISOString() }).eq('id', edit.id);
     else r = await _sb.from('display_issues').insert({ ...rec, store_id: row.store_id, sku: row.sku || null, display_id: row.id && String(row.id).length > 30 ? row.id : null, created_by: seWho() });
     if (r.error) { btn.disabled = false; btn.textContent = '저장'; alert('저장하지 못했습니다: ' + r.error.message); return; }
-    _asCtx.edit = null; await asAfterChange(row.store_id);
+    if (removed.length) _sb.storage.from(AS_BUCKET).remove(removed.map(m => m.p)).then(() => {});
+    _asCtx.pend = []; _asCtx.edit = null; await asAfterChange(row.store_id);
 }
 async function asDelete(id) {
     if (!confirm('이 A/S 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
+    const old = ((_asRows[_asCtx.row.store_id] || []).find(x => x.id === id) || {}).media || [];
     const { error } = await _sb.from('display_issues').delete().eq('id', id);
     if (error) { alert('삭제하지 못했습니다: ' + error.message); return; }
+    if (old.length) _sb.storage.from(AS_BUCKET).remove(old.map(m => m.p)).then(() => {});
     _asCtx.edit = null; await asAfterChange(_asCtx.row.store_id);
 }
 async function asAfterChange(storeId) {
@@ -23201,6 +23231,83 @@ async function asAfterChange(storeId) {
     if (storeId === seCurrentStore) { seIssues = {}; _asRows[storeId].forEach(x => { const k = (x.sku || '').toUpperCase(); (seIssues[k] = seIssues[k] || []).push(x); }); seRenderTable(storeId); }
     if (storeId === _layoutStore) { seItemCardRender(); seLayoutDraw(); }
 }
+// ── A/S 사진·영상: 브라우저에서 압축 후 업로드 (사진 1600px JPEG, 영상 720p·약 1Mbps) ──
+const AS_BUCKET = 'display-as', AS_VID_MAX = 90;
+const asUrl = p => _sb.storage.from(AS_BUCKET).getPublicUrl(p).data.publicUrl;
+function asImg(file) {
+    return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+        im.onload = () => { URL.revokeObjectURL(u); const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+            const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error('사진 변환 실패')), 'image/jpeg', 0.74); };
+        im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('이 사진 형식은 열 수 없어요 (JPG·PNG로 올려 주세요)')); };
+        im.src = u; });
+}
+function asVid(file, onP) {
+    return new Promise((res, rej) => {
+        const u = URL.createObjectURL(file), v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.src = u;
+        const fail = m => { URL.revokeObjectURL(u); rej(new Error(m)); };
+        const to = setTimeout(() => fail('영상을 열 수 없어요'), 15000);
+        v.onerror = () => { clearTimeout(to); fail('이 영상 형식은 열 수 없어요'); };
+        v.onloadedmetadata = async () => {
+            clearTimeout(to);
+            const dur = Math.min(v.duration || 0, AS_VID_MAX), k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+            const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k / 2) * 2; c.height = Math.round(v.videoHeight * k / 2) * 2;
+            const g = c.getContext('2d'), stream = c.captureStream(24);
+            let ac = null;
+            try { ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); src.connect(dst); dst.stream.getAudioTracks().forEach(t => stream.addTrack(t)); } catch { v.muted = true; }
+            const mime = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+            if (!mime) return fail('이 브라우저는 영상 압축을 지원하지 않아요');
+            const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1000000, audioBitsPerSecond: 64000 }), parts = [];
+            rec.ondataavailable = e => e.data.size && parts.push(e.data);
+            rec.onstop = () => { URL.revokeObjectURL(u); ac && ac.close(); res(new Blob(parts, { type: mime.split(';')[0] })); };
+            let stopT = null; const draw = () => { if (rec.state !== 'recording') return; g.drawImage(v, 0, 0, c.width, c.height); onP && onP(Math.min(1, v.currentTime / dur));
+                if (v.currentTime >= dur || v.ended) { rec.stop(); v.pause(); return; } v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : (stopT = setTimeout(draw, 1000 / 24)); };
+            v.onended = () => rec.state === 'recording' && rec.stop();
+            try { ac && await ac.resume(); await v.play(); } catch { try { v.muted = true; await v.play(); } catch { return fail('영상을 재생할 수 없어요'); } }
+            rec.start(1000); draw();
+        };
+    });
+}
+async function asUpload(f, store, onMsg) {
+    const vid = /^video\//.test(f.type) || /\.(mov|mp4|webm|m4v)$/i.test(f.name);
+    let blob;
+    if (vid) {
+        try { blob = await asVid(f, p => onMsg(`영상 압축 중 ${Math.round(p * 100)}%`)); }
+        catch (e) { if (/^video\/(mp4|webm)$/.test(f.type) && f.size <= 15e6) blob = f; else throw e; }
+        if (f.size < blob.size && /^video\/(mp4|webm)$/.test(f.type) && f.size <= 15e6) blob = f;
+        if (blob.size > 15e6) throw new Error('영상이 너무 커요 (압축 후 15MB 초과) — 더 짧게 잘라 올려 주세요');
+    } else { onMsg('사진 압축 중…'); blob = await asImg(f); }
+    const ext = blob.type.includes('webm') ? 'webm' : blob.type.includes('mp4') ? 'mp4' : 'jpg';
+    const path = `${store}/${crypto.randomUUID()}.${ext}`;
+    onMsg('올리는 중…');
+    const { error } = await _sb.storage.from(AS_BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
+    if (error) throw new Error('업로드 실패: ' + error.message);
+    return { t: vid ? 'v' : 'i', p: path, s: blob.size };
+}
+function asMediaHtml(list, edit) {
+    if (!list || !list.length) return '';
+    return `<div class="as-media">${list.map((m, i) => `<div class="as-th" onclick="${edit ? '' : `asView('${m.p}','${m.t}')`}">
+        ${m.t === 'v' ? `<video src="${asUrl(m.p)}#t=0.5" preload="metadata" muted playsinline></video><span class="as-play">▶</span>` : `<img src="${asUrl(m.p)}" loading="lazy" alt="">`}
+        ${edit ? `<button class="as-rm" onclick="event.stopPropagation();asRmMedia(${i})" aria-label="삭제">×</button>` : ''}</div>`).join('')}</div>`;
+}
+function asView(p, t) {
+    const el = document.getElementById('asViewer');
+    el.innerHTML = `<button class="as-x" onclick="asViewClose()" aria-label="닫기">×</button>${t === 'v' ? `<video src="${asUrl(p)}" controls autoplay playsinline></video>` : `<img src="${asUrl(p)}" alt="">`}`;
+    el.classList.add('on');
+}
+function asViewClose() { const el = document.getElementById('asViewer'); el.classList.remove('on'); el.innerHTML = ''; }
+function asRmMedia(i) { _asCtx.edit.media.splice(i, 1); document.getElementById('asMediaEdit').innerHTML = asMediaHtml(_asCtx.edit.media, true); }
+async function asPick(inp) {
+    const files = [...inp.files]; inp.value = ''; if (!files.length) return;
+    _asCtx.pend.push(...files.map(f => Object.assign(f, { _prev: { t: /^video/.test(f.type) ? 'v' : 'i', local: URL.createObjectURL(f) } })));
+    asPendRender();
+}
+function asPendRender() {
+    const el = document.getElementById('asPend'); if (!el) return;
+    el.innerHTML = _asCtx.pend.map((f, i) => `<div class="as-th">${f._prev.t === 'v' ? `<video src="${f._prev.local}" muted playsinline></video><span class="as-play">▶</span>` : `<img src="${f._prev.local}" alt="">`}
+        <button class="as-rm" onclick="_asCtx.pend.splice(${i},1);asPendRender()" aria-label="빼기">×</button></div>`).join('');
+}
+
 // 공간 배치도: 제품을 누르면 아래에 요약 카드
 let _lInfoItem = null;
 function seItemCardShow(d) { _lInfoItem = d; asLoad(d.store_id || _layoutStore).then(seItemCardRender); }
@@ -23215,6 +23322,7 @@ function seItemCardRender() {
             <button class="as-x" onclick="_lInfoItem=null;seItemCardRender()" aria-label="닫기">×</button></div>
         <div class="ic-as"><span class="ic-lab">A/S</span>${list.length ? `<span>${list.length}건${open ? ` · <b class="red">진행 ${open}</b>` : ' · 모두 완료'}</span>` : '<span class="ic-mute">기록 없음</span>'}
             <button class="as-link" onclick="asOpen('${d.id}','${asEsc(d.sku || '')}','${row.store_id}')">${list.length ? '내역 보기' : '기록 추가'}</button></div>
+        ${(() => { const M = list.flatMap(x => x.media || []).slice(0, 4); return M.length ? `<div class="as-media sm">${M.map(m => `<div class="as-th" onclick="asView('${m.p}','${m.t}')">${m.t === 'v' ? `<video src="${asUrl(m.p)}#t=0.5" preload="metadata" muted playsinline></video><span class="as-play">▶</span>` : `<img src="${asUrl(m.p)}" loading="lazy" alt="">`}</div>`).join('')}</div>` : ''; })()}
         ${last ? `<div class="ic-last"><span class="as-st s${AS_STEPS.indexOf(last.status || (seIssueOpen(last) ? '' : '완료'))}">${asEsc(last.status || (seIssueOpen(last) ? '조치 필요' : '완료'))}</span>${asEsc(last.symptom || last.as_status || '')}</div>` : ''}`;
     el.style.display = 'block';
 }
