@@ -14883,6 +14883,7 @@ body.se-asb #seKindBar,body.se-asb #seRecoveryAlert,body.se-asb #seSearchRow,bod
 .asb-k{display:flex;align-items:baseline;gap:5px;border:1px solid #E2E8F0;background:#fff;border-radius:9px;padding:6px 12px;cursor:pointer;font-size:.76rem;color:#475569;font-family:inherit}
 .asb-k b{font-size:1.05rem;color:var(--c)}
 .asb-k.on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 22%,transparent)}
+.asb-scope{font-size:.78rem;font-weight:700;color:#334155}
 .asb-seg{display:inline-flex;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden}
 .asb-seg button{border:none;background:#fff;padding:6px 12px;font-size:.76rem;cursor:pointer;color:#475569;font-family:inherit}
 .asb-seg button.on{background:#0F172A;color:#fff}
@@ -17369,7 +17370,7 @@ function seDocTogglePick(id) {
     if (tab === 'request') { seSetReqView(_seReqView); seRenderScopeNote(); }
     else if (tab === 'recovery') { seRenderRecovery(); seRenderScopeNote(); }
     else if (tab === 'transfer' && _seTraDocs) seRenderTransfer();
-    else if (tab === 'store') seLoadStore();
+    else if (tab === 'store') seLoadStore().then(() => _asb.on && asBoardRender());
 }
 function seRenderDocPick() {
     const chip = (id, label, on) => `<button onclick="seDocTogglePick('${id}')" style="padding:3px 10px;border-radius:14px;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;background:${on ? '#003EFF' : 'var(--se-surface)'};color:${on ? '#fff' : 'var(--se-text)'};border:1px solid ${on ? '#003EFF' : 'var(--se-border)'};">${label}</button>`;
@@ -23306,6 +23307,14 @@ function asBoardToggle(on) {
     if (on) asBoardRender();
 }
 const asCanAll = () => catIsHq() || (_catUser && CAT_VIEWERS.includes(_catUser.id)) || (_catUser && _catUser.store === '*');
+function asBoardScope() { // 위쪽 '매장 골라 보기' 칩을 따른다: 고른 매장들 / 없으면 위 매장 선택 / 그것도 없으면 전체
+    if (!asCanAll()) { _asb.scope = 'store'; _asb.picks = null; return; }
+    const p = [..._seDocPick];
+    if (p.length === 1 && p[0] === seCurrentStore) { _asb.scope = 'store'; _asb.picks = null; }
+    else if (p.length) { _asb.scope = 'all'; _asb.picks = new Set(p); }
+    else if (seCurrentStore) { _asb.scope = 'store'; _asb.picks = null; }
+    else { _asb.scope = 'all'; _asb.picks = null; }
+}
 async function asBoardData() {
     if (_asb.scope === 'all') {
         if (!_asb.all) {
@@ -23313,7 +23322,7 @@ async function asBoardData() {
             const [a, b] = await Promise.all([sbAll(() => _sb.from('display_issues').select('*')), sbAll(() => _sb.from('store_displays').select('id,store_id,product_id,sku,color_code,location,sold,quantity').eq('sold', false))]);
             _asb.all = { recs: (a.data || a || []), rows: (b.data || b || []) };
         }
-        return _asb.all;
+        const P = _asb.picks; return P ? { recs: _asb.all.recs.filter(x => P.has(x.store_id)), rows: _asb.all.rows.filter(r => P.has(r.store_id)) } : _asb.all;
     }
     await asLoad(seCurrentStore);
     return { recs: _asRows[seCurrentStore] || [], rows: seDisplayData.filter(r => !r.sold) };
@@ -23324,6 +23333,7 @@ function asProdOf(x, hits) {
 }
 async function asBoardRender() {
     const el = document.getElementById('seAsBoard'); if (!el || !_asb.on) return;
+    asBoardScope();
     if (_asb.scope === 'store' && !seCurrentStore) { el.innerHTML = '<div class="asb-empty">매장을 먼저 골라 주세요</div>'; return; }
     const { recs, rows } = await asBoardData();
     const today = new Date().toLocaleDateString('sv-SE'), ym = today.slice(0, 7);
@@ -23343,7 +23353,7 @@ async function asBoardRender() {
     el.innerHTML = `<div class="asb-top">
         ${chip('open', nOpen, '진행 중', '#EA580C')}${chip('over', nOver, '조치 예정 지남', '#DC2626')}${chip('month', nDone, '이번 달 완료', '#16A34A')}${chip('all', all.length, '전체', '#475569')}
         <span class="asb-sp"></span>
-        ${asCanAll() ? `<div class="asb-seg"><button class="${_asb.scope === 'store' ? 'on' : ''}" onclick="_asb.scope='store';asBoardRender()">이 매장</button><button class="${_asb.scope === 'all' ? 'on' : ''}" onclick="_asb.scope='all';asBoardRender()">전체 매장</button></div>` : ''}
+        <span class="asb-scope">${_asb.scope === 'store' ? asEsc(seStoreNameOf(seCurrentStore)) : _asb.picks ? [..._asb.picks].map(id => asEsc(String(seStoreNameOf(id)).replace(/^시디즈 더 프로그레시브 /, ''))).join(', ') : '전체 매장'}</span>
     </div>
     <div class="asb-flt">
         <select onchange="_asb.prod=this.value;asBoardRender()"><option value="">모든 제품</option>${prods.map(p => `<option ${p === _asb.prod ? 'selected' : ''}>${asEsc(p)}</option>`).join('')}</select>
