@@ -24885,7 +24885,9 @@ function se3Build() { seZoneBarSync();
         const m = new T.Mesh(new T.PlaneGeometry(z.w * K, z.h * K), new T.MeshBasicMaterial({ color: '#003EFF', transparent: true, opacity: _lFocus ? 0.16 : 0.08, depthWrite: false }));
         m.rotation.set(-Math.PI / 2, 0, -seZA(z)); m.position.set((z.x + z.w / 2) * K, 0.02, (z.y + z.h / 2) * K); m.userData.keep = true; root.add(m); }
     if (_lSelected && SE_SEAT_T(_lSelected.type)) seSeats(_lSelected).filter(s => seSeatFree(s, [])).forEach(s => { // 선택한 테이블의 빈자리
-        const m = new T.Mesh(new T.RingGeometry(0.17, 0.2, 32), new T.MeshBasicMaterial({ color: '#003EFF', transparent: true, opacity: 0.6 })); m.rotation.x = -Math.PI / 2; m.position.set(s.x * K, 0.03, s.y * K); root.add(m); });
+        const mk = (g, o) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#0D3BFF', transparent: true, opacity: o, side: T.DoubleSide, depthTest: false, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(s.x * K, 0.04, s.y * K); m.renderOrder = 96; root.add(m); };
+        mk(new T.CircleGeometry(0.24, 40), 0.22); mk(new T.RingGeometry(0.2, 0.26, 40), 0.95); // 빈자리: 진한 파란 고리 + 옅은 채움 (가려지지 않게)
+        mk(new T.CircleGeometry(0.05, 20), 0.95); });
     // 피팅존: 칸마다 1인 모션 데스크 자동 배치 (의자 앞, 의자를 마주 봄)
     _layoutZones.filter(seTriFit).forEach(z => se3TriGeo(seTriFitZone(z)).forEach(([g, c]) => { const m = new T.Mesh(g, Mt(c, { roughness: 0.55 })); m.castShadow = m.receiveShadow = true; root.add(m); }));
     _layoutZones.filter(z => z.type === 'fitting' && !seTriFit(z)).forEach(z => {
