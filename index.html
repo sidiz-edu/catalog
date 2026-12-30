@@ -23420,9 +23420,9 @@ async function asSave() {
     catch (e) { btn.disabled = false; btn.textContent = '저장'; alert(e.message); return; }
     rec.media = media.length ? media : null;
     let r;
-    if (edit.id) r = await _sb.from('display_issues').update({ ...rec, updated_at: new Date().toISOString() }).eq('id', edit.id);
+    if (edit.id) r = await _sb.from('display_issues').update({ ...rec, updated_at: new Date().toISOString() }).eq('id', edit.id).select('id');
     else r = await _sb.from('display_issues').insert({ ...rec, store_id: row.store_id, sku: row.sku || null, display_id: row.id && String(row.id).length > 30 ? row.id : null, created_by: seWho() });
-    if (r.error) { btn.disabled = false; btn.textContent = '저장'; alert('저장하지 못했습니다: ' + r.error.message); return; }
+    if (r.error || (edit.id && !r.data.length)) { btn.disabled = false; btn.textContent = '저장'; alert('저장하지 못했습니다: ' + (r.error ? r.error.message : '저장 권한이 없거나 로그인이 풀렸어요. 다시 로그인해 주세요.')); return; }
     if (removed.length) _sb.storage.from(AS_BUCKET).remove(removed.map(m => m.p)).then(() => {});
     _asCtx.pend = []; _asCtx.edit = null; await asAfterChange(row.store_id);
 }
@@ -23528,9 +23528,10 @@ async function asQuick(id, store, st) {
     const L = _asRows[store] || (_asb.all ? _asb.all.recs : []), x = L.find(v => v.id === id) || (_asb.all && _asb.all.recs.find(v => v.id === id)); if (!x) return;
     const today = new Date().toLocaleDateString('sv-SE'), upd = { status: st, updated_at: new Date().toISOString() };
     if (st === '완료' && !x.done_date) upd.done_date = today;
+    if (st !== '완료' && x.status === '완료') upd.done_date = null;   // 잘못 누른 완료를 되돌릴 때
     upd.history = [...(Array.isArray(x.history) ? x.history : []), { t: upd.updated_at, u: seWho(), c: `상태 ${x.status || '-'} → ${st}${upd.done_date ? `, 조치일 ${today}` : ''}` }];
-    const { error } = await _sb.from('display_issues').update(upd).eq('id', id);
-    if (error) { alert('바꾸지 못했습니다: ' + error.message); asBoardRender(); return; }
+    const { data, error } = await _sb.from('display_issues').update(upd).eq('id', id).select('id');
+    if (error || !data.length) { alert('바꾸지 못했습니다: ' + (error ? error.message : '저장 권한이 없거나 로그인이 풀렸어요. 다시 로그인해 주세요.')); asBoardRender(); return; } // 권한이 없으면 오류 없이 0건으로 끝난다
     Object.assign(x, upd); if (_asb.all) { const y = _asb.all.recs.find(v => v.id === id); if (y && y !== x) Object.assign(y, upd); }
     if (_asRows[store]) await asAfterChange(store); else asBoardRender();
 }
