@@ -14842,7 +14842,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .as-lab{flex:0 0 30px;color:#94a3b8;font-size:.76rem;padding-top:1px}
 .as-txt{flex:1;white-space:pre-wrap;word-break:keep-all}
 .as-k{color:#94a3b8;margin-right:6px;font-size:.76rem}
-.as-meta{font-size:.72rem;color:#94a3b8;margin-top:8px}
+.as-meta{font-size:.72rem;color:#94a3b8;margin-top:6px}
+.as-dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:.76rem;color:#334155}
+.as-dates em{font-style:normal;color:#94a3b8;margin-right:4px}
+.as-dates i{width:14px;height:1px;background:#cbd5e1}
+.as-hist{margin-top:8px;font-size:.74rem;color:#64748b}
+.as-hist summary{cursor:pointer;color:#64748b;list-style:none}
+.as-hist summary::before{content:'▸ ';font-size:.65rem}.as-hist[open] summary::before{content:'▾ '}
+.as-hist div{padding:3px 0 0 12px}.as-hist div span{color:#94a3b8;margin-right:8px}
+.as-f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:480px){.as-f3{grid-template-columns:1fr 1fr}}
 .as-empty{text-align:center;color:#94a3b8;font-size:.84rem;padding:28px 0}
 .as-form{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
 .as-form label{display:flex;flex-direction:column;gap:5px;font-size:.76rem;color:#64748b;font-weight:600}
@@ -23125,14 +23134,18 @@ function asRender() {
     const items = list.map(x => {
         const st = x.status || (seIssueOpen(x) ? '조치 필요' : '완료');
         const problem = x.symptom, action = x.action ? asEsc(x.action) : asOldAction(x);
-        const meta = [x.done_date && '조치일 ' + x.done_date, x.created_by, !x.status && x.source].filter(Boolean).map(asEsc).join(' · ');
+        const meta = [x.created_by && '작성 ' + x.created_by, !x.status && x.source].filter(Boolean).map(asEsc).join(' · ');
+        const dates = [['접수', x.issue_date], ['점검', x.inspect_date], ['조치 예정', !x.done_date && x.plan_date], ['조치', x.done_date]].filter(([, v]) => v);
+        const H = Array.isArray(x.history) ? x.history : [];
         const mine = can && (catIsHq() || x.display_id);
         return `<div class="as-item ${seIssueOpen(x) ? 'open' : ''}">
-            <div class="as-row"><span class="as-date">${asEsc(x.issue_date || (x.created_at || '').slice(0, 10))}</span><span class="as-st s${AS_STEPS.indexOf(st)}">${asEsc(st)}</span>
+            <div class="as-row"><span class="as-date">${asEsc(x.issue_date || (x.created_at || '').slice(0, 10))} 접수</span><span class="as-st s${AS_STEPS.indexOf(st)}">${asEsc(st)}</span>
                 ${mine ? `<button class="as-link" onclick="asEdit('${x.id}')">수정</button>` : ''}</div>
             ${problem ? `<div class="as-sec"><div class="as-lab">문제</div><div class="as-txt">${asEsc(problem)}</div></div>` : ''}
             ${action ? `<div class="as-sec"><div class="as-lab">조치</div><div class="as-txt">${action}</div></div>` : ''}
+            ${dates.length ? `<div class="as-dates">${dates.map(([k, v]) => `<span><em>${k}</em>${asEsc(v)}</span>`).join('<i></i>')}</div>` : ''}
             ${meta ? `<div class="as-meta">${meta}</div>` : ''}
+            ${H.length ? `<details class="as-hist"><summary>변경 이력 ${H.length}</summary>${H.slice().reverse().map(h => `<div><span>${h.t ? new Date(h.t).toLocaleString('sv-SE').slice(0, 16) : ''}</span>${asEsc(h.u || '')} · ${asEsc(h.c || '')}</div>`).join('')}</details>` : ''}
         </div>`;
     }).join('');
     document.getElementById('asBody').innerHTML = `
@@ -23143,22 +23156,28 @@ function asRender() {
 function asFormHtml(x) {
     const st = x.status || '접수';
     return `<div class="as-form">
-        <div class="as-f2"><label>날짜<input type="date" id="asDate" value="${asEsc(x.issue_date || new Date().toLocaleDateString('sv-SE'))}"></label>
-        <label>상태<div class="as-seg">${AS_STEPS.map(k => `<button type="button" class="${k === st ? 'on' : ''}" onclick="asSeg(this)">${k}</button>`).join('')}</div></label></div>
+        <label>상태<div class="as-seg">${AS_STEPS.map(k => `<button type="button" class="${k === st ? 'on' : ''}" onclick="asSeg(this)">${k}</button>`).join('')}</div></label>
+        <div class="as-f3"><label>접수일<input type="date" id="asDate" value="${asEsc(x.issue_date || new Date().toLocaleDateString('sv-SE'))}"></label>
+        <label>점검일<input type="date" id="asInspect" value="${asEsc(x.inspect_date || '')}"></label>
+        <label>조치일<input type="date" id="asDone" value="${asEsc(x.done_date || '')}"></label></div>
         <label>문제<textarea id="asProblem" rows="2" placeholder="예: 틸팅 레버가 헛돎">${asEsc(x.symptom || '')}</textarea></label>
         <label>조치<textarea id="asAction" rows="2" placeholder="예: 컨택센터 접수, 엔지니어님 방문 후 레버 교체">${asEsc(x.action || '')}</textarea></label>
-        <label id="asDoneWrap" style="${st === '완료' ? '' : 'display:none'}">조치 완료일<input type="date" id="asDone" value="${asEsc(x.done_date || new Date().toLocaleDateString('sv-SE'))}"></label>
         <div class="as-btns">${x.id && catIsHq() ? `<button class="as-del" onclick="asDelete('${x.id}')">삭제</button>` : ''}<span style="flex:1"></span>
             <button class="as-cancel" onclick="_asCtx.edit=null;asRender()">취소</button><button class="as-save" onclick="asSave()">저장</button></div>
     </div>`;
 }
-function asSeg(b) { b.parentNode.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); document.getElementById('asDoneWrap').style.display = b.textContent === '완료' ? '' : 'none'; }
+function asSeg(b) { b.parentNode.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); const d = document.getElementById('asDone'); if (b.textContent === '완료' && !d.value) d.value = new Date().toLocaleDateString('sv-SE'); }
 function asEdit(id) { _asCtx.edit = id ? { ...(_asRows[_asCtx.row.store_id] || []).find(x => x.id === id) } : {}; asRender(); document.getElementById('asProblem')?.focus(); }
 async function asSave() {
     const { row, edit } = _asCtx, v = id => document.getElementById(id).value.trim();
     const status = document.querySelector('.as-seg .on')?.textContent || '접수';
     if (!v('asProblem')) { alert('어떤 문제였는지 적어 주세요.'); return; }
-    const rec = { issue_date: v('asDate') || null, status, symptom: v('asProblem'), action: v('asAction') || null, done_date: status === '완료' ? (v('asDone') || null) : null };
+    const rec = { issue_date: v('asDate') || null, inspect_date: v('asInspect') || null, done_date: v('asDone') || null, status, symptom: v('asProblem'), action: v('asAction') || null };
+    // 변경 이력: 무엇이 바뀌었는지 한 줄로 남김 (기록은 덮어써도 이력은 쌓임)
+    const L = { status: '상태', issue_date: '접수일', inspect_date: '점검일', done_date: '조치일', symptom: '문제', action: '조치' };
+    const ch = edit.id ? Object.keys(L).filter(k => (edit[k] || null) !== rec[k]).map(k => k === 'status' ? `상태 ${edit.status || '-'} → ${rec.status}` : ['symptom', 'action'].includes(k) ? `${L[k]} 수정` : `${L[k]} ${rec[k] || '삭제'}`) : ['기록 추가 (' + status + ')'];
+    if (edit.id && !ch.length) { _asCtx.edit = null; asRender(); return; }
+    rec.history = [...(Array.isArray(edit.history) ? edit.history : []), { t: new Date().toISOString(), u: seWho(), c: ch.join(', ') }];
     const btn = document.querySelector('.as-save'); btn.disabled = true; btn.textContent = '저장 중…';
     let r;
     if (edit.id) r = await _sb.from('display_issues').update({ ...rec, updated_at: new Date().toISOString() }).eq('id', edit.id);
