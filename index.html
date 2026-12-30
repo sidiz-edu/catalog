@@ -2439,6 +2439,8 @@
             background: #f3f5fb;
         }
         body.guest-mode .section + .section { border-top: 2px solid #f0f4ff; margin-top: 0; }
+        html.share-link #heroSection,
+        body.guest-mode #heroSection,
         body.guest-mode #promoBanner,
         body.guest-mode #products .section-label,
         body.guest-mode #products .section-title,
@@ -4227,6 +4229,8 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="page-wrapper">
 
 <!-- HERO -->
+<script>/* 고객 공유 링크(카탈로그·장바구니)로 들어오면 SE용 첫 화면을 그리기 전에 숨긴다 */
+if (['s','p','detail','st','cart'].some(k => new URLSearchParams(location.search).has(k))) document.documentElement.classList.add('share-link');</script>
 <div class="hero" id="heroSection">
     <div class="hero-inner">
         <div class="hero-top"><span class="hero-badge">SIDIZ CATALOG · SITTING EXPERT</span><span class="hero-date" id="heroDate"></span></div>
