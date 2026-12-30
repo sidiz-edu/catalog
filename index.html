@@ -14850,6 +14850,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #asViewer.on{display:flex}
 #asViewer img,#asViewer video{max-width:100%;max-height:100%;border-radius:8px}
 #asViewer .as-x{position:absolute;top:14px;right:18px;color:#fff;font-size:2rem}
+#seDispList{max-height:300px;overflow:auto;border:1px solid var(--se-border,#e5e7eb);border-radius:8px;background:#fff;margin-bottom:8px}
+#seDispList:empty{display:none}
+.sdl-h{position:sticky;top:0;background:#f8fafc;font-size:.68rem;color:#64748b;padding:5px 10px;border-bottom:1px solid #eef0f3;z-index:1}
+.sdl-r{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:none;border-bottom:1px solid #f1f5f9;background:#fff;padding:6px 10px;cursor:pointer;font-family:inherit}
+.sdl-r:hover{background:#f8fafc}
+.sdl-r.on{background:#eef2ff;box-shadow:inset 3px 0 0 #0D3BFF}
+.sdl-r i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sdl-n{flex:1;min-width:0;font-size:.76rem;color:#0f172a;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdl-n em{font-style:normal;color:#94a3b8;font-weight:500}
+.sdl-n small{display:block;font-size:.66rem;color:#94a3b8;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.sdl-r b{font-size:.62rem;font-weight:600;color:#64748b;border:1px solid #e5e7eb;border-radius:999px;padding:1px 6px;flex-shrink:0}
+.sdl-r b.open{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+.sdl-e{padding:12px;text-align:center;color:#94a3b8;font-size:.74rem}
 .as-tag{font-size:.68rem;color:#64748b;border:1px solid #e2e8f0;border-radius:999px;padding:1px 7px}
 .as-st.s1{background:#fff7ed;color:#c2410c}.as-st.s2{background:#f1f5f9;color:#475569}
 .as-link{margin-left:auto;border:none;background:none;color:#2563eb;font-size:.78rem;cursor:pointer;padding:0}
@@ -15320,9 +15333,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         <div class="sm-sec" data-k="disp"><div class="sm-t">전시품</div>
                         <div style="position:relative;margin-bottom:6px;">
-                            <input id="seFindInput" type="search" placeholder="🔍 제품 찾기 (이름·코드)" oninput="seFindRun()" onfocus="seFindRun()" autocomplete="off"
+                            <input id="seFindInput" type="search" placeholder="전시품 찾기 (이름·코드·색상)" oninput="seFindRun()" onfocus="seFindRun()" autocomplete="off"
                                 style="width:100%;box-sizing:border-box;padding:6px 9px;font-size:0.78rem;border:1px solid var(--se-border);border-radius:6px;background:#fff;color:var(--se-text);">
                             <div id="seFindList" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:35;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.15);max-height:260px;overflow-y:auto;"></div></div>
+                        <div id="seDispList" class="sdl"></div>
                         <div class="sm-edit">
                         <button id="sePickBtn" class="sm-b sm-main" onclick="sePickOpen()">＋ 전시품 놓기</button>
                         <div class="sm-row">
@@ -23310,7 +23324,8 @@ function asPendRender() {
 
 // 공간 배치도: 제품을 누르면 아래에 요약 카드
 let _lInfoItem = null;
-function seItemCardShow(d) { _lInfoItem = d; asLoad(d.store_id || _layoutStore).then(seItemCardRender); }
+function seItemCardShow(d) { _lInfoItem = d; if (_lPickVid !== d._vid) { _lPickVid = d._vid; setTimeout(() => { seDispListRender(); document.querySelector('#seDispList .sdl-r.on')?.scrollIntoView({ block: 'nearest' }); }); }
+    asLoad(d.store_id || _layoutStore).then(() => { seItemCardRender(); seDispListRender(); }); }
 function seItemCardRender() {
     const el = document.getElementById('seItemCard'); if (!el) return;
     const d = _lInfoItem; if (!d) { el.style.display = 'none'; return; }
@@ -23319,7 +23334,7 @@ function seItemCardRender() {
     const last = list[0];
     el.innerHTML = `<div class="ic-top"><div><div class="ic-name">${asEsc(name)}${(d.quantity || 1) > 1 ? ` (${d._idx + 1})` : ''}</div>
             <div class="ic-sub">${[d.color_code, d.sku, d.display_since && '진열 ' + d.display_since].filter(Boolean).map(asEsc).join(' · ')}</div></div>
-            <button class="as-x" onclick="_lInfoItem=null;seItemCardRender()" aria-label="닫기">×</button></div>
+            <button class="as-x" onclick="seDispUnpick()" aria-label="닫기">×</button></div>
         <div class="ic-as"><span class="ic-lab">A/S</span>${list.length ? `<span>${list.length}건${open ? ` · <b class="red">진행 ${open}</b>` : ' · 모두 완료'}</span>` : '<span class="ic-mute">기록 없음</span>'}
             <button class="as-link" onclick="asOpen('${d.id}','${asEsc(d.sku || '')}','${row.store_id}')">${list.length ? '내역 보기' : '기록 추가'}</button></div>
         ${(() => { const M = list.flatMap(x => x.media || []).slice(0, 4); return M.length ? `<div class="as-media sm">${M.map(m => `<div class="as-th" onclick="asView('${m.p}','${m.t}')">${m.t === 'v' ? `<video src="${asUrl(m.p)}#t=0.5" preload="metadata" muted playsinline></video><span class="as-play">▶</span>` : `<img src="${asUrl(m.p)}" loading="lazy" alt="">`}</div>`).join('')}</div>` : ''; })()}
@@ -25529,7 +25544,7 @@ function seRotateLayout() {
 }
 
 function seRenderPlaceList() {
-    sePickCount(); seCheckCount();
+    sePickCount(); seCheckCount(); seDispListRender();
     const el = document.getElementById('sePlaceList');
     if (!el) return;
     if (!_layoutStore) { el.innerHTML = '<div style="padding:12px 16px;color:var(--se-muted);font-size:0.75rem;">매장을 먼저 선택하세요.</div>'; return; }
@@ -26597,7 +26612,7 @@ async function seLayoutLoadStore() {
     se3ViewsRender(); seSmInit();
     if (seSetViewOnly._auto === undefined) { seSetViewOnly._auto = true; if (window.innerWidth < 700) seSetViewOnly(true); }
     seFitNormalize();
-    seLayoutDraw();
+    seLayoutDraw(); _lPickVid = null; asLoad(_layoutStore).then(seDispListRender);
     if (_layoutZones.length) setTimeout(() => seZoomToFit(), 50);
 }
 
@@ -27406,7 +27421,44 @@ function seSetViewOnly(on) {
 
 // ── 제품 찾기 → 위치 깜빡임 ──
 const seDispName = d => (SE_PRODUCTS.find(p => p.id === d.product_id) || {}).name || d.product_id || '';
-function seFindRun() {
+function seFindRun() { seDispListRender(); }
+// ── 전시품 목록: 항상 보이고, 누르면 선택·부각 + 정보 카드 ──
+let _lPickVid = null;
+function seDispListRender() {
+    const el = document.getElementById('seDispList'); if (!el) return;
+    if (!_layoutStore) { el.innerHTML = ''; return; }
+    const q = (document.getElementById('seFindInput')?.value || '').trim().toLowerCase();
+    const zn = d => d.pos_x == null ? '' : (seZName(_lZoneOf(d)) || '');
+    let L = _layoutDisplays.filter(d => !q || (seDispName(d) + ' ' + seEnName(seDispName(d)) + ' ' + (d.sku || '') + ' ' + (d.color_code || '') + ' ' + zn(d)).toLowerCase().includes(q));
+    const acc = d => /ACCESSORY/i.test(d.product_id || '') ? 1 : 0;
+    L.sort((a, b) => acc(a) - acc(b) || zn(a).localeCompare(zn(b), 'ko') || seDispName(a).localeCompare(seDispName(b)) || (a._idx || 0) - (b._idx || 0));
+    const rows = L.map(d => {
+        const z = d.pos_x == null ? null : _lZoneOf(d), as = asFor({ ...d, store_id: d.store_id || _layoutStore }), open = as.some(seIssueOpen);
+        return `<button class="sdl-r ${_lPickVid === d._vid ? 'on' : ''}" onclick="seDispPick('${d._vid}')">
+            <i style="background:${z ? (z.color || '#94a3b8') : '#f59e0b'}"></i>
+            <span class="sdl-n">${seH(seEnName(seDispName(d)) || seDispName(d))}${(d.quantity || 1) > 1 ? ` <em>${d._idx + 1}</em>` : ''}
+                <small>${seH([d.color_code, z ? seZName(z) : '아직 안 놓음'].filter(Boolean).join(' · '))}</small></span>
+            ${as.length ? `<b class="${open ? 'open' : ''}">A/S ${as.length}</b>` : ''}</button>`;
+    }).join('');
+    el.innerHTML = `<div class="sdl-h">${q ? `찾은 전시품 ${L.length}` : `전시품 ${L.length}`}</div>${rows || '<div class="sdl-e">찾는 전시품이 없어요</div>'}`;
+}
+function seDispPick(vid) {
+    const d = _layoutDisplays.find(x => x._vid === vid); if (!d) return;
+    _lPickVid = vid; seItemCardShow(d);
+    if (d.pos_x == null) { seLayoutToast('아직 배치도에 놓지 않은 제품이에요. ＋ 전시품 놓기에서 놓아 주세요'); seDispListRender(); return; }
+    if (_l3D && _se3 && _se3.ready) { se3Flash(d); se3Mark(d); } else seFindGo(vid);
+    seDispListRender();
+}
+function seDispUnpick() { _lPickVid = null; _lInfoItem = null; seItemCardRender(); se3Mark(null); if (!_l3D) { _lPlaceSelected = null; seLayoutDraw(); } seDispListRender(); }
+function se3Mark(d) { // 선택한 전시품 바닥에 남는 파란 고리
+    if (!_se3 || !_se3.ready) return; const T = _se3.THREE, S = _se3.S;
+    if (_se3.mark) { S.remove(_se3.mark); _se3.mark.geometry.dispose(); _se3.mark = null; }
+    if (d) { let g = null; _se3.root.traverse(o => { if (!g && o.userData && o.userData.d === d) g = o; });
+        if (g) { const p = g.getWorldPosition(new T.Vector3()), m = new T.Mesh(new T.RingGeometry(0.34, 0.44, 48), new T.MeshBasicMaterial({ color: 0x0D3BFF, transparent: true, opacity: .9, side: T.DoubleSide, depthTest: false }));
+            m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.035, p.z); m.renderOrder = 98; S.add(m); _se3.mark = m; } }
+    se3Draw();
+}
+function seFindRunOld() {
     const inp = document.getElementById('seFindInput'), L = document.getElementById('seFindList'); if (!inp || !L) return;
     const q = inp.value.trim().toLowerCase(); if (!q) { L.style.display = 'none'; return; }
     const res = _layoutDisplays.filter(d => (seDispName(d) + ' ' + seEnName(seDispName(d)) + ' ' + (d.sku || '') + ' ' + (d.color_code || '')).toLowerCase().includes(q)).slice(0, 40);
