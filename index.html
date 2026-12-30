@@ -14817,6 +14817,60 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 </style>
 
 <button id="seMgmtBtn" onclick="openSELogin()">SE Management</button>
+<style id="asCss">
+#asModal{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);padding:16px}
+#asModal.on{display:flex}
+.as-box{background:#fff;border-radius:14px;width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(15,23,42,.25);font-family:'Pretendard Variable',Pretendard,sans-serif;color:#0f172a}
+#asHead{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 22px 14px;border-bottom:1px solid #eef0f3}
+.as-title{font-size:1.05rem;font-weight:700}
+.as-sub{font-size:.8rem;color:#64748b;margin-top:3px}
+.as-x{border:none;background:none;font-size:1.5rem;line-height:1;color:#94a3b8;cursor:pointer;padding:0 2px}
+.as-x:hover{color:#0f172a}
+#asBody{padding:14px 22px 22px;overflow:auto}
+.as-sum{display:flex;align-items:center;gap:16px;font-size:.82rem;color:#64748b;margin-bottom:12px}
+.as-sum b{color:#0f172a;margin-left:3px}
+.red{color:#dc2626!important}
+.as-add{margin-left:auto;border:none;background:#0f172a;color:#fff;border-radius:8px;padding:7px 14px;font-size:.8rem;font-weight:600;cursor:pointer}
+.as-item{border:1px solid #e5e7eb;border-radius:10px;padding:13px 15px;margin-bottom:9px}
+.as-item.open{border-left:3px solid #dc2626}
+.as-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.as-date{font-size:.8rem;font-weight:600;color:#334155}
+.as-st{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:999px;background:#fef2f2;color:#b91c1c}
+.as-st.s1{background:#fff7ed;color:#c2410c}.as-st.s2{background:#f1f5f9;color:#475569}
+.as-link{margin-left:auto;border:none;background:none;color:#2563eb;font-size:.78rem;cursor:pointer;padding:0}
+.as-sec{display:flex;gap:12px;font-size:.84rem;line-height:1.55;margin-top:4px}
+.as-lab{flex:0 0 30px;color:#94a3b8;font-size:.76rem;padding-top:1px}
+.as-txt{flex:1;white-space:pre-wrap;word-break:keep-all}
+.as-k{color:#94a3b8;margin-right:6px;font-size:.76rem}
+.as-meta{font-size:.72rem;color:#94a3b8;margin-top:8px}
+.as-empty{text-align:center;color:#94a3b8;font-size:.84rem;padding:28px 0}
+.as-form{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+.as-form label{display:flex;flex-direction:column;gap:5px;font-size:.76rem;color:#64748b;font-weight:600}
+.as-form input,.as-form textarea{font:inherit;font-size:.86rem;font-weight:400;color:#0f172a;border:1px solid #d7dce3;border-radius:8px;padding:8px 10px;background:#fff;resize:vertical}
+.as-form input:focus,.as-form textarea:focus{outline:none;border-color:#0f172a}
+.as-f2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.as-seg{display:flex;border:1px solid #d7dce3;border-radius:8px;overflow:hidden;background:#fff}
+.as-seg button{flex:1;border:none;background:none;padding:8px 0;font:inherit;font-size:.8rem;color:#64748b;cursor:pointer}
+.as-seg button+button{border-left:1px solid #e5e7eb}
+.as-seg button.on{background:#0f172a;color:#fff;font-weight:600}
+.as-btns{display:flex;gap:8px;align-items:center}
+.as-btns button{border-radius:8px;padding:7px 14px;font-size:.8rem;cursor:pointer;font-weight:600}
+.as-save{border:none;background:#0f172a;color:#fff}.as-save:disabled{opacity:.6}
+.as-cancel{border:1px solid #d7dce3;background:#fff;color:#334155}
+.as-del{border:none;background:none;color:#dc2626;padding-left:0!important}
+.as-chip{border:1px solid #e5e7eb;background:#fff;color:#475569;border-radius:999px;padding:2px 9px;font-size:.7rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}
+.as-chip.open{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+#seItemCard{position:absolute;left:12px;right:12px;bottom:12px;z-index:25;max-width:380px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.15);padding:13px 15px;font-family:'Pretendard Variable',Pretendard,sans-serif;color:#0f172a}
+.ic-top{display:flex;justify-content:space-between;gap:10px}
+.ic-name{font-weight:700;font-size:.92rem}
+.ic-sub{font-size:.74rem;color:#64748b;margin-top:2px}
+.ic-as{display:flex;align-items:center;gap:8px;font-size:.8rem;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9}
+.ic-lab{color:#94a3b8;font-size:.74rem;width:28px}
+.ic-mute{color:#94a3b8}
+.ic-last{display:flex;gap:8px;align-items:center;font-size:.78rem;color:#334155;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<div id="asModal" onclick="if(event.target===this)asClose()"><div class="as-box"><div id="asHead"></div><div id="asBody"></div></div></div>
+
 <!-- ══ 휴대폰 하단 탭 바 ══ -->
 <nav id="mTabBar">
     <button class="on" data-t="home" onclick="mTab('home')"><span>🏠</span>홈</button>
@@ -15283,6 +15337,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div id="seLayoutCanvasWrap" style="flex:1; position:relative; background:#f0f2ff; border:1px solid rgba(13,59,255,0.12); border-radius:4px; overflow:hidden;">
                     <canvas id="seLayoutCanvas" style="display:block; width:100%; height:100%;"></canvas>
                     <div id="seZoneTabs"></div>
+                    <div id="seItemCard" style="display:none;"></div>
                 </div>
                 <div id="seChipTooltip" style="display:none;position:fixed;background:#1e293b;color:#f1f5f9;border-radius:8px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,0.35);pointer-events:none;z-index:9999;min-width:160px;max-width:220px;font-family:'Outfit',sans-serif;font-size:13px;line-height:1.4;"></div>
                 <!-- 사이드 패널 (모드별로 내용 전환) -->
@@ -19465,7 +19520,7 @@ async function seRenderList(storeId) {
             const sku = (x.item_code + (x.color_code ? '-' + x.color_code : '')).toUpperCase();
             (seTransferDocs[sku] = seTransferDocs[sku] || []).push(x);
         });
-        seIssues = {};
+        seIssues = {}; _asRows[storeId] = issuesRes.data || [];
         (issuesRes.data || []).forEach(x => {
             const k = (x.sku || '').toUpperCase();
             (seIssues[k] = seIssues[k] || []).push(x);
@@ -19589,7 +19644,7 @@ function seRenderTable(storeId) {
                         : row.purpose === '창고' ? 'store' : row.purpose === '판매' ? 'selling' : 'display';
     const kc = { display: 0, selling: 0, sold: 0, store: 0, disposed: 0, research: 0, gift: 0, lost: 0 };
     const demoCount = seDisplayData.filter(r => !r.sold && isDemo(r)).length;
-    const hasOpenIssue = row => (seIssues[(row.sku || '').toUpperCase()] || []).some(seIssueOpen);
+    const hasOpenIssue = row => asFor(row).some(seIssueOpen);
     const asCount  = seDisplayData.filter(hasOpenIssue).length;
     const recCount = seDisplayData.filter(seNeedsRecovery).length;
     seDisplayData.forEach(r => kc[kindOf(r)]++);
@@ -19930,7 +19985,7 @@ function seRenderTable(storeId) {
             ${imgCell}
             <td>${row.display_since || '-'}</td>
             <td style="font-size:0.78rem;color:var(--se-text);">${row.zone_id ? (seStoreZones.find(z=>z.id===row.zone_id)?.zone_name||'-') : (row.location||'-')}</td>
-            <td style="color:#94a3b8;min-width:160px;">${[seIssueChip(row.sku),
+            <td style="color:#94a3b8;min-width:160px;">${[seIssueChip(row),
                  row.exit_note ? `<span style="color:#7c2d12;">${row.exit_note}</span>` : '',
                  row.sold ? '' : seSendChip(row),
                  seMemoNoSend(row.memo)].filter(Boolean).join('<br>') || '-'}</td>
@@ -23021,40 +23076,123 @@ function seRecoveryCell(row) {
     </div>`;
 }
 
-// 품질·A/S 기록 — 조치가 남았는지로 색을 가른다
-const seIssueOpen = x => !x.as_status || /필요|신청/.test(x.as_status);
-function seIssueChip(sku) {
-    const list = seIssues[(sku || '').toUpperCase()];
-    if (!list || !list.length) return '';
-    const open = list.filter(seIssueOpen).length;
-    const bg = open ? '#fef2f2' : '#f0fdf4', fg = open ? '#b91c1c' : '#15803d', br = open ? '#fecaca' : '#bbf7d0';
-    const tip = list.map(x => [x.symptom, x.inspection, x.tech_note, x.as_status, x.plan_date, x.done_date]
-                              .filter(Boolean).join(' · ')).join(String.fromCharCode(10)).replace(/"/g, '&quot;');
-    return `<button onclick="seShowIssues('${sku}')" title="${tip}"
-        style="border:1px solid ${br};background:${bg};color:${fg};border-radius:5px;padding:1px 7px;
-               font-size:0.7rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;"
-        >${open ? '⚠' : '✔'} A/S ${list.length}</button>`;
+// ── 전시품 A/S 내역 (display_issues) ──
+// 예전 기록(시트에서 옮긴 것)은 매장+품번으로, 새 기록은 전시품(display_id)으로 묶는다
+const AS_STEPS = ['접수', '조치 중', '완료'];
+const _asRows = {};
+const asEsc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const seIssueOpen = x => x.status ? x.status !== '완료' : (!x.done_date && (!x.as_status || /필요|신청/.test(x.as_status)));
+async function asLoad(storeId, force) {
+    if (!storeId) return [];
+    if (!_asRows[storeId] || force) {
+        const { data } = await _sb.from('display_issues').select('*').eq('store_id', storeId);
+        _asRows[storeId] = data || [];
+    }
+    return _asRows[storeId];
 }
-function seShowIssues(sku) {
-    const list = seIssues[(sku || '').toUpperCase()] || [];
-    const body = document.getElementById('seReqLookupBody');
-    document.getElementById('seReqLookupKind').textContent = '품질 · A/S 기록';
-    document.getElementById('seReqLookupSku').textContent = sku;
-    seReqLookupWide(false);
-    _seReqLookupCtx = null;
-    body.innerHTML = list.map(x => {
-        const rows = [['전시품 특이사항', x.symptom], ['품질팀 점검사항', x.inspection],
-                      ['기술팀 점검사항', x.tech_note], ['A/S 접수', x.as_status],
-                      ['조치 일정', x.plan_date], ['조치 완료', x.done_date], ['위치', [x.zone, x.pos].filter(Boolean).join(' ')]]
-            .filter(([, v]) => v)
-            .map(([k, v]) => `<div style="display:flex;gap:8px;margin-top:3px;"><span style="color:#64748b;min-width:92px;flex-shrink:0;">${k}</span><span style="color:#e2e8f0;">${v}</span></div>`).join('');
-        return `<div style="border:1px solid ${seIssueOpen(x) ? '#7f1d1d' : '#334155'};border-radius:10px;padding:12px 14px;margin-bottom:8px;background:#0f172a;font-size:0.78rem;">
-            <div style="font-weight:700;color:${seIssueOpen(x) ? '#fca5a5' : '#86efac'};margin-bottom:5px;">${seIssueOpen(x) ? '⚠ 조치 남음' : '✔ 조치 완료'}</div>
-            ${rows}
-            <div style="font-size:0.68rem;color:#475569;margin-top:7px;">${x.source || ''}</div>
+function asFor(row) {
+    const L = _asRows[row.store_id] || [], sku = (row.sku || '').toUpperCase();
+    return L.filter(x => x.display_id ? x.display_id === row.id : sku && (x.sku || '').toUpperCase() === sku)
+        .sort((a, b) => String(b.issue_date || b.created_at || '').localeCompare(String(a.issue_date || a.created_at || '')));
+}
+function seIssueChip(row) {
+    if (typeof row === 'string') row = { sku: row, store_id: seCurrentStore };
+    const list = asFor(row); if (!list.length) return '';
+    const open = list.filter(seIssueOpen).length;
+    return `<button class="as-chip ${open ? 'open' : ''}" onclick="event.stopPropagation();asOpen('${row.id || ''}','${asEsc(row.sku || '')}','${row.store_id || ''}')">A/S ${list.length}${open ? ` · 진행 ${open}` : ''}</button>`;
+}
+const asRowOf = (id, sku, store) => (id && (seDisplayData.find(d => d.id === id) || _layoutDisplays.find(d => d.id === id))) || { id, sku, store_id: store };
+let _asCtx = null;
+async function asOpen(id, sku, store) {
+    const row = asRowOf(id, sku, store); _asCtx = { row, edit: null };
+    await asLoad(row.store_id); asRender();
+    document.getElementById('asModal').classList.add('on');
+}
+function asClose() { document.getElementById('asModal').classList.remove('on'); _asCtx = null; }
+function asOldAction(x) {
+    return [['품질팀 점검', x.inspection], ['기술팀 점검', x.tech_note], ['A/S 접수', x.as_status], ['조치 일정', x.plan_date]]
+        .filter(([, v]) => v).map(([k, v]) => `<div><span class="as-k">${k}</span>${asEsc(v)}</div>`).join('');
+}
+function asRender() {
+    const { row, edit } = _asCtx, list = asFor(row);
+    const name = row.product_id ? ((SE_PRODUCTS.find(p => p.id === row.product_id) || {}).name || row.product_id) : (row.sku || '전시품');
+    const can = !!_catUser && !CAT_VIEWERS.includes(_catUser.id);
+    const open = list.filter(seIssueOpen).length;
+    document.getElementById('asHead').innerHTML = `<div><div class="as-title">A/S 내역</div>
+        <div class="as-sub">${asEsc(name)}${row.color_code ? ' · ' + asEsc(row.color_code) : ''}${row.store_id ? ' · ' + asEsc(seStoreNameOf ? seStoreNameOf(row.store_id) : row.store_id) : ''}</div></div>
+        <button class="as-x" onclick="asClose()" aria-label="닫기">×</button>`;
+    const form = edit ? asFormHtml(edit) : '';
+    const items = list.map(x => {
+        const st = x.status || (seIssueOpen(x) ? '조치 필요' : '완료');
+        const problem = x.symptom, action = x.action ? asEsc(x.action) : asOldAction(x);
+        const meta = [x.done_date && '조치일 ' + x.done_date, x.created_by, !x.status && x.source].filter(Boolean).map(asEsc).join(' · ');
+        const mine = can && (catIsHq() || x.display_id);
+        return `<div class="as-item ${seIssueOpen(x) ? 'open' : ''}">
+            <div class="as-row"><span class="as-date">${asEsc(x.issue_date || (x.created_at || '').slice(0, 10))}</span><span class="as-st s${AS_STEPS.indexOf(st)}">${asEsc(st)}</span>
+                ${mine ? `<button class="as-link" onclick="asEdit('${x.id}')">수정</button>` : ''}</div>
+            ${problem ? `<div class="as-sec"><div class="as-lab">문제</div><div class="as-txt">${asEsc(problem)}</div></div>` : ''}
+            ${action ? `<div class="as-sec"><div class="as-lab">조치</div><div class="as-txt">${action}</div></div>` : ''}
+            ${meta ? `<div class="as-meta">${meta}</div>` : ''}
         </div>`;
     }).join('');
-    document.getElementById('seReqLookupModal').style.display = 'flex';
+    document.getElementById('asBody').innerHTML = `
+        <div class="as-sum"><span>전체 <b>${list.length}</b></span><span>진행 중 <b class="${open ? 'red' : ''}">${open}</b></span>
+            ${can && !edit ? `<button class="as-add" onclick="asEdit()">기록 추가</button>` : ''}</div>
+        ${form}${items || (edit ? '' : '<div class="as-empty">아직 A/S 기록이 없습니다.</div>')}`;
+}
+function asFormHtml(x) {
+    const st = x.status || '접수';
+    return `<div class="as-form">
+        <div class="as-f2"><label>날짜<input type="date" id="asDate" value="${asEsc(x.issue_date || new Date().toLocaleDateString('sv-SE'))}"></label>
+        <label>상태<div class="as-seg">${AS_STEPS.map(k => `<button type="button" class="${k === st ? 'on' : ''}" onclick="asSeg(this)">${k}</button>`).join('')}</div></label></div>
+        <label>문제<textarea id="asProblem" rows="2" placeholder="예: 틸팅 레버가 헛돎">${asEsc(x.symptom || '')}</textarea></label>
+        <label>조치<textarea id="asAction" rows="2" placeholder="예: 컨택센터 접수, 엔지니어님 방문 후 레버 교체">${asEsc(x.action || '')}</textarea></label>
+        <label id="asDoneWrap" style="${st === '완료' ? '' : 'display:none'}">조치 완료일<input type="date" id="asDone" value="${asEsc(x.done_date || new Date().toLocaleDateString('sv-SE'))}"></label>
+        <div class="as-btns">${x.id && catIsHq() ? `<button class="as-del" onclick="asDelete('${x.id}')">삭제</button>` : ''}<span style="flex:1"></span>
+            <button class="as-cancel" onclick="_asCtx.edit=null;asRender()">취소</button><button class="as-save" onclick="asSave()">저장</button></div>
+    </div>`;
+}
+function asSeg(b) { b.parentNode.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); document.getElementById('asDoneWrap').style.display = b.textContent === '완료' ? '' : 'none'; }
+function asEdit(id) { _asCtx.edit = id ? { ...(_asRows[_asCtx.row.store_id] || []).find(x => x.id === id) } : {}; asRender(); document.getElementById('asProblem')?.focus(); }
+async function asSave() {
+    const { row, edit } = _asCtx, v = id => document.getElementById(id).value.trim();
+    const status = document.querySelector('.as-seg .on')?.textContent || '접수';
+    if (!v('asProblem')) { alert('어떤 문제였는지 적어 주세요.'); return; }
+    const rec = { issue_date: v('asDate') || null, status, symptom: v('asProblem'), action: v('asAction') || null, done_date: status === '완료' ? (v('asDone') || null) : null };
+    const btn = document.querySelector('.as-save'); btn.disabled = true; btn.textContent = '저장 중…';
+    let r;
+    if (edit.id) r = await _sb.from('display_issues').update({ ...rec, updated_at: new Date().toISOString() }).eq('id', edit.id);
+    else r = await _sb.from('display_issues').insert({ ...rec, store_id: row.store_id, sku: row.sku || null, display_id: row.id && String(row.id).length > 30 ? row.id : null, created_by: seWho() });
+    if (r.error) { btn.disabled = false; btn.textContent = '저장'; alert('저장하지 못했습니다: ' + r.error.message); return; }
+    _asCtx.edit = null; await asAfterChange(row.store_id);
+}
+async function asDelete(id) {
+    if (!confirm('이 A/S 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
+    const { error } = await _sb.from('display_issues').delete().eq('id', id);
+    if (error) { alert('삭제하지 못했습니다: ' + error.message); return; }
+    _asCtx.edit = null; await asAfterChange(_asCtx.row.store_id);
+}
+async function asAfterChange(storeId) {
+    await asLoad(storeId, true); asRender();
+    if (storeId === seCurrentStore) { seIssues = {}; _asRows[storeId].forEach(x => { const k = (x.sku || '').toUpperCase(); (seIssues[k] = seIssues[k] || []).push(x); }); seRenderTable(storeId); }
+    if (storeId === _layoutStore) { seItemCardRender(); seLayoutDraw(); }
+}
+// 공간 배치도: 제품을 누르면 아래에 요약 카드
+let _lInfoItem = null;
+function seItemCardShow(d) { _lInfoItem = d; asLoad(d.store_id || _layoutStore).then(seItemCardRender); }
+function seItemCardRender() {
+    const el = document.getElementById('seItemCard'); if (!el) return;
+    const d = _lInfoItem; if (!d) { el.style.display = 'none'; return; }
+    const row = { ...d, store_id: d.store_id || _layoutStore }, list = asFor(row), open = list.filter(seIssueOpen).length;
+    const name = (SE_PRODUCTS.find(p => p.id === d.product_id) || {}).name || d.product_id || '';
+    const last = list[0];
+    el.innerHTML = `<div class="ic-top"><div><div class="ic-name">${asEsc(name)}${(d.quantity || 1) > 1 ? ` (${d._idx + 1})` : ''}</div>
+            <div class="ic-sub">${[d.color_code, d.sku, d.display_since && '진열 ' + d.display_since].filter(Boolean).map(asEsc).join(' · ')}</div></div>
+            <button class="as-x" onclick="_lInfoItem=null;seItemCardRender()" aria-label="닫기">×</button></div>
+        <div class="ic-as"><span class="ic-lab">A/S</span>${list.length ? `<span>${list.length}건${open ? ` · <b class="red">진행 ${open}</b>` : ' · 모두 완료'}</span>` : '<span class="ic-mute">기록 없음</span>'}
+            <button class="as-link" onclick="asOpen('${d.id}','${asEsc(d.sku || '')}','${row.store_id}')">${list.length ? '내역 보기' : '기록 추가'}</button></div>
+        ${last ? `<div class="ic-last"><span class="as-st s${AS_STEPS.indexOf(last.status || (seIssueOpen(last) ? '' : '완료'))}">${asEsc(last.status || (seIssueOpen(last) ? '조치 필요' : '완료'))}</span>${asEsc(last.symptom || last.as_status || '')}</div>` : ''}`;
+    el.style.display = 'block';
 }
 
 // 그 SKU의 출고 문서가 한 건으로 특정될 때만 연결값을 준다.
@@ -24657,7 +24795,7 @@ function se3Hint() {
 }
 function se3Menu(g, x, y) {
     let M = document.getElementById('se3Menu'); if (M) M.remove(); if (!g) return;
-    const d = g.userData.d, a = seAutoColor(d), pid = d.product_id;
+    const d = g.userData.d, a = seAutoColor(d), pid = d.product_id; seItemCardShow(d);
     const own = seColList(pid).filter(e => e.hex).map(e => [e.name, e.hex]);
     const pal = own.length ? own : SE3_PAL, cur = d.col || a.c, curF = d.frm || a.f;
     const nm = seEnName((SE_PRODUCTS.find(p => p.id === pid) || { name: pid }).name || '');
@@ -25157,7 +25295,7 @@ function seLayoutMouseUp(e) {
     }
     if (_lPlaceDrag) {
         const d = _lPlaceDrag.display;
-        if (_lPlaceDrag.pend) { _lPlaceDrag = null; seLayoutDraw(); seRenderPlaceList(); return; } // 그냥 누름 → 선택만
+        if (_lPlaceDrag.pend) { _lPlaceDrag = null; seItemCardShow(d); seLayoutDraw(); seRenderPlaceList(); return; } // 그냥 누름 → 선택 + 정보 카드
         seSaveVirtualItemPos(d);
         _lPlaceDrag = null; _lPlaceSelected = null;
         _lCanvas.style.cursor = 'crosshair';
@@ -26243,7 +26381,7 @@ async function seLayoutLoadStore() {
     Object.keys(_seSaveQ).forEach(k => delete _seSaveQ[k]); _lMetaDirty = false; _lZoneSnap = null; if (_lWallMode) seWallMode(false); _lMulti.clear(); _lClip = _lClip; _undoStack.length = 0;
     if (!_lWho) _sb.auth.getUser().then(r => { _lWho = ((r.data && r.data.user && r.data.user.email) || '').split('@')[0]; });
     seSaveState('✓ 저장됨');
-    _layoutStore = storeId; _layoutZones = []; _lSelected = null; _layoutDirty = false; seSpaceCheck();
+    _layoutStore = storeId; _layoutZones = []; _lSelected = null; _layoutDirty = false; seSpaceCheck(); _lInfoItem = null; seItemCardRender(); asLoad(storeId, true);
     _layoutDisplays = []; _lPanX = 0; _lPanY = 0; _lScale = 1;
     seRenderAssignPanel(null);
 
