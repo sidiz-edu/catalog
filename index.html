@@ -181,6 +181,15 @@
         .hero-tool.main { background:#fff; color:#0D3BFF; border-color:#fff; }
         .hero-news { display:flex; flex-direction:column; gap:8px; max-width:720px; margin-top:16px; }
         .hero-news:empty { display:none; }
+        #heroNote { position:fixed; inset:0; z-index:4000; display:none; align-items:center; justify-content:center; background:rgba(15,23,42,.55); padding:16px; }
+        #heroNote.on { display:flex; }
+        #heroNote .hn-box { background:#fff; color:#0f172a; border-radius:16px; width:min(520px,100%); max-height:86vh; max-height:86dvh; display:flex; flex-direction:column; padding:20px; box-sizing:border-box; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+        #heroNote .hn-top { display:flex; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid #e5e7eb; }
+        #heroNote .hn-top b { display:block; font-size:1.05rem; } #heroNote .hn-top span { font-size:.8rem; color:#64748b; }
+        #heroNote .hn-x { border:none; background:none; font-size:1.5rem; line-height:1; color:#64748b; cursor:pointer; align-self:flex-start; }
+        #heroNote .hn-body { flex:1; min-height:0; overflow-y:auto; padding:14px 0; font-size:.9rem; line-height:1.65; word-break:keep-all; }
+        #heroNote .hn-body .h { font-weight:700; color:#0D3BFF; } #heroNote .hn-body .sp { height:12px; }
+        #heroNote .hn-go { border:none; background:#0D3BFF; color:#fff; border-radius:10px; padding:13px; font-size:.95rem; font-weight:700; cursor:pointer; font-family:inherit; }
         .hero-news-row { display:flex; align-items:center; gap:10px; background:#fff; color:#0f172a; border-radius:12px; padding:10px 14px; font-size:.9rem; cursor:pointer; border:none; text-align:left; font-family:inherit; width:100%; }
         .hero-news-row b { flex-shrink:0; font-size:.75rem; padding:3px 8px; border-radius:999px; background:#e8edff; color:#0D3BFF; }
         .hero-news-row .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -11281,13 +11290,68 @@ function toggleNavDropdown(toggleEl) {
 
 // ── 첫 화면 상단: SE 도구 버튼 + 오늘의 소식 ──
 // 공지는 여기에 추가 (until 지나면 자동으로 숨김)
+// note가 있으면 누를 때 내용 창이 먼저 뜨고, 창 안의 버튼(go 또는 url)으로 이어진다
 const HERO_NEWS = [
-    { until: '2026-12-31', tag: '공지', text: '공간 배치도 12월 31일까지 완료 댓글 부탁드려요', go: 'zone' }
+    { until: '2026-12-31', tag: '공지', text: '공간 배치도 12월 31일까지 완료 댓글 부탁드려요', go: 'zone' },
+    { until: '2027-01-03', tag: '공지', text: '매장 전시품 A/S 현황 정리 (1월 3일까지)', go: 'as', goText: 'A/S 현황 열기', from: '옴니채널성장팀 · 1월 3일까지',
+      note: `모바일 카탈로그에서 우리 매장 전시품의 A/S 현황을 한눈에 볼 수 있게 됐습니다. 이미 조치가 끝났는데 '접수'로 남아 있는 건이 많습니다. 매장에서 직접 확인하고 정리 부탁드립니다.
+
+■ 해 주실 일
+1. 본인 매장의 A/S 현황을 확인합니다.
+2. 조치가 끝난 건은 '완료'로 바꿉니다.
+3. 아직 안 끝난 건은 그대로 두고 컨택센터에 A/S 신청을 진행합니다.
+
+■ 방법
+1. 모바일 카탈로그에 매장 아이디로 로그인합니다.
+2. 아래 메뉴에서 [전시품]을 누릅니다.
+3. 위쪽에서 본인 매장을 누르고 [A/S 현황]을 누릅니다.
+4. 어떤 문제이고 어떤 조치가 필요한지 확인합니다.
+5. 조치가 끝났다면 왼쪽 상태를 [완료]로 바꿉니다. 바로 저장됩니다.
+
+■ 공간에서도 볼 수 있습니다
+1. 아래 메뉴에서 [공간]을 누르고 [입체]를 선택합니다.
+2. 주황색 원이 보이는 의자가 A/S가 필요한 제품입니다.
+3. 의자를 누르고 [내역 보기]를 누르면 자세한 내용이 나옵니다.
+4. 조치가 끝났다면 [수정] → [완료] → [저장]을 누릅니다. 남은 A/S가 없으면 주황색 원도 사라집니다.
+
+■ 참고해 주세요
+- 잘못 눌렀다면 [이번 달 완료]에서 다시 '접수'로 바꾸면 됩니다.
+- '같은 모델 공통', '같은 색상 공통' 표시가 있는 건은 해당 제품이 모두 조치된 뒤에 완료로 바꿔 주세요.
+- A/S가 필요 없는 전시품에도 표시된다면 [내역 보기]에서 [이 전시품은 해당 없음]을 눌러 주세요.
+- 다른 매장 기록은 바꾸지 않도록 매장 이름을 한 번 더 확인해 주세요.
+
+마친 매장은 공지 글에 완료 댓글을 남겨 주세요.` },
+    { until: '2027-01-05', tag: '설문', text: 'B2B 영업 지원 설문 (1월 5일까지)', url: 'https://docs.google.com/forms/d/e/1FAIpQLSe4e5cLESwv3gYswW5ZXcXGotHnMaxvs270xCMVKbxPLCyXxw/viewform', goText: '설문 참여하기', from: '옴니채널성장팀 · 1월 5일(화)까지',
+      note: `B2B 영업에 실제로 도움이 되는 지원을 준비하고 있습니다. 고객이 시디즈를 알게 되는 순간부터 구매까지, 단계별로 현장의 이야기를 듣고자 합니다.
+
+이번 설문을 통해 본사가 바로 개선할 수 있는 부분을 확인하고자 합니다. 정확한 숫자가 아니어도 괜찮으니 우리 매장을 기준으로 편하게 답해 주세요.
+
+■ 기한
+1월 5일(화)까지. 가급적 월요일까지 해 주시면 더욱 좋겠습니다.
+
+■ 참여 대상
+- P.P.님과 실장님: 필수
+- SE: B2B 응대를 하시는 분은 전부` }
 ];
+function heroNoteOpen(n) {
+    let m = document.getElementById('heroNote');
+    if (!m) { m = document.createElement('div'); m.id = 'heroNote'; m.onclick = e => { if (e.target === m) heroNoteClose(); }; document.body.appendChild(m);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') heroNoteClose(); }); }
+    m.innerHTML = '<div class="hn-box" role="dialog" aria-modal="true"><div class="hn-top"><div><b></b><span></span></div><button class="hn-x" aria-label="닫기">×</button></div><div class="hn-body"></div><button class="hn-go"></button></div>';
+    m.querySelector('b').textContent = n.text; m.querySelector('.hn-top span').textContent = n.from || '';
+    const body = m.querySelector('.hn-body');
+    n.note.split('\n').forEach(t => { const d = document.createElement('div'); d.textContent = t.replace(/^■ /, ''); d.className = t.startsWith('■') ? 'h' : t ? '' : 'sp'; body.appendChild(d); });
+    m.querySelector('.hn-x').onclick = heroNoteClose;
+    const g = m.querySelector('.hn-go'); g.textContent = n.goText;
+    g.onclick = () => { heroNoteClose(); n.url ? window.open(n.url, '_blank', 'noopener') : heroGo(n.go); };
+    m.classList.add('on');
+}
+function heroNoteClose() { document.getElementById('heroNote')?.classList.remove('on'); }
 function heroGo(k) {
     if (k === 'find') { const i = document.getElementById('heroSearchInput'); if (i) { i.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => i.focus({ preventScroll: true }), 450); } }
     else if (k === 'sale') navigate('displaySale', document.querySelector('.header-nav a[onclick*="displaySale"]'));
     else if (k === 'zone') catRequireLogin(() => { openSEPanel(); setTimeout(() => { try { seSwitchTab('zone'); } catch (e) {} }, 300); });
+    else if (k === 'as') catRequireLogin(() => { openSEPanel(); setTimeout(() => { try { if (_catUser.store && !seDocStores().length) seSetScoped(_catUser.store); seSwitchTab('store'); asBoardToggle(true); } catch (e) {} }, 300); });
     else if (k === 'guide') _openSEPw();
     else if (k === 'promo') { const b = document.getElementById('promoBanner'); if (b) { if (!b.classList.contains('open')) togglePromoBanner(); b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 }
@@ -11309,10 +11373,10 @@ function heroNewsRender() {
     const pc = [...document.querySelectorAll('.promo-card[data-promo-end]')].find(c => c.dataset.promoEnd >= today);
     const pn = pc && pc.querySelector('.promo-card-name');
     if (pn) rows.push({ tag: '행사', text: pn.textContent.trim(), go: 'promo', btn: '자세히' });
-    HERO_NEWS.filter(n => n.until >= today).forEach(n => rows.push({ ...n, btn: '바로가기' }));
+    HERO_NEWS.filter(n => n.until >= today).forEach(n => rows.push({ ...n, btn: n.note ? '자세히' : '바로가기' }));
     box.innerHTML = '';
     rows.forEach(r => {
-        const b = document.createElement('button'); b.className = 'hero-news-row'; b.onclick = () => heroGo(r.go);
+        const b = document.createElement('button'); b.className = 'hero-news-row'; b.onclick = () => r.note ? heroNoteOpen(r) : heroGo(r.go);
         b.innerHTML = '<b></b><span class="t"></span><span class="go"></span>';
         b.children[0].textContent = r.tag; b.children[1].textContent = r.text; b.children[2].textContent = r.btn + ' ›';
         box.appendChild(b);
@@ -15034,6 +15098,10 @@ body.se-asb #seStoreContent,body.se-asb #seStorePlaceholder,body.se-asb #seKindB
 .as-hist div{padding:3px 0 0 12px}.as-hist div span{color:#94a3b8;margin-right:8px}
 .as-f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 @media(max-width:480px){.as-f3{grid-template-columns:1fr 1fr}}
+.as-na{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fafc;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:.76rem;color:#475569}
+.as-na button{margin-left:auto;border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:7px;padding:5px 10px;font-size:.76rem;font-weight:600;cursor:pointer;font-family:inherit}
+.as-cut{border-top:1px solid #e5e7eb;margin-top:12px;padding-top:10px;font-size:.76rem;color:#64748b}
+.as-cut>div{display:flex;gap:10px;padding-top:6px}.as-cut span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .as-empty{text-align:center;color:#94a3b8;font-size:.84rem;padding:28px 0}
 .as-form{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
 .as-form label{display:flex;flex-direction:column;gap:5px;font-size:.76rem;color:#64748b;font-weight:600}
@@ -23318,7 +23386,14 @@ async function asLoad(storeId, force) {
     }
     return _asRows[storeId];
 }
-function asHit(x, row) {
+// 공통 기록(같은 모델·색상·품번)에서 '이 전시품은 해당 없음'으로 뺀 전시품 — 변경 이력에 ex(뺌)/inc(되돌림)로 남긴다
+function asExcluded(x, id) {
+    if (!id || x.display_id || !Array.isArray(x.history)) return false;
+    let out = false; x.history.forEach(h => { if (h.ex === id) out = true; else if (h.inc === id) out = false; });
+    return out;
+}
+const asHit = (x, row) => asMatch(x, row) && !asExcluded(x, row.id);
+function asMatch(x, row) {
     const sku = (row.sku || '').toUpperCase();
     return x.display_id ? x.display_id === row.id
         : x.sku ? !!sku && (x.sku[0] === '*' ? sku.endsWith(x.sku.slice(1).toUpperCase()) && (!x.product_ids || x.product_ids.split(',').includes(row.product_id)) : x.sku.toUpperCase() === sku) // *색상 = 같은 모델·같은 색 모두
@@ -23337,10 +23412,10 @@ function seIssueChip(row) {
     const top = list.find(seIssueOpen), d = top && asDays(top);
     return `<button class="as-chip ${open ? 'open' : ''}" onclick="event.stopPropagation();asOpen('${row.id || ''}','${asEsc(row.sku || '')}','${row.store_id || ''}')">A/S ${list.length}${open ? ` · 진행 ${open}` : ''}</button>${top ? `<div class="as-chip-sub" title="${asEsc(top.symptom || '')}">${asEsc((top.symptom || '').replace(/^\[[^\]]*\]\s*/, ''))}${d != null ? ` · ${d}일째` : ''}</div>` : ''}`;
 }
-const asRowOf = (id, sku, store) => (id && (seDisplayData.find(d => d.id === id) || _layoutDisplays.find(d => d.id === id))) || { id, sku, store_id: store };
+const asRowOf = (id, sku, store) => (id && (seDisplayData.find(d => d.id === id) || _layoutDisplays.find(d => d.id === id) || (_asb.all && _asb.all.rows.find(d => d.id === id)))) || { id, sku, store_id: store };
 let _asCtx = null;
-async function asOpen(id, sku, store) {
-    const row = asRowOf(id, sku, store); _asCtx = { row, edit: null };
+async function asOpen(id, sku, store, pin) { // pin: A/S 현황에서 연 기록 — 매장에 맞는 전시품이 없어도 꼭 보이게
+    const row = asRowOf(id, sku, store); _asCtx = { row, edit: null, pin };
     await asLoad(row.store_id); asRender();
     document.getElementById('asModal').classList.add('on');
 }
@@ -23350,7 +23425,8 @@ function asOldAction(x) {
         .filter(([, v]) => v).map(([k, v]) => `<div><span class="as-k">${k}</span>${asEsc(v)}</div>`).join('');
 }
 function asRender() {
-    const { row, edit } = _asCtx, list = asFor(row);
+    const { row, edit, pin } = _asCtx, list = asFor(row);
+    if (pin && !list.some(x => x.id === pin)) list.unshift(...(_asRows[row.store_id] || []).filter(x => x.id === pin));
     const name = row.product_id ? ((SE_PRODUCTS.find(p => p.id === row.product_id) || {}).name || row.product_id) : (row.sku || '전시품');
     const can = !!_catUser && !CAT_VIEWERS.includes(_catUser.id);
     const open = list.filter(seIssueOpen).length;
@@ -23358,16 +23434,20 @@ function asRender() {
         <div class="as-sub">${asEsc(name)}${row.color_code ? ' · ' + asEsc(row.color_code) : ''}${row.store_id ? ' · ' + asEsc(seStoreNameOf ? seStoreNameOf(row.store_id) : row.store_id) : ''}</div></div>
         <button class="as-x" onclick="asClose()" aria-label="닫기">×</button>`;
     const form = edit ? asFormHtml(edit) : '';
+    const real = String(row.id || '').length > 30;   // 실제 전시품을 골라 연 경우만 '해당 없음'을 쓸 수 있다
+    const cut = real ? (_asRows[row.store_id] || []).filter(x => asMatch(x, row) && asExcluded(x, row.id)) : [];
+    const own = can && (catIsHq() || !_catUser.store || _catUser.store === row.store_id);
     const items = list.map(x => {
         const st = x.status || (seIssueOpen(x) ? '조치 필요' : '완료');
         const problem = x.symptom, action = x.action ? asEsc(x.action) : asOldAction(x), insp = x.action && x.inspection;
         const meta = [x.created_by && '작성 ' + x.created_by, (!x.status || /^컨플루언스/.test(x.source || '')) && x.source].filter(Boolean).map(asEsc).join(' · ');
         const dates = [['접수', x.issue_date], ['점검', x.inspect_date], ['조치 예정', !x.done_date && x.plan_date], ['조치', x.done_date]].filter(([, v]) => v);
         const H = Array.isArray(x.history) ? x.history : [];
-        const mine = can && (catIsHq() || x.display_id);
+        const mine = own;   // 공통 기록도 매장에서 완료로 바꿀 수 있게 (A/S 현황 목록과 같은 기준)
         return `<div class="as-item ${seIssueOpen(x) ? 'open' : ''}">
             <div class="as-row"><span class="as-date">${asEsc(x.issue_date ? x.issue_date + ' 접수' : x.inspect_date ? x.inspect_date + ' 점검' : (x.created_at || '').slice(0, 10))}</span>${!x.display_id && x.product_ids ? `<span class="as-tag">${x.sku ? '같은 색상 공통' : '같은 모델 공통'}</span>` : ''}<span class="as-st s${AS_STEPS.indexOf(st)}">${asEsc(st)}</span>
                 ${mine ? `<button class="as-link" onclick="asEdit('${x.id}')">수정</button>` : ''}</div>
+            ${own && real && !x.display_id && seIssueOpen(x) ? `<div class="as-na"><span>같은 제품에 함께 표시되는 기록이에요.</span><button onclick="asExclude('${x.id}',true,this)">이 전시품은 해당 없음</button></div>` : ''}
             ${problem ? `<div class="as-sec"><div class="as-lab">문제</div><div class="as-txt">${asEsc(problem)}</div></div>` : ''}
             ${insp ? `<div class="as-sec"><div class="as-lab">점검</div><div class="as-txt">${asEsc(x.inspection)}</div></div>` : ''}
             ${action ? `<div class="as-sec"><div class="as-lab">조치</div><div class="as-txt">${action}</div></div>` : ''}
@@ -23380,7 +23460,21 @@ function asRender() {
     document.getElementById('asBody').innerHTML = `
         <div class="as-sum"><span>전체 <b>${list.length}</b></span><span>진행 중 <b class="${open ? 'red' : ''}">${open}</b></span>
             ${can && !edit ? `<button class="as-add" onclick="asEdit()">기록 추가</button>` : ''}</div>
-        ${form}${items || (edit ? '' : '<div class="as-empty">아직 A/S 기록이 없습니다.</div>')}`;
+        ${form}${items || (edit ? '' : '<div class="as-empty">아직 A/S 기록이 없습니다.</div>')}
+        ${cut.length ? `<div class="as-cut"><b>해당 없음으로 뺀 기록 ${cut.length}</b>${cut.map(x => `<div><span>${asEsc(x.symptom || '-')}</span>${own ? `<button class="as-link" onclick="asExclude('${x.id}',false,this)">되돌리기</button>` : ''}</div>`).join('')}</div>` : ''}`;
+}
+async function asExclude(id, out, btn) {
+    const { row } = _asCtx;
+    if (out && !confirm('이 전시품에서만 이 A/S 표시를 뺄까요?\n기록은 남고, 다른 전시품에는 그대로 보여요.')) return;
+    btn.disabled = true;
+    const fail = m => { btn.disabled = false; alert('바꾸지 못했습니다: ' + m); };
+    const cur = await _sb.from('display_issues').select('history').eq('id', id).maybeSingle();   // 다른 사람이 방금 바꾼 이력을 덮지 않게 새로 읽는다
+    if (cur.error || !cur.data) return fail(cur.error ? cur.error.message : '기록을 찾지 못했어요. 새로고침해 주세요.');
+    const where = [row.color_code, row.location].filter(Boolean).join(' · ') || row.sku || '전시품', now = new Date().toISOString();
+    const history = [...(Array.isArray(cur.data.history) ? cur.data.history : []), { t: now, u: seWho(), c: `${where} ${out ? '해당 없음으로 뺌' : '다시 포함'}`, [out ? 'ex' : 'inc']: row.id }];
+    const { data, error } = await _sb.from('display_issues').update({ history, updated_at: now }).eq('id', id).select('id');
+    if (error || !data.length) return fail(error ? error.message : '저장 권한이 없거나 로그인이 풀렸어요. 다시 로그인해 주세요.');
+    _asCtx && (_asCtx.pin = null); await asAfterChange(row.store_id);
 }
 function asFormHtml(x) {
     const st = x.status || '접수';
@@ -23522,7 +23616,7 @@ async function asBoardRender() {
 function asBoardOpen(id) {
     const r = (_asb.view || []).find(v => v.x.id === id); if (!r) return;
     if (!_asRows[r.x.store_id]) _asRows[r.x.store_id] = (_asb.all ? _asb.all.recs.filter(x => x.store_id === r.x.store_id) : []);
-    const d = r.hits[0]; asOpen(d ? d.id : '', d ? d.sku || '' : r.x.sku || '', r.x.store_id);
+    const d = r.hits[0]; asOpen(d ? d.id : '', d ? d.sku || '' : r.x.sku || '', r.x.store_id, id);
 }
 async function asQuick(id, store, st) {
     const L = _asRows[store] || (_asb.all ? _asb.all.recs : []), x = L.find(v => v.id === id) || (_asb.all && _asb.all.recs.find(v => v.id === id)); if (!x) return;
