@@ -14877,12 +14877,24 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .asb-sw button{border:none;background:none;padding:6px 16px;border-radius:7px;font-size:.82rem;font-weight:700;color:#64748B;cursor:pointer;font-family:inherit}
 .asb-sw button.on{background:#fff;color:#0F172A;box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .asb-sw button span{color:#EA580C;margin-left:2px}
-body.se-asb #seKindBar,body.se-asb #seRecoveryAlert,body.se-asb #seSearchRow,body.se-asb #seLinkDesc,body.se-asb #seUnmatchedRef,body.se-asb .se-table-wrap{display:none!important}
+body.se-asb #seStoreContent,body.se-asb #seStorePlaceholder,body.se-asb #seKindBar,body.se-asb #seRecoveryAlert,body.se-asb #seSearchRow,body.se-asb #seLinkDesc,body.se-asb #seUnmatchedRef,body.se-asb .se-table-wrap{display:none!important}
 .asb-top,.asb-flt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .asb-sp{flex:1}
 .asb-k{display:flex;align-items:baseline;gap:5px;border:1px solid #E2E8F0;background:#fff;border-radius:9px;padding:6px 12px;cursor:pointer;font-size:.76rem;color:#475569;font-family:inherit}
 .asb-k b{font-size:1.05rem;color:var(--c)}
 .asb-k.on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 22%,transparent)}
+#seZoneDocPick{display:none;gap:5px;align-items:center;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent;padding:3px 0}
+#seMgmtPanel.se-on-zone #seZoneDocPick{display:flex}
+#seMgmtPanel.se-on-zone #seAccNote{display:none!important}
+#seZoneDocPick button{flex:none;padding:4px 11px;border-radius:14px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-size:.74rem;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+#seZoneDocPick button:hover{background:rgba(255,255,255,.26)}
+#seZoneDocPick button.on{background:#fff;color:#003EFF;border-color:#fff}
+@media(max-width:900px){#seMgmtPanel.se-on-zone .se-panel-header{height:auto!important;flex-wrap:wrap;padding-top:7px;padding-bottom:5px;row-gap:4px}
+#seMgmtPanel.se-on-zone #seStoreBar{order:9;flex:1 0 100%!important;margin-left:0!important}
+#seMgmtPanel.se-on-zone .se-panel-header h2{margin-right:auto}
+#seMgmtPanel.se-on-zone .se-panel-header{padding-left:14px;padding-right:14px;column-gap:4px}
+#seMgmtPanel .se-panel-header .se-close{white-space:nowrap;padding:5px 10px;margin-left:0}
+#seMgmtPanel .se-panel-header h2{font-size:.72rem;letter-spacing:.08em}}
 .asb-scope{font-size:.78rem;font-weight:700;color:#334155}
 .asb-seg{display:inline-flex;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden}
 .asb-seg button{border:none;background:#fff;padding:6px 12px;font-size:.76rem;cursor:pointer;color:#475569;font-family:inherit}
@@ -15023,9 +15035,9 @@ document.addEventListener('DOMContentLoaded', () => {
 <div id="seMgmtPanel">
     <div class="se-panel-header">
         <h2 style="flex:0 0 auto;">SE Management</h2>
-        <div id="seStoreBar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;margin-right:auto;margin-left:8px;">
-            <span style="font-size:0.75rem;font-weight:700;color:#fff;letter-spacing:0.08em;font-family:'Outfit',sans-serif;">매장</span>
-            <select id="seStoreSelect" onchange="seOnStoreChange()" style="background:var(--se-raised);color:var(--se-text);border:1px solid var(--se-border);border-radius:6px;padding:5px 8px;font-size:0.82rem;min-width:160px;max-width:260px;">
+        <div id="seStoreBar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;margin-left:8px;flex:1;">
+            <div id="seZoneDocPick"></div>
+            <select id="seStoreSelect" hidden onchange="seOnStoreChange()">
                 <option value="">-- 전체 매장 --</option>
             </select>
             <span id="seAccNote" title="악세사리는 전시품 목록에서 관리하지 않습니다." style="display:inline-flex;align-items:center;gap:5px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:3px 9px;font-size:0.76rem;font-weight:700;color:#b45309;white-space:nowrap;">⚠️ 악세사리는 관리하지 않음</span>
@@ -15186,6 +15198,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
             <div id="seDispDocPick" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"></div>
+            <div id="seViewSwitch" class="asb-sw"><button data-v="list" class="on" onclick="asBoardToggle(false)">전시품 목록</button><button data-v="as" onclick="asBoardToggle(true)">A/S 현황<span id="asbSwN"></span></button></div>
+                <div id="seAsBoard" style="display:none"></div>
             <div id="seStoreContent" style="display:none;">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
                     <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--se-muted);">전시품 목록</div>
@@ -15202,8 +15216,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <!-- 판매됐는데 회수 보고서가 아직 없는 건 — 놓치면 미수금으로 남는다 -->
                 <div id="seRecoveryAlert" style="display:none;margin-bottom:10px;"></div>
-                <div id="seViewSwitch" class="asb-sw"><button data-v="list" class="on" onclick="asBoardToggle(false)">전시품 목록</button><button data-v="as" onclick="asBoardToggle(true)">A/S 현황<span id="asbSwN"></span></button></div>
-                <div id="seAsBoard" style="display:none"></div>
+                
                 <div id="seKindBar" style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;"></div>
                 <!-- 매출외출고 요청서 연결 여부 -->
                 <div id="seSearchRow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
@@ -15240,7 +15253,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
             <div id="seStorePlaceholder" style="color:#475569; font-size:0.85rem; padding:40px 0 0;">
-                매장을 선택하면 전시 현황이 표시됩니다.
+                위에서 매장을 고르면 전시품 목록이 나옵니다. 전 매장을 한 번에 보려면 아래 '전체 현황' 탭을 이용해 주세요.
             </div>
         </div>
         <div id="seTabLayout" style="display:none; flex:1; min-height:0; flex-direction:column; gap:10px; margin:-28px -32px; padding:14px 16px;">
@@ -15632,6 +15645,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 
 <div id="seTabAcc" style="display:none;">
+    <div id="accDocPick" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"></div>
     <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:13px 16px;margin-bottom:13px;">
         <div style="font-size:0.95rem;font-weight:800;color:#b45309;margin-bottom:4px;">관리 필요 없음</div>
         <div style="font-size:0.8rem;color:#92400e;line-height:1.75;">
@@ -15653,6 +15667,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 
 <div id="seTabAudit" style="display:none;">
+    <div id="audDocPick" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"></div>
     <div style="max-width:980px;">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
             <div>
@@ -17360,27 +17375,50 @@ const seDocExact = id => { const s = seDocStores(); return !s.length || s.includ
 // 짝 매장(고양↔합정 등)은 문서가 엇갈려 올라가므로 같이 본다
 const seDocMine = id => { const s = seDocStores(); return !s.length || s.some(x => seStoreGroup(x).includes(id)); };
 const seDocNames = () => seDocStores().map(id => String(seStoreNameOf(id)).replace(/^시디즈 더 프로그레시브 /, '')).join(', ');
+const SE_ONE_TABS = ['zone', 'audit', 'acc'];   // 한 번에 매장 하나만 보는 탭
+const seSaveDocPick = () => { try { localStorage.setItem('seDocPick', JSON.stringify([..._seDocPick])); } catch (e) {} };
+function seSetScoped(id) {
+    const sel = document.getElementById('seStoreSelect'); if (sel) sel.value = id;
+    try { localStorage.setItem('seLastStore', id); if (id) localStorage.setItem('seLastOne', id); } catch (e) {}
+}
 function seDocTogglePick(id) {
+    const tab = document.querySelector('.se-tab.active')?.dataset.tab, cur = seScopedStore();
+    if (SE_ONE_TABS.includes(tab)) {
+        const next = id === '*' ? '' : id;
+        if (next === cur && !_seDocPick.size) return;
+        _seDocPick.clear(); seSaveDocPick(); seSetScoped(next); seRenderDocPick();
+        if (next !== cur) seOnStoreChange();
+        return;
+    }
+    if (!_seDocPick.size && cur) _seDocPick.add(cur);   // 다른 탭에서 고른 매장에 이어서 더하고 뺀다
     if (id === '*') _seDocPick.clear();
     else if (_seDocPick.has(id)) _seDocPick.delete(id);
     else _seDocPick.add(id);
-    try { localStorage.setItem('seDocPick', JSON.stringify([..._seDocPick])); } catch (e) {}
+    seSaveDocPick();
+    seSetScoped(!_seDocPick.size ? '' : _seDocPick.has(cur) ? cur : [..._seDocPick][0]);
     seRenderDocPick();
-    const tab = document.querySelector('.se-tab.active')?.dataset.tab;
     if (tab === 'request') { seSetReqView(_seReqView); seRenderScopeNote(); }
     else if (tab === 'recovery') { seRenderRecovery(); seRenderScopeNote(); }
     else if (tab === 'transfer' && _seTraDocs) seRenderTransfer();
-    else if (tab === 'store') seLoadStore().then(() => _asb.on && asBoardRender());
+    else if (tab === 'store') { if (_asb.on) asBoardRender(); seLoadStore(); }
 }
 function seRenderDocPick() {
     const chip = (id, label, on) => `<button onclick="seDocTogglePick('${id}')" style="padding:3px 10px;border-radius:14px;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;background:${on ? '#003EFF' : 'var(--se-surface)'};color:${on ? '#fff' : 'var(--se-text)'};border:1px solid ${on ? '#003EFF' : 'var(--se-border)'};">${label}</button>`;
-    const html = `<span style="font-size:0.72rem;font-weight:700;color:var(--se-muted);margin-right:2px;">매장 골라 보기</span>`
-        + chip('*', '전체', !_seDocPick.size)
-        + seStores().map(s => chip(s.id, String(s.name || s.id).replace(/^시디즈 더 프로그레시브 /, ''), _seDocPick.has(s.id))).join('');
-    ['seReqDocPick', 'recDocPick', 'traDocPick', 'seDispDocPick'].forEach(id => {
+    const nmOf = s => String(s.name || s.id).replace(/^시디즈 더 프로그레시브 /, ''), cur = seScopedStore();
+    const row = on => `<span style="font-size:0.72rem;font-weight:700;color:var(--se-muted);margin-right:2px;">매장 골라 보기</span>`
+        + chip('*', '전체', !on.length) + seStores().map(s => chip(s.id, nmOf(s), on.includes(s.id))).join('');
+    const many = row(seDocStores()), one = row(cur ? [cur] : []);
+    [['seReqDocPick', many], ['recDocPick', many], ['traDocPick', many], ['seDispDocPick', many], ['audDocPick', one], ['accDocPick', one]].forEach(([id, h]) => {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = html;
+        if (el) el.innerHTML = h;
     });
+    const z = document.getElementById('seZoneDocPick');
+    if (z) {
+        const x = z.scrollLeft;
+        z.innerHTML = seStores().map(s => `<button class="${s.id === cur ? 'on' : ''}" onclick="seDocTogglePick('${s.id}')">${nmOf(s)}</button>`).join('');
+        z.scrollLeft = x;
+        const b = z.querySelector('.on'); if (b) { const l = b.offsetLeft - z.offsetLeft; if (l < z.scrollLeft || l + b.offsetWidth > z.scrollLeft + z.clientWidth) z.scrollLeft = l - z.clientWidth / 2; }
+    }
 }
 function seOnStoreChange() {
     try { localStorage.setItem('seLastStore', seScopedStore()); } catch (e) {}
@@ -17437,6 +17475,12 @@ function seSwitchTab(tab, lazy) {
     if (tab === 'register') seRegApply();
 
     if (tab === 'overview') seLoadOverview();
+    if (isLayout && !seScopedStore()) { // 공간은 매장 하나가 꼭 필요하다 — 마지막에 본 매장으로 연다
+        let last = ''; try { last = localStorage.getItem('seLastOne') || ''; } catch (e) {}
+        last = _layoutStore || (seStores().some(s => s.id === last) ? last : '') || (_catUser && seStores().some(s => s.id === _catUser.store) ? _catUser.store : '');
+        if (last) document.getElementById('seStoreSelect').value = last;
+    }
+    seRenderDocPick();
     if (isLayout) { seLayoutInit(); seLayoutSetMode('zone'); }
     if (tab === 'store') seLoadStore();
     // seSetReqView를 거쳐야 목록/전체보기 display가 맞춰진다. 직접 seLoadRequestList를
@@ -19341,7 +19385,7 @@ async function seLoadQuestions() {
 
 // 불러오기가 겹치면 매장 상태(전역)가 뒤섞인다 — 한 번에 하나씩 차례로 돈다
 let _seLoadQ = Promise.resolve();
-function seLoadStore() { return (_seLoadQ = _seLoadQ.then(seLoadStoreNow, seLoadStoreNow)); }
+function seLoadStore() { return (_seLoadQ = _seLoadQ.then(seLoadStoreNow, seLoadStoreNow).finally(() => { if (_asb.on) asBoardRender(); })); }
 async function seLoadStoreNow() {
     seRenderDocPick();
     const picks = [..._seDocPick];
@@ -19440,7 +19484,7 @@ async function seLoadMulti(picks) {
     _seMultiInner = true;
     const snap = {};
     try {
-        for (const id of picks) { await seRenderList(id); snap[id] = seSnap(); }
+        for (const id of picks) { if (String([..._seDocPick]) !== String(picks)) return; await seRenderList(id); snap[id] = seSnap(); }
     } finally { _seMultiInner = false; }
     if (String([..._seDocPick]) !== String(picks)) return;   // 불러오는 사이 칩을 바꿨다
     _seMulti = { stores: picks, snap };
@@ -21513,7 +21557,7 @@ function seRenderAcc() {
         + (rows.length !== _seAccRows.length ? ` / 전체 ${_seAccRows.length}행` : '');
     if (note) {
         note.style.display = scoped ? '' : 'none';
-        note.innerHTML = scoped ? `<b>${seStoreNameOf(scoped)}</b> 기준으로 좁혀 보고 있습니다. 위 드롭다운에서 <b>전체 매장</b>을 고르면 모두 나옵니다.` : '';
+        note.innerHTML = scoped ? `<b>${seStoreNameOf(scoped)}</b> 기준으로 좁혀 보고 있습니다. 매장 칩에서 <b>전체</b>를 누르면 모두 나옵니다.` : '';
     }
     if (!rows.length) { body.innerHTML = '<p style="color:var(--se-muted);font-size:0.83rem;padding:12px 0;">해당 악세서리가 없습니다.</p>'; return; }
 
@@ -22448,7 +22492,8 @@ async function seLoadDash(force) {
 // 대시보드에서 매장·점검으로 건너간다. 매장을 넘기면 위 드롭다운도 그 매장으로 맞춘다
 function seDashGo(tab, store, kind) {
     const sel = document.getElementById('seStoreSelect');
-    if (sel && store !== undefined && sel.value !== store) {
+    if (sel && store !== undefined) {
+        _seDocPick.clear(); seSaveDocPick();
         sel.value = store;
         try { localStorage.setItem('seLastStore', store); } catch (e) {}
     }
@@ -23306,13 +23351,10 @@ function asBoardToggle(on) {
     document.getElementById('seAsBoard').style.display = on ? '' : 'none';
     if (on) asBoardRender();
 }
-const asCanAll = () => catIsHq() || (_catUser && CAT_VIEWERS.includes(_catUser.id)) || (_catUser && _catUser.store === '*');
-function asBoardScope() { // 위쪽 '매장 골라 보기' 칩을 따른다: 고른 매장들 / 없으면 위 매장 선택 / 그것도 없으면 전체
-    if (!asCanAll()) { _asb.scope = 'store'; _asb.picks = null; return; }
-    const p = [..._seDocPick];
+function asBoardScope() { // 위쪽 '매장 골라 보기' 칩을 따른다: 고른 매장들 / 없으면 전체
+    const p = seDocStores();
     if (p.length === 1 && p[0] === seCurrentStore) { _asb.scope = 'store'; _asb.picks = null; }
     else if (p.length) { _asb.scope = 'all'; _asb.picks = new Set(p); }
-    else if (seCurrentStore) { _asb.scope = 'store'; _asb.picks = null; }
     else { _asb.scope = 'all'; _asb.picks = null; }
 }
 async function asBoardData() {
@@ -23335,7 +23377,7 @@ async function asBoardRender() {
     const el = document.getElementById('seAsBoard'); if (!el || !_asb.on) return;
     asBoardScope();
     if (_asb.scope === 'store' && !seCurrentStore) { el.innerHTML = '<div class="asb-empty">매장을 먼저 골라 주세요</div>'; return; }
-    const { recs, rows } = await asBoardData();
+    const run = _asb.run = (_asb.run || 0) + 1, { recs, rows } = await asBoardData(); if (run !== _asb.run) return; // 그 사이 매장을 바꾸면 버림
     const today = new Date().toLocaleDateString('sv-SE'), ym = today.slice(0, 7);
     const byStore = {}; rows.forEach(r => (byStore[r.store_id] = byStore[r.store_id] || []).push(r));
     const all = recs.map(x => { const hits = (byStore[x.store_id] || []).filter(r => asHit(x, r));
@@ -23403,8 +23445,7 @@ function asBoardCsv() {
     a.download = `AS현황_${_asb.scope === 'all' ? '전체매장' : stName(seCurrentStore)}_${new Date().toLocaleDateString('sv-SE')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function asGoSpace(store, displayId) {
-    seSwitchTab('zone'); const sel = document.getElementById('seStoreSelect');
-    if (_layoutStore !== store) { sel.value = store; await seLayoutLoadStore(); }
+    document.getElementById('seStoreSelect').value = store; seSwitchTab('zone');
     for (let i = 0; i < 40 && !_layoutDisplays.some(d => d.id === displayId); i++) await new Promise(r => setTimeout(r, 150));
     const d = _layoutDisplays.find(v => v.id === displayId); if (d) seDispPick(d._vid);
 }
@@ -26700,6 +26741,7 @@ let _layoutDisplays = []; // 해당 매장의 전시품 목록
 async function seLayoutLoadStore() {
     const storeId = document.getElementById('seStoreSelect').value;
     if (!storeId) return;
+    seRenderDocPick();
     seSpaceRelease();
     if (seHasUnsaved()) { // 선택 저장: 바꾸기 전에 물어봄
         if (confirm('공간 배치도에 저장하지 않은 변경이 있어요.\n\n[확인] 저장하고 넘어가기\n[취소] 저장하지 않고 버리기')) await seSaveNow();
