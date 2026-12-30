@@ -14836,6 +14836,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 .as-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .as-date{font-size:.8rem;font-weight:600;color:#334155}
 .as-st{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:999px;background:#fef2f2;color:#b91c1c}
+.as-tag{font-size:.68rem;color:#64748b;border:1px solid #e2e8f0;border-radius:999px;padding:1px 7px}
 .as-st.s1{background:#fff7ed;color:#c2410c}.as-st.s2{background:#f1f5f9;color:#475569}
 .as-link{margin-left:auto;border:none;background:none;color:#2563eb;font-size:.78rem;cursor:pointer;padding:0}
 .as-sec{display:flex;gap:12px;font-size:.84rem;line-height:1.55;margin-top:4px}
@@ -23101,8 +23102,11 @@ async function asLoad(storeId, force) {
 }
 function asFor(row) {
     const L = _asRows[row.store_id] || [], sku = (row.sku || '').toUpperCase();
-    return L.filter(x => x.display_id ? x.display_id === row.id : sku && (x.sku || '').toUpperCase() === sku)
-        .sort((a, b) => String(b.issue_date || b.created_at || '').localeCompare(String(a.issue_date || a.created_at || '')));
+    const ymd = x => String(x.issue_date || x.inspect_date || x.created_at || '');
+    return L.filter(x => x.display_id ? x.display_id === row.id
+            : x.sku ? sku && (x.sku[0] === '*' ? sku.endsWith(x.sku.slice(1).toUpperCase()) && (!x.product_ids || x.product_ids.split(',').includes(row.product_id)) : x.sku.toUpperCase() === sku) // *색상 = 같은 모델·같은 색 모두
+            : x.product_ids ? x.product_ids.split(',').includes(row.product_id) : false) // 모델명만 있는 기록 → 그 매장 같은 모델 모두
+        .sort((a, b) => ymd(b).localeCompare(ymd(a)));
 }
 function seIssueChip(row) {
     if (typeof row === 'string') row = { sku: row, store_id: seCurrentStore };
@@ -23133,15 +23137,16 @@ function asRender() {
     const form = edit ? asFormHtml(edit) : '';
     const items = list.map(x => {
         const st = x.status || (seIssueOpen(x) ? '조치 필요' : '완료');
-        const problem = x.symptom, action = x.action ? asEsc(x.action) : asOldAction(x);
-        const meta = [x.created_by && '작성 ' + x.created_by, !x.status && x.source].filter(Boolean).map(asEsc).join(' · ');
+        const problem = x.symptom, action = x.action ? asEsc(x.action) : asOldAction(x), insp = x.action && x.inspection;
+        const meta = [x.created_by && '작성 ' + x.created_by, (!x.status || /^컨플루언스/.test(x.source || '')) && x.source].filter(Boolean).map(asEsc).join(' · ');
         const dates = [['접수', x.issue_date], ['점검', x.inspect_date], ['조치 예정', !x.done_date && x.plan_date], ['조치', x.done_date]].filter(([, v]) => v);
         const H = Array.isArray(x.history) ? x.history : [];
         const mine = can && (catIsHq() || x.display_id);
         return `<div class="as-item ${seIssueOpen(x) ? 'open' : ''}">
-            <div class="as-row"><span class="as-date">${asEsc(x.issue_date || (x.created_at || '').slice(0, 10))} 접수</span><span class="as-st s${AS_STEPS.indexOf(st)}">${asEsc(st)}</span>
+            <div class="as-row"><span class="as-date">${asEsc(x.issue_date ? x.issue_date + ' 접수' : x.inspect_date ? x.inspect_date + ' 점검' : (x.created_at || '').slice(0, 10))}</span>${!x.display_id && x.product_ids ? `<span class="as-tag">${x.sku ? '같은 색상 공통' : '같은 모델 공통'}</span>` : ''}<span class="as-st s${AS_STEPS.indexOf(st)}">${asEsc(st)}</span>
                 ${mine ? `<button class="as-link" onclick="asEdit('${x.id}')">수정</button>` : ''}</div>
             ${problem ? `<div class="as-sec"><div class="as-lab">문제</div><div class="as-txt">${asEsc(problem)}</div></div>` : ''}
+            ${insp ? `<div class="as-sec"><div class="as-lab">점검</div><div class="as-txt">${asEsc(x.inspection)}</div></div>` : ''}
             ${action ? `<div class="as-sec"><div class="as-lab">조치</div><div class="as-txt">${action}</div></div>` : ''}
             ${dates.length ? `<div class="as-dates">${dates.map(([k, v]) => `<span><em>${k}</em>${asEsc(v)}</span>`).join('<i></i>')}</div>` : ''}
             ${meta ? `<div class="as-meta">${meta}</div>` : ''}
