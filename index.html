@@ -23482,6 +23482,11 @@ async function seSubmitEdit() {
         if (!cur.sales_link && auto.ep_url)        updates.sales_link     = auto.ep_url;
         if (!cur.sales_order_no && seOrdSingle(auto.order_no)) updates.sales_order_no = seOrdSingle(auto.order_no);
     }
+    if (!exitKind && (updates.location || '') !== (cur0.location || '')) { // 공간을 바꾸면 배치도에서도 그 구역으로 옮김 (공간 탭을 열면 자동으로 놓임)
+        const { data: zs } = await _sb.from('store_zones').select('id,zone_name').eq('store_id', cur0.store_id);
+        const nz = (zs || []).find(z => z.zone_name === updates.location);
+        if (!nz || nz.id !== cur0.zone_id) Object.assign(updates, { zone_id: nz ? nz.id : null, pos_x: null, pos_y: null, positions_json: null });
+    }
     const { error } = await _sb.from('store_displays').update(updates).eq('id', id);
     if (error) { msg.textContent = '오류: ' + error.message; return; }
     if (auto && (updates.sales_link || updates.sales_order_no)) {
@@ -26625,7 +26630,11 @@ async function seLayoutLoadStore() {
     seFitNormalize();
     seLayoutDraw(); _lPickVid = null; asLoad(_layoutStore).then(seDispListRender);
     if (_layoutZones.length) setTimeout(() => seZoomToFit(), 50);
-    setTimeout(() => { if (_lLoadingStore === _ld) { _lLoadingStore = 0; Object.keys(_seSaveQ).forEach(k => delete _seSaveQ[k]); seHasUnsaved() ? seDirtyMark() : seSaveState('✓ 저장됨'); } }, 1500);
+    setTimeout(() => { if (_lLoadingStore === _ld) { _lLoadingStore = 0; Object.keys(_seSaveQ).forEach(k => delete _seSaveQ[k]);
+        const moved = _layoutDisplays.filter(d => d.zone_id && d.pos_x == null && _layoutZones.some(z => z.id === d.zone_id)); // 전시품 탭에서 공간만 바꾼 제품
+        if (moved.length) { [...new Set(moved.map(d => d.zone_id))].forEach(zid => seAutoPlaceZone(zid, true)); seRenderPlaceList(); seRedraw();
+            seLayoutToast(`전시품 목록에서 공간을 바꾼 제품 ${new Set(moved.map(d => d.id)).size}개를 새 구역에 놓았어요. 확인 후 저장하기를 눌러 주세요`); }
+        seHasUnsaved() ? seDirtyMark() : seSaveState('✓ 저장됨'); } }, 1500);
 }
 
 function seZoneDisplays(zoneId) {
@@ -28242,12 +28251,37 @@ async function catAcctOpen() {
     const rows = (data || []).map(a => {
         const nm = a.store_id === '*' ? (CAT_TEAMS[_actWho(a.email)] || '팀') + (CAT_VIEWERS.includes(_actWho(a.email)) ? ' (보기 전용)' : '') : (_actStore(a.store_id).name || a.store_id);
         const st = a.pw_temp ? '<span style="color:#b45309">초기 비밀번호</span>' : '<span style="color:#16a34a">변경함</span>';
-        return `<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(a.email))}</td><td style="padding:6px 8px">${_actEsc(nm)}</td><td style="text-align:center">${st}</td><td style="padding:6px 8px;color:#4b5563">${a.last_sign_in_at ? _actTime(a.last_sign_in_at) : '-'}</td><td style="text-align:right;padding:6px 8px"><button onclick="catAcctReset('${_actEsc(a.email)}')" style="border:1px solid #fca5a5;color:#b91c1c;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:.8rem">초기화</button></td></tr>`;
+        return `<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:6px 8px;font-weight:600">${_actEsc(_actWho(a.email))}</td><td style="padding:6px 8px">${_actEsc(nm)}</td><td style="text-align:center">${st}</td><td style="padding:6px 8px;color:#4b5563">${a.last_sign_in_at ? _actTime(a.last_sign_in_at) : '-'}</td><td style="text-align:right;padding:6px 8px"><button onclick="catAcctReset('${_actEsc(a.email)}')" style="border:1px solid #fca5a5;color:#b91c1c;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:.8rem">초기화</button>${a.store_id !== '*' ? ` <button onclick="catAcctDel('${_actEsc(a.email)}')" style="border:1px solid #d1d5db;color:#4b5563;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:.8rem">삭제</button>` : ''}</td></tr>`;
     }).join('');
     body.innerHTML = `<button onclick="catActRender()" style="border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;margin-bottom:10px">← 전체</button>
         <b style="margin-left:8px">🔑 매장 계정 관리</b>
         <div style="color:#4b5563;font-size:.8rem;margin:6px 0 10px">초기화하면 공용(staff) 계정과 같은 비밀번호로 돌아가고, 다음 로그인 때 비밀번호 변경 안내가 다시 뜹니다.</div>
-        <table style="width:100%;border-collapse:collapse;font-size:.85rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">아이디</th><th style="text-align:left;padding:6px 8px">매장</th><th>비밀번호</th><th style="text-align:left;padding:6px 8px">마지막 로그인</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem"><thead><tr style="background:#f3f4f6"><th style="text-align:left;padding:6px 8px">아이디</th><th style="text-align:left;padding:6px 8px">매장</th><th>비밀번호</th><th style="text-align:left;padding:6px 8px">마지막 로그인</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+        <div style="margin-top:16px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb">
+            <b style="font-size:.85rem">매장 계정 추가</b>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+                <select id="catAcctStore" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-family:inherit">${(() => { const have = new Set((data || []).map(a => a.store_id)); return seStores().filter(st => st.id && !/^test/.test(st.id)).map(st => `<option value="${_actEsc(st.id)}">${_actEsc(st.name)}${have.has(st.id) ? ' (계정 있음)' : ''}</option>`).join(''); })()}</select>
+                <input id="catAcctId" placeholder="아이디 (예: sidiz_lp)" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-family:inherit;width:170px">
+                <button onclick="catAcctAdd()" style="border:none;background:#111827;color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer;font-family:inherit;font-weight:600">추가</button>
+            </div>
+            <div style="color:#6b7280;font-size:.75rem;margin-top:6px">영문 소문자·숫자·_ 3~30자. 처음 비밀번호는 공용(staff) 비밀번호이고, 첫 로그인 때 변경 안내가 뜹니다.</div>
+        </div>`;
+}
+async function catAcctAdd() {
+    const sid = document.getElementById('catAcctStore').value, id = document.getElementById('catAcctId').value.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,30}$/.test(id)) { alert('아이디는 영문 소문자·숫자·_ 3~30자로 적어 주세요'); return; }
+    const nm = _actStore(sid).name || sid;
+    if (!confirm(`${nm} 계정 '${id}'을(를) 만들까요?\n처음 비밀번호는 공용(staff) 비밀번호입니다.`)) return;
+    const { error } = await _sb.rpc('cat_add_account', { uname: id, sid });
+    if (error) { alert('추가 실패: ' + (/exists/.test(error.message) ? '이미 있는 아이디예요' : error.message)); return; }
+    alert(`${nm} 계정 '${id}' 추가 완료. 공용 비밀번호로 로그인한 뒤 새 비밀번호로 바꾸게 안내해 주세요.`);
+    catAcctOpen();
+}
+async function catAcctDel(em) {
+    if (!confirm(`${_actWho(em)} 계정을 삭제할까요?\n이 아이디로는 더 이상 로그인할 수 없고, 되돌릴 수 없습니다. (매장 데이터는 그대로 남습니다)`)) return;
+    const { error } = await _sb.rpc('cat_del_account', { target: em });
+    if (error) { alert('삭제 실패: ' + error.message); return; }
+    catAcctOpen();
 }
 async function catAcctReset(em) {
     if (!confirm(`${_actWho(em)} 계정 비밀번호를 초기 비밀번호(공용 비밀번호)로 되돌릴까요?`)) return;
