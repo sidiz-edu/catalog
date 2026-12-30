@@ -23247,7 +23247,7 @@ async function asDelete(id) {
 async function asAfterChange(storeId) {
     await asLoad(storeId, true); asRender();
     if (storeId === seCurrentStore) { seIssues = {}; _asRows[storeId].forEach(x => { const k = (x.sku || '').toUpperCase(); (seIssues[k] = seIssues[k] || []).push(x); }); seRenderTable(storeId); }
-    if (storeId === _layoutStore) { seItemCardRender(); seLayoutDraw(); }
+    if (storeId === _layoutStore) { seItemCardRender(); seDispListRender(); seRedraw(); }
 }
 // ── A/S 사진·영상: 브라우저에서 압축 후 업로드 (사진 1600px JPEG, 영상 720p·약 1Mbps) ──
 const AS_BUCKET = 'display-as', AS_VID_MAX = 90;
@@ -24764,7 +24764,10 @@ function se3Build() { seZoneBarSync();
         if (key) se3Model(file, m => !m && file !== key ? se3Model(key, put) : put(m)); else fallback();
         const nm = seEnName((SE_PRODUCTS.find(p => p.id === d.product_id) || { name: d.product_id }).name || '');
         const zone = _lZoneOf(d), col = ZONE_KEY[zone && zone.type] ? '#003EFF' : '#374151';
-        addLab(nm, [g.position.x, g.position.y, g.position.z + 0.42], `TAG`+ `background:${col};opacity:.86;color:#fff;font:bold 10px sans-serif;padding:1px 5px;border-radius:3px;`);
+        const asOpen = asFor({ ...d, store_id: d.store_id || _layoutStore }).filter(seIssueOpen).length; // 조치 안 끝난 A/S: 빨간 이름표 + 바닥 고리
+        if (asOpen) { const m = new T.Mesh(new T.RingGeometry(0.3, 0.4, 40), new T.MeshBasicMaterial({ color: '#F97316', side: T.DoubleSide, transparent: true, opacity: 0.9, depthTest: false }));
+            m.rotation.x = -Math.PI / 2; m.position.set(g.position.x, g.position.y + 0.015, g.position.z); m.renderOrder = 97; root.add(m); }
+        addLab(asOpen ? `A/S ${asOpen} · ${nm}` : nm, [g.position.x, g.position.y, g.position.z + 0.42], `TAG` + (asOpen ? `background:#EA580C;opacity:.95;color:#fff;font:bold 10px sans-serif;padding:1px 5px;border-radius:3px;box-shadow:0 0 0 2px #fff;` : `background:${col};opacity:.86;color:#fff;font:bold 10px sans-serif;padding:1px 5px;border-radius:3px;`));
     });
     se3Draw();
 }
@@ -26628,7 +26631,7 @@ async function seLayoutLoadStore() {
     se3ViewsRender(); seSmInit();
     if (seSetViewOnly._auto === undefined) { seSetViewOnly._auto = true; if (window.innerWidth < 700) seSetViewOnly(true); }
     seFitNormalize();
-    seLayoutDraw(); _lPickVid = null; asLoad(_layoutStore).then(seDispListRender);
+    seLayoutDraw(); _lPickVid = null; asLoad(_layoutStore).then(() => { seDispListRender(); if (_l3D && _se3 && _se3.ready && _layoutStore === storeId) se3Build(); });
     if (_layoutZones.length) setTimeout(() => seZoomToFit(), 50);
     setTimeout(() => { if (_lLoadingStore === _ld) { _lLoadingStore = 0; Object.keys(_seSaveQ).forEach(k => delete _seSaveQ[k]);
         const moved = _layoutDisplays.filter(d => d.zone_id && d.pos_x == null && _layoutZones.some(z => z.id === d.zone_id)); // 전시품 탭에서 공간만 바꾼 제품
