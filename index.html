@@ -14868,6 +14868,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #seViewCtl button:hover{background:#F1F5F9}
 #seViewCtl span{min-width:42px;text-align:center;font-size:11px;color:#64748B;pointer-events:none}
 #seViewCtl i{width:1px;height:16px;background:#E2E8F0;margin:0 4px}
+#seSaveBtn{padding:9px 20px;font-size:0.92rem;font-weight:800;border:none;border-radius:8px;background:#0D3BFF;color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(13,59,255,.3);font-family:inherit;transition:background .15s}
+#seSaveBtn:hover{background:#0A2FCC}
+#seSaveBtn.dirty{background:#EA580C;animation:seSavePulse 1.6s infinite}
+@keyframes seSavePulse{0%{box-shadow:0 0 0 0 rgba(234,88,12,.5)}70%{box-shadow:0 0 0 9px rgba(234,88,12,0)}100%{box-shadow:0 0 0 0 rgba(234,88,12,0)}}
 .as-tag{font-size:.68rem;color:#64748b;border:1px solid #e2e8f0;border-radius:999px;padding:1px 7px}
 .as-st.s1{background:#fff7ed;color:#c2410c}.as-st.s2{background:#f1f5f9;color:#475569}
 .as-link{margin-left:auto;border:none;background:none;color:#2563eb;font-size:.78rem;cursor:pointer;padding:0}
@@ -15240,9 +15244,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 #seSideMenu .sm-sec > .sm-t::after { content:'▾'; margin-left:auto; font-size:0.8rem; color:#94A3B8; }
                 #seSideMenu .sm-sec.closed > .sm-t::after { content:'▸'; }
                 #seSideMenu .sm-sec.closed > :not(.sm-t) { display:none !important; }
-                #seZonePalette { display:grid; grid-template-columns:1fr 1fr; column-gap:3px; }
+                #seZonePalette { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:2px; }
                 #seZonePalette > div, #seZonePalette > #seZoneCard { grid-column:1 / -1; }
-                #seZonePalette .zp { gap:6px !important; padding:5px 6px !important; font-size:0.74rem !important; }
+                #seZonePalette .zp { gap:4px !important; padding:5px 4px !important; font-size:0.7rem !important; letter-spacing:-0.02em; }
+                #seZonePalette .zp .dot { width:7px !important; height:7px !important; }
+                #seZonePalette .zp .ct { padding:0 !important; font-size:0.62rem !important; background:none !important; color:#0D3BFF !important; }
+                #seZonePalette .zp .lb { white-space:normal !important; word-break:keep-all; overflow-wrap:anywhere; line-height:1.2; text-align:left; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+                #seZonePalette .zp { min-height:34px; }
                 #seZonePalette .zp { display:flex; align-items:center; gap:8px; width:100%; padding:5px 8px; margin-bottom:2px; font-size:0.78rem; border:1px solid transparent; border-radius:6px; background:none; cursor:pointer; text-align:left; color:#334155; }
                 #seZonePalette .zp:hover { background:#F1F5F9; }
                 #seZonePalette .zp .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
@@ -15351,7 +15359,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button id="seCheckBtn" class="sm-b" onclick="seCheckOpen()" style="display:none" title="판매된 전시품 자리, 안 놓은 전시품, 색·구성을 못 정한 전시품을 모아 보기"></button></div>
                     </div>
                     <div style="border-top:1px solid var(--se-border);padding:8px 10px;display:flex;align-items:center;gap:6px;position:relative;background:#FAFBFC;">
-                        <button onclick="seSaveNow()" title="배치도 저장 (Ctrl+S)" style="padding:5px 12px;font-size:0.8rem;font-weight:700;border:none;border-radius:6px;background:#0D3BFF;color:#fff;cursor:pointer;white-space:nowrap">💾 저장</button>
+                        <button id="seSaveBtn" onclick="seSaveNow()" title="배치도 저장 (Ctrl+S)">저장하기</button>
                         <span id="seSaveState" title="저장 버튼(Ctrl+S)을 눌러야 저장됩니다" style="flex:1;font-size:0.72rem;color:#047857;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✓ 저장됨</span>
                         <button onclick="const m=document.getElementById('seMoreMenu');m.style.display=m.style.display==='block'?'none':'block'" title="더 보기" style="padding:2px 9px;font-size:0.8rem;border:1px solid var(--se-border);border-radius:5px;cursor:pointer;background:#fff;">⋯</button>
                         <div id="seMoreMenu" style="display:none;position:absolute;left:6px;bottom:calc(100% + 4px);z-index:30;background:#fff;border:1px solid #E2E8F0;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.15);padding:6px;min-width:180px;" onclick="this.style.display='none'">
@@ -25626,8 +25634,10 @@ function seAutoPlaceAll() {
 
 // 전시품 자리 저장: 같은 행은 잠깐 모았다가 마지막 상태만 한 번, 지난번과 같으면 안 보냄 (디스크 사용량 절약)
 const _seSaveQ = {}, _seSaved = {};
+let _lLoadingStore = 0;
 function seSaveVirtualItemPos(vItem) {
     const baseId = vItem.id;
+    if (_lLoadingStore || (vItem.store_id && vItem.store_id !== _layoutStore)) return; // 여는 중 자동 정리·다른 매장 행은 저장 대상 아님
     _seSaveQ[baseId] = { v: vItem }; seDirtyMark(); // 저장 버튼을 눌러야 보냄
 }
 function seSaveItemNow(baseId) {
@@ -26520,6 +26530,7 @@ async function seLayoutLoadStore() {
     if (seHasUnsaved()) { // 선택 저장: 바꾸기 전에 물어봄
         if (confirm('공간 배치도에 저장하지 않은 변경이 있어요.\n\n[확인] 저장하고 넘어가기\n[취소] 저장하지 않고 버리기')) await seSaveNow();
     }
+    const _ld = ++_lLoadingStore; setTimeout(() => { if (_lLoadingStore === _ld) _lLoadingStore = 0; }, 20000);
     Object.keys(_seSaveQ).forEach(k => delete _seSaveQ[k]); _lMetaDirty = false; _lZoneSnap = null; if (_lWallMode) seWallMode(false); _lMulti.clear(); _lClip = _lClip; _undoStack.length = 0;
     if (!_lWho) _sb.auth.getUser().then(r => { _lWho = ((r.data && r.data.user && r.data.user.email) || '').split('@')[0]; });
     seSaveState('✓ 저장됨');
@@ -26527,12 +26538,13 @@ async function seLayoutLoadStore() {
     _layoutDisplays = []; _lPanX = 0; _lPanY = 0; _lScale = 1;
     seRenderAssignPanel(null);
 
-    await seAccEnsure();
+    await seAccEnsure(); if (_layoutStore !== storeId) return; // 그 사이 다른 매장을 고르면 이 불러오기는 버림
     // 구역 + 전시품 동시 로드
     const [zonesRes, displaysRes] = await Promise.all([
         _sb.from('store_zones').select('*').eq('store_id', storeId),
         _sb.from('store_displays').select('*').eq('store_id', storeId)
     ]);
+    if (_layoutStore !== storeId) return;
     _lGone = [];
     if (displaysRes.data) {
         displaysRes.data.filter(d => !seIsAcc(d) && d.sold).forEach(d => { let ps = []; try { ps = JSON.parse(d.positions_json || '[]'); } catch {}
@@ -26609,6 +26621,7 @@ async function seLayoutLoadStore() {
     seFitNormalize();
     seLayoutDraw(); _lPickVid = null; asLoad(_layoutStore).then(seDispListRender);
     if (_layoutZones.length) setTimeout(() => seZoomToFit(), 50);
+    setTimeout(() => { if (_lLoadingStore === _ld) { _lLoadingStore = 0; Object.keys(_seSaveQ).forEach(k => delete _seSaveQ[k]); seHasUnsaved() ? seDirtyMark() : seSaveState('✓ 저장됨'); } }, 1500);
 }
 
 function seZoneDisplays(zoneId) {
@@ -26695,6 +26708,7 @@ function seRenderAssignPanel(zone) {
 let _lSaving = false;
 var _lLocked = false, _lPanelHide = null, _seWork = false; // 잠금(다른 창에서 작업 중) · 닫아 둔 구역 창 · 이 창이 공간 작업 창인지
 function seSaveState(t, c) { const e = document.getElementById('seSaveState'); if (e) { e.textContent = t; e.style.color = c || '#047857'; }
+    const sb = document.getElementById('seSaveBtn'); if (sb) sb.classList.toggle('dirty', t[0] === '●' || t[0] === '⚠');
     const q = document.getElementById('seRailSave'); if (q) { q.textContent = t[0] === '✓' || t[0] === '⚠' ? t[0] : '…'; q.title = t; q.style.color = c || '#047857'; } }
 let _lZoneSnap = null; // 마지막으로 저장한 구역 상태 (바뀐 것만 보내기용)
 async function seZonesPersist() {
