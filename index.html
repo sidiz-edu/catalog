@@ -14868,10 +14868,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #seViewCtl button:hover{background:#F1F5F9}
 #seViewCtl span{min-width:42px;text-align:center;font-size:11px;color:#64748B;pointer-events:none}
 #seViewCtl i{width:1px;height:16px;background:#E2E8F0;margin:0 4px}
-#seSaveBtn{padding:9px 20px;font-size:0.92rem;font-weight:800;border:none;border-radius:8px;background:#0D3BFF;color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(13,59,255,.3);font-family:inherit;transition:background .15s}
-#seSaveBtn:hover{background:#0A2FCC}
-#seSaveBtn.dirty{background:#EA580C;animation:seSavePulse 1.6s infinite}
-@keyframes seSavePulse{0%{box-shadow:0 0 0 0 rgba(234,88,12,.5)}70%{box-shadow:0 0 0 9px rgba(234,88,12,0)}100%{box-shadow:0 0 0 0 rgba(234,88,12,0)}}
+#seSaveBtn{padding:9px 20px;font-size:0.92rem;font-weight:800;border:1px solid #A3D600;border-radius:8px;background:#D4FF3A;color:#0F172A;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px rgba(163,214,0,.45);font-family:inherit;transition:background .15s}
+#seSaveBtn:hover{background:#C6F51F}
+#seSaveBtn.dirty{background:#C8FF00;animation:seSavePulse 1.4s infinite}
+@keyframes seSavePulse{0%{box-shadow:0 0 0 0 rgba(170,230,0,.75)}70%{box-shadow:0 0 0 10px rgba(170,230,0,0)}100%{box-shadow:0 0 0 0 rgba(170,230,0,0)}}
 .as-tag{font-size:.68rem;color:#64748b;border:1px solid #e2e8f0;border-radius:999px;padding:1px 7px}
 .as-st.s1{background:#fff7ed;color:#c2410c}.as-st.s2{background:#f1f5f9;color:#475569}
 .as-link{margin-left:auto;border:none;background:none;color:#2563eb;font-size:.78rem;cursor:pointer;padding:0}
@@ -15244,18 +15244,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 #seSideMenu .sm-sec > .sm-t::after { content:'▾'; margin-left:auto; font-size:0.8rem; color:#94A3B8; }
                 #seSideMenu .sm-sec.closed > .sm-t::after { content:'▸'; }
                 #seSideMenu .sm-sec.closed > :not(.sm-t) { display:none !important; }
-                #seZonePalette { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:2px; }
-                #seZonePalette > div, #seZonePalette > #seZoneCard { grid-column:1 / -1; }
-                #seZonePalette .zp { gap:4px !important; padding:5px 4px !important; font-size:0.7rem !important; letter-spacing:-0.02em; }
-                #seZonePalette .zp .dot { width:7px !important; height:7px !important; }
-                #seZonePalette .zp .ct { padding:0 !important; font-size:0.62rem !important; background:none !important; color:#0D3BFF !important; }
-                #seZonePalette .zp .lb { white-space:normal !important; word-break:keep-all; overflow-wrap:anywhere; line-height:1.2; text-align:left; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
-                #seZonePalette .zp { min-height:34px; }
+                #seZonePalette { display:flex; flex-wrap:wrap; gap:5px; }
+                #seZonePalette > div, #seZonePalette > #seZoneCard { flex-basis:100%; }
+                #seZonePalette .zp-h { font-size:0.68rem; color:#64748B; margin:8px 2px 0; font-weight:700; }
                 #seZonePalette .zp { display:flex; align-items:center; gap:8px; width:100%; padding:5px 8px; margin-bottom:2px; font-size:0.78rem; border:1px solid transparent; border-radius:6px; background:none; cursor:pointer; text-align:left; color:#334155; }
                 #seZonePalette .zp:hover { background:#F1F5F9; }
                 #seZonePalette .zp .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
                 #seZonePalette .zp .lb { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
                 #seZonePalette .zp .ct { font-size:0.68rem; padding:0 6px; border-radius:999px; background:#E2E8F0; color:#475569; font-weight:700; }
+                #seZonePalette .zp { width:auto; flex:none; gap:5px; padding:5px 10px; margin:0; font-size:0.76rem; border:1px dashed #CBD5E1; border-radius:999px; background:transparent; color:#64748B; font-weight:500; }
+                #seZonePalette .zp .dot { width:8px; height:8px; opacity:.45; }
+                #seZonePalette .zp .lb { flex:none; overflow:visible; }
+                #seZonePalette .zp.on { border:1px solid #CBD5E1; background:#fff; color:#0F172A; font-weight:700; }
+                #seZonePalette .zp.on .dot { opacity:1; }
+                #seZonePalette .zp.open .dot { opacity:1; }
+                #seZonePalette .zp.on:hover { background:#F1F5F9; }
                 #seMobBar { display:none; }
                 #seRail, #sePanelX, #seMenuFoldBtn { display:none; }
                 /* PC·노트북: 배치도 높이를 화면에 맞추고(메뉴만 따로 스크롤), 구역 정보는 고를 때만 배치도 위에 띄운다 */
@@ -25908,12 +25911,13 @@ function seLayoutRefreshPalette() {
     if (!pal) return;
     const chip = zt => { // 세로 목록: 색 점 · 이름 · 개수(놓은 것)
         const n = _layoutZones.filter(z => z.type === zt.type).length, open = _lCardType === zt.type;
-        return `<button class="zp" data-zt="${zt.type}" onclick="seZoneCardOpen('${zt.type}')" title="${zt.desc.replace(/"/g, '&quot;')}" style="${open ? `background:${zt.color};color:#fff;` : n ? 'font-weight:600;' : 'color:#64748B;'}">
-            <span class="dot" style="background:${open ? '#fff' : zt.color};opacity:${n || open ? 1 : 0.4}"></span><span class="lb">${zt.label}</span>${n ? `<span class="ct" style="${open ? 'background:rgba(255,255,255,.25);color:#fff' : ''}">${n > 1 ? n : '✓'}</span>` : ''}</button>`;
+        return `<button class="zp ${n ? 'on' : ''} ${open ? 'open' : ''}" data-zt="${zt.type}" onclick="seZoneCardOpen('${zt.type}')" title="${zt.desc.replace(/"/g, '&quot;')}" style="${open ? `background:${zt.color};border-color:${zt.color};color:#fff;` : ''}">
+            <span class="dot" style="background:${open ? '#fff' : zt.color}"></span><span class="lb">${zt.label}</span>${n > 1 ? `<span class="ct">${n}</span>` : ''}</button>`;
     };
     const zs = ZONE_TYPES.filter(z => z.type !== 'info' && (z.type !== 'entrance' || _layoutZones.some(q => q.type === 'entrance')) && !SE_DESK_T(z.type)), fs = ZONE_TYPES.filter(z => SE_DESK_T(z.type));
     const C0 = document.getElementById('seZoneCard'); if (C0 && pal.contains(C0)) pal.parentElement.appendChild(C0); // innerHTML로 지워지지 않게 잠시 빼둠
-    pal.innerHTML = zs.map(chip).join('') + '<div style="font-size:0.66rem;color:#94A3B8;margin:8px 4px 4px;font-weight:700">가구</div>' + fs.map(chip).join('');
+    const used = t => _layoutZones.some(z => z.type === t.type) ? 0 : 1, srt = a => a.map((t, i) => [t, i]).sort((x, y) => used(x[0]) - used(y[0]) || x[1] - y[1]).map(x => x[0]);
+    pal.innerHTML = srt(zs).map(chip).join('') + '<div class="zp-h">가구</div>' + srt(fs).map(chip).join('');
     seZoneCardRender();
     const C1 = document.getElementById('seZoneCard'), ob = _lCardType && pal.querySelector(`[data-zt="${_lCardType}"]`);
     if (C1 && ob) ob.insertAdjacentElement('afterend', C1);
