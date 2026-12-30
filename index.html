@@ -14872,6 +14872,44 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #seSaveBtn:hover{background:#C6F51F}
 #seSaveBtn.dirty{background:#C8FF00;animation:seSavePulse 1.4s infinite}
 @keyframes seSavePulse{0%{box-shadow:0 0 0 0 rgba(170,230,0,.75)}70%{box-shadow:0 0 0 10px rgba(170,230,0,0)}100%{box-shadow:0 0 0 0 rgba(170,230,0,0)}}
+.as-chip-sub{font-size:.66rem;color:#9a3412;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.asb-sw{display:inline-flex;background:#F1F5F9;border-radius:9px;padding:3px;margin-bottom:10px;gap:2px}
+.asb-sw button{border:none;background:none;padding:6px 16px;border-radius:7px;font-size:.82rem;font-weight:700;color:#64748B;cursor:pointer;font-family:inherit}
+.asb-sw button.on{background:#fff;color:#0F172A;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.asb-sw button span{color:#EA580C;margin-left:2px}
+body.se-asb #seKindBar,body.se-asb #seRecoveryAlert,body.se-asb #seSearchRow,body.se-asb #seLinkDesc,body.se-asb #seUnmatchedRef,body.se-asb .se-table-wrap{display:none!important}
+.asb-top,.asb-flt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.asb-sp{flex:1}
+.asb-k{display:flex;align-items:baseline;gap:5px;border:1px solid #E2E8F0;background:#fff;border-radius:9px;padding:6px 12px;cursor:pointer;font-size:.76rem;color:#475569;font-family:inherit}
+.asb-k b{font-size:1.05rem;color:var(--c)}
+.asb-k.on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 22%,transparent)}
+.asb-seg{display:inline-flex;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden}
+.asb-seg button{border:none;background:#fff;padding:6px 12px;font-size:.76rem;cursor:pointer;color:#475569;font-family:inherit}
+.asb-seg button.on{background:#0F172A;color:#fff}
+.asb-flt select,.asb-flt input{padding:6px 9px;border:1px solid #E2E8F0;border-radius:7px;font-size:.78rem;font-family:inherit;background:#fff}
+.asb-flt input{min-width:200px}
+.asb-btn{border:1px solid #16a34a;color:#16a34a;background:#fff;border-radius:7px;padding:6px 12px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit}
+.asb-stores{font-size:.74rem;color:#475569;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.asb-stores b{color:#EA580C}
+.asb-list{border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;background:#fff}
+.asb-row{display:grid;grid-template-columns:92px minmax(150px,1.1fr) minmax(220px,2.4fr) 96px 130px;gap:12px;padding:11px 14px;border-bottom:1px solid #F1F5F9;align-items:start;font-size:.8rem}
+.asb-row:last-child{border-bottom:none}
+.asb-row.done{background:#FAFAFA;color:#64748B}
+.asb-st{border:1px solid #E2E8F0;border-radius:999px;padding:3px 6px;font-size:.72rem;font-weight:700;font-family:inherit;background:#fff;cursor:pointer}
+.asb-st.s0{color:#B91C1C;border-color:#FECACA;background:#FEF2F2}.asb-st.s1{color:#B45309;border-color:#FDE68A;background:#FFFBEB}.asb-st.s2{color:#15803D;border-color:#BBF7D0;background:#F0FDF4}
+.asb-day{font-size:.7rem;color:#64748B;margin-top:5px}.asb-day.over{color:#DC2626;font-weight:700}
+.asb-p{font-weight:700;color:#0F172A}.asb-p em{font-style:normal;font-weight:600;color:#2563EB;margin-right:6px}
+.asb-p .as-tag{margin-left:6px}
+.asb-w{font-size:.72rem;color:#64748B;margin-top:3px}
+.asb-c3 div{line-height:1.45;margin-bottom:2px}.asb-c3 i,.asb-c4 i{font-style:normal;color:#94A3B8;font-size:.68rem;margin-right:6px}
+.asb-c3 .as-media{margin-top:6px}
+.asb-c4{font-size:.72rem;color:#334155}.asb-c4 .over{color:#DC2626;font-weight:700}
+.asb-c5{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.asb-c5 button{border:1px solid #E2E8F0;background:#fff;border-radius:6px;padding:3px 9px;font-size:.72rem;cursor:pointer;font-family:inherit;color:#334155;white-space:nowrap}
+.asb-c5 button:hover{background:#F1F5F9}
+.asb-src{font-size:.68rem;color:#94A3B8;text-align:right}.asb-src a{color:#2563EB}
+.asb-empty{padding:36px;text-align:center;color:#94A3B8;font-size:.85rem;border:1px dashed #E2E8F0;border-radius:10px}
+@media(max-width:820px){.asb-row{grid-template-columns:80px 1fr;}.asb-c3,.asb-c4,.asb-c5{grid-column:2}.asb-c5{flex-direction:row;align-items:center;flex-wrap:wrap}}
 .as-tag{font-size:.68rem;color:#64748b;border:1px solid #e2e8f0;border-radius:999px;padding:1px 7px}
 .as-st.s1{background:#fff7ed;color:#c2410c}.as-st.s2{background:#f1f5f9;color:#475569}
 .as-link{margin-left:auto;border:none;background:none;color:#2563eb;font-size:.78rem;cursor:pointer;padding:0}
@@ -15163,9 +15201,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <!-- 판매됐는데 회수 보고서가 아직 없는 건 — 놓치면 미수금으로 남는다 -->
                 <div id="seRecoveryAlert" style="display:none;margin-bottom:10px;"></div>
+                <div id="seViewSwitch" class="asb-sw"><button data-v="list" class="on" onclick="asBoardToggle(false)">전시품 목록</button><button data-v="as" onclick="asBoardToggle(true)">A/S 현황<span id="asbSwN"></span></button></div>
+                <div id="seAsBoard" style="display:none"></div>
                 <div id="seKindBar" style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;"></div>
                 <!-- 매출외출고 요청서 연결 여부 -->
-                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+                <div id="seSearchRow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
                     <div id="seLinkBar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
                     <input id="seSearchInput" type="text" placeholder="제품명, 구분, 단품코드, 색상, 위치, 매출외 수주번호 검색..."
                         oninput="seSearchQuery=this.value;seRenderTable(seCurrentStore)"
@@ -19662,6 +19702,7 @@ function seToggleSort(col) {
 }
 
 function seRenderTable(storeId) {
+    if (_asb.on && !_seMultiInner) setTimeout(asBoardRender);
     if (_seMulti && !_seMultiInner) { seRenderMulti(); return; }
     // 매장 계정은 다른 매장을 볼 수만 있다 — 수정 버튼을 감춘다 (실제 차단은 DB 규칙)
     const ro = false;   // 매장 공용 계정이라 매장별 보기 전용은 두지 않는다
@@ -23133,19 +23174,24 @@ async function asLoad(storeId, force) {
     }
     return _asRows[storeId];
 }
-function asFor(row) {
-    const L = _asRows[row.store_id] || [], sku = (row.sku || '').toUpperCase();
-    const ymd = x => String(x.issue_date || x.inspect_date || x.created_at || '');
-    return L.filter(x => x.display_id ? x.display_id === row.id
-            : x.sku ? sku && (x.sku[0] === '*' ? sku.endsWith(x.sku.slice(1).toUpperCase()) && (!x.product_ids || x.product_ids.split(',').includes(row.product_id)) : x.sku.toUpperCase() === sku) // *색상 = 같은 모델·같은 색 모두
-            : x.product_ids ? x.product_ids.split(',').includes(row.product_id) : false) // 모델명만 있는 기록 → 그 매장 같은 모델 모두
-        .sort((a, b) => ymd(b).localeCompare(ymd(a)));
+function asHit(x, row) {
+    const sku = (row.sku || '').toUpperCase();
+    return x.display_id ? x.display_id === row.id
+        : x.sku ? !!sku && (x.sku[0] === '*' ? sku.endsWith(x.sku.slice(1).toUpperCase()) && (!x.product_ids || x.product_ids.split(',').includes(row.product_id)) : x.sku.toUpperCase() === sku) // *색상 = 같은 모델·같은 색 모두
+        : x.product_ids ? x.product_ids.split(',').includes(row.product_id) : false; // 모델명만 있는 기록 → 그 매장 같은 모델 모두
 }
+const asYmd = x => String(x.issue_date || x.inspect_date || x.created_at || '').slice(0, 10);
+function asFor(row) {
+    return (_asRows[row.store_id] || []).filter(x => asHit(x, row)).sort((a, b) => asYmd(b).localeCompare(asYmd(a)));
+}
+const asDays = x => { const b = asYmd(x); if (!b) return null; const e = seIssueOpen(x) ? new Date().toLocaleDateString('sv-SE') : (x.done_date || new Date().toLocaleDateString('sv-SE'));
+    return Math.max(0, Math.round((new Date(e) - new Date(b)) / 864e5)); };
 function seIssueChip(row) {
     if (typeof row === 'string') row = { sku: row, store_id: seCurrentStore };
     const list = asFor(row); if (!list.length) return '';
     const open = list.filter(seIssueOpen).length;
-    return `<button class="as-chip ${open ? 'open' : ''}" onclick="event.stopPropagation();asOpen('${row.id || ''}','${asEsc(row.sku || '')}','${row.store_id || ''}')">A/S ${list.length}${open ? ` · 진행 ${open}` : ''}</button>`;
+    const top = list.find(seIssueOpen), d = top && asDays(top);
+    return `<button class="as-chip ${open ? 'open' : ''}" onclick="event.stopPropagation();asOpen('${row.id || ''}','${asEsc(row.sku || '')}','${row.store_id || ''}')">A/S ${list.length}${open ? ` · 진행 ${open}` : ''}</button>${top ? `<div class="as-chip-sub" title="${asEsc(top.symptom || '')}">${asEsc((top.symptom || '').replace(/^\[[^\]]*\]\s*/, ''))}${d != null ? ` · ${d}일째` : ''}</div>` : ''}`;
 }
 const asRowOf = (id, sku, store) => (id && (seDisplayData.find(d => d.id === id) || _layoutDisplays.find(d => d.id === id))) || { id, sku, store_id: store };
 let _asCtx = null;
@@ -23245,10 +23291,114 @@ async function asDelete(id) {
     _asCtx.edit = null; await asAfterChange(_asCtx.row.store_id);
 }
 async function asAfterChange(storeId) {
-    await asLoad(storeId, true); asRender();
+    await asLoad(storeId, true); if (_asCtx) asRender();
     if (storeId === seCurrentStore) { seIssues = {}; _asRows[storeId].forEach(x => { const k = (x.sku || '').toUpperCase(); (seIssues[k] = seIssues[k] || []).push(x); }); seRenderTable(storeId); }
     if (storeId === _layoutStore) { seItemCardRender(); seDispListRender(); seRedraw(); }
+    if (_asb.all) { _asb.all.recs = _asb.all.recs.filter(x => x.store_id !== storeId).concat(_asRows[storeId] || []); }
+    asBoardRender();
 }
+// ── A/S 현황: 기록 한 건 = 한 줄, 누르지 않아도 문제·조치가 보이게 ──
+const _asb = { on: false, scope: 'store', st: 'open', prod: '', sort: 'old', all: null, q: '' };
+function asBoardToggle(on) {
+    _asb.on = on; document.body.classList.toggle('se-asb', on);
+    document.querySelectorAll('#seViewSwitch button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'as') === on));
+    document.getElementById('seAsBoard').style.display = on ? '' : 'none';
+    if (on) asBoardRender();
+}
+const asCanAll = () => catIsHq() || (_catUser && CAT_VIEWERS.includes(_catUser.id)) || (_catUser && _catUser.store === '*');
+async function asBoardData() {
+    if (_asb.scope === 'all') {
+        if (!_asb.all) {
+            const el = document.getElementById('seAsBoard'); el.innerHTML = '<div class="asb-empty">전체 매장 A/S를 불러오는 중…</div>';
+            const [a, b] = await Promise.all([sbAll(() => _sb.from('display_issues').select('*')), sbAll(() => _sb.from('store_displays').select('id,store_id,product_id,sku,color_code,location,sold,quantity').eq('sold', false))]);
+            _asb.all = { recs: (a.data || a || []), rows: (b.data || b || []) };
+        }
+        return _asb.all;
+    }
+    await asLoad(seCurrentStore);
+    return { recs: _asRows[seCurrentStore] || [], rows: seDisplayData.filter(r => !r.sold) };
+}
+function asProdOf(x, hits) {
+    if (hits.length) return seEnName(seDispName(hits[0])) || seDispName(hits[0]);
+    return (x.product_ids || '').split(',')[0] || x.sku || '-';
+}
+async function asBoardRender() {
+    const el = document.getElementById('seAsBoard'); if (!el || !_asb.on) return;
+    if (_asb.scope === 'store' && !seCurrentStore) { el.innerHTML = '<div class="asb-empty">매장을 먼저 골라 주세요</div>'; return; }
+    const { recs, rows } = await asBoardData();
+    const today = new Date().toLocaleDateString('sv-SE'), ym = today.slice(0, 7);
+    const byStore = {}; rows.forEach(r => (byStore[r.store_id] = byStore[r.store_id] || []).push(r));
+    const all = recs.map(x => { const hits = (byStore[x.store_id] || []).filter(r => asHit(x, r));
+        return { x, hits, open: seIssueOpen(x), prod: asProdOf(x, hits), days: asDays(x), over: seIssueOpen(x) && x.plan_date && x.plan_date < today }; });
+    const nOpen = all.filter(r => r.open).length, nOver = all.filter(r => r.over).length, nDone = all.filter(r => !r.open && String(r.x.done_date || '').startsWith(ym)).length;
+    const sw = document.getElementById('asbSwN'); if (sw && _asb.scope === 'store') sw.textContent = nOpen ? ` ${nOpen}` : '';
+    let L = all.filter(r => _asb.st === 'all' || (_asb.st === 'open' ? r.open : _asb.st === 'over' ? r.over : _asb.st === 'month' ? !r.open && String(r.x.done_date || '').startsWith(ym) : !r.open));
+    if (_asb.prod) L = L.filter(r => r.prod === _asb.prod);
+    const q = _asb.q.trim().toLowerCase(); if (q) L = L.filter(r => [r.prod, r.x.symptom, r.x.action, r.x.sku, ...r.hits.map(h => h.location || '')].join(' ').toLowerCase().includes(q));
+    L.sort((a, b) => _asb.sort === 'old' ? asYmd(a.x).localeCompare(asYmd(b.x)) : asYmd(b.x).localeCompare(asYmd(a.x)));
+    _asb.view = L;
+    const prods = [...new Set(all.filter(r => _asb.st === 'all' || r.open === (_asb.st !== 'done' && _asb.st !== 'month')).map(r => r.prod))].sort();
+    const can = !!_catUser && !CAT_VIEWERS.includes(_catUser.id), stName = id => (seStores().find(s => s.id === id) || {}).name || id;
+    const chip = (k, n, l, c) => `<button class="asb-k ${_asb.st === k ? 'on' : ''}" style="--c:${c}" onclick="_asb.st='${k}';asBoardRender()"><b>${n}</b>${l}</button>`;
+    el.innerHTML = `<div class="asb-top">
+        ${chip('open', nOpen, '진행 중', '#EA580C')}${chip('over', nOver, '조치 예정 지남', '#DC2626')}${chip('month', nDone, '이번 달 완료', '#16A34A')}${chip('all', all.length, '전체', '#475569')}
+        <span class="asb-sp"></span>
+        ${asCanAll() ? `<div class="asb-seg"><button class="${_asb.scope === 'store' ? 'on' : ''}" onclick="_asb.scope='store';asBoardRender()">이 매장</button><button class="${_asb.scope === 'all' ? 'on' : ''}" onclick="_asb.scope='all';asBoardRender()">전체 매장</button></div>` : ''}
+    </div>
+    <div class="asb-flt">
+        <select onchange="_asb.prod=this.value;asBoardRender()"><option value="">모든 제품</option>${prods.map(p => `<option ${p === _asb.prod ? 'selected' : ''}>${asEsc(p)}</option>`).join('')}</select>
+        <select onchange="_asb.sort=this.value;asBoardRender()"><option value="old" ${_asb.sort === 'old' ? 'selected' : ''}>오래된 순</option><option value="new" ${_asb.sort === 'new' ? 'selected' : ''}>최근 순</option></select>
+        <input type="search" placeholder="문제·조치·위치 검색" value="${asEsc(_asb.q)}" oninput="_asb.q=this.value;clearTimeout(_asb.t);_asb.t=setTimeout(asBoardRender,250)">
+        <span class="asb-sp"></span>
+        <button class="asb-btn" onclick="asBoardCsv()">엑셀(CSV) 내려받기</button>
+    </div>
+    ${_asb.scope === 'all' ? (() => { const m = {}; all.filter(r => r.open).forEach(r => m[r.x.store_id] = (m[r.x.store_id] || 0) + 1);
+        const e = Object.entries(m).sort((a, b) => b[1] - a[1]); return e.length ? `<div class="asb-stores">매장별 진행 중 · ${e.map(([k, n]) => `<span>${asEsc(stName(k))} <b>${n}</b></span>`).join('')}</div>` : ''; })() : ''}
+    ${L.length ? `<div class="asb-list">${L.map(r => { const x = r.x, h = r.hits, st = x.status || (r.open ? '접수' : '완료');
+        const where = h.length ? [...new Set(h.map(d => [d.color_code, d.location].filter(Boolean).join(' · ')))].slice(0, 3).join(' / ') + (h.length > 1 ? ` · ${h.length}대` : '') : '매장에 해당 전시품 없음';
+        const common = !x.display_id && x.sku && x.sku[0] === '*' ? '같은 색상 공통' : !x.display_id && !x.sku && x.product_ids ? '같은 모델 공통' : '';
+        const src = /^컨플루언스/.test(x.source || '') ? '품질관리팀' : x.created_by ? '작성 ' + x.created_by : (x.source || '');
+        return `<div class="asb-row ${r.open ? '' : 'done'}">
+            <div class="asb-c1">${can && x.status !== undefined ? `<select class="asb-st s${AS_STEPS.indexOf(st)}" onchange="asQuick('${x.id}','${x.store_id}',this.value)">${AS_STEPS.map(k => `<option ${k === st ? 'selected' : ''}>${k}</option>`).join('')}</select>` : `<span class="as-st s${Math.max(0, AS_STEPS.indexOf(st))}">${st}</span>`}
+                <div class="asb-day ${r.over ? 'over' : ''}">${r.days != null ? (r.open ? `${r.days}일째` : `${r.days}일 걸림`) : ''}</div></div>
+            <div class="asb-c2"><div class="asb-p">${_asb.scope === 'all' ? `<em>${asEsc(stName(x.store_id))}</em>` : ''}${asEsc(r.prod)}${common ? `<span class="as-tag">${common}</span>` : ''}</div><div class="asb-w">${asEsc(where)}</div></div>
+            <div class="asb-c3"><div><i>문제</i>${asEsc(x.symptom || '-')}</div>${x.action || x.tech_note ? `<div><i>조치</i>${asEsc(x.action || x.tech_note)}</div>` : ''}
+                ${(x.media || []).length ? `<div class="as-media sm">${x.media.slice(0, 4).map(m => `<div class="as-th" onclick="asView('${m.p}','${m.t}')">${m.t === 'v' ? `<video src="${asUrl(m.p)}#t=0.5" preload="metadata" muted playsinline></video><span class="as-play">▶</span>` : `<img src="${asUrl(m.p)}" loading="lazy" alt="">`}</div>`).join('')}</div>` : ''}</div>
+            <div class="asb-c4">${[['접수', x.issue_date], ['점검', x.inspect_date], ['예정', x.plan_date], ['조치', x.done_date]].filter(a => a[1]).map(([k, v]) => `<div class="${k === '예정' && r.over ? 'over' : ''}"><i>${k}</i>${String(v).slice(2).replace(/-/g, '.')}</div>`).join('')}</div>
+            <div class="asb-c5"><div class="asb-src">${asEsc(src)}${x.source_url ? ` · <a href="${asEsc(x.source_url)}" target="_blank" rel="noopener">원문</a>` : ''}</div>
+                <button onclick="asBoardOpen('${x.id}')">상세</button>${h.length ? `<button onclick="asGoSpace('${x.store_id}','${h[0].id}')">공간에서 보기</button>` : ''}</div>
+        </div>`; }).join('')}</div>` : `<div class="asb-empty">${_asb.st === 'open' ? '진행 중인 A/S가 없어요' : '해당하는 A/S가 없어요'}</div>`}`;
+}
+function asBoardOpen(id) {
+    const r = (_asb.view || []).find(v => v.x.id === id); if (!r) return;
+    if (!_asRows[r.x.store_id]) _asRows[r.x.store_id] = (_asb.all ? _asb.all.recs.filter(x => x.store_id === r.x.store_id) : []);
+    const d = r.hits[0]; asOpen(d ? d.id : '', d ? d.sku || '' : r.x.sku || '', r.x.store_id);
+}
+async function asQuick(id, store, st) {
+    const L = _asRows[store] || (_asb.all ? _asb.all.recs : []), x = L.find(v => v.id === id) || (_asb.all && _asb.all.recs.find(v => v.id === id)); if (!x) return;
+    const today = new Date().toLocaleDateString('sv-SE'), upd = { status: st, updated_at: new Date().toISOString() };
+    if (st === '완료' && !x.done_date) upd.done_date = today;
+    upd.history = [...(Array.isArray(x.history) ? x.history : []), { t: upd.updated_at, u: seWho(), c: `상태 ${x.status || '-'} → ${st}${upd.done_date ? `, 조치일 ${today}` : ''}` }];
+    const { error } = await _sb.from('display_issues').update(upd).eq('id', id);
+    if (error) { alert('바꾸지 못했습니다: ' + error.message); asBoardRender(); return; }
+    Object.assign(x, upd); if (_asb.all) { const y = _asb.all.recs.find(v => v.id === id); if (y && y !== x) Object.assign(y, upd); }
+    if (_asRows[store]) await asAfterChange(store); else asBoardRender();
+}
+function asBoardCsv() {
+    const stName = id => (seStores().find(s => s.id === id) || {}).name || id, q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const head = ['매장', '상태', '제품', '색상·위치', '문제', '조치', '접수일', '점검일', '조치 예정', '조치일', '경과일', '출처', '원문'];
+    const lines = (_asb.view || []).map(r => { const x = r.x; return [stName(x.store_id), x.status || (r.open ? '접수' : '완료'), r.prod, [...new Set(r.hits.map(d => [d.color_code, d.location].filter(Boolean).join(' ')))].join(' / '),
+        x.symptom, x.action || x.tech_note, x.issue_date, x.inspect_date, x.plan_date, x.done_date, r.days, /^컨플루언스/.test(x.source || '') ? '품질관리팀' : x.created_by || x.source, x.source_url].map(q).join(','); });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [head.map(q).join(','), ...lines].join('\n')], { type: 'text/csv' }));
+    a.download = `AS현황_${_asb.scope === 'all' ? '전체매장' : stName(seCurrentStore)}_${new Date().toLocaleDateString('sv-SE')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function asGoSpace(store, displayId) {
+    seSwitchTab('zone'); const sel = document.getElementById('seStoreSelect');
+    if (_layoutStore !== store) { sel.value = store; await seLayoutLoadStore(); }
+    for (let i = 0; i < 40 && !_layoutDisplays.some(d => d.id === displayId); i++) await new Promise(r => setTimeout(r, 150));
+    const d = _layoutDisplays.find(v => v.id === displayId); if (d) seDispPick(d._vid);
+}
+
 // ── A/S 사진·영상: 브라우저에서 압축 후 업로드 (사진 1600px JPEG, 영상 720p·약 1Mbps) ──
 const AS_BUCKET = 'display-as', AS_VID_MAX = 90;
 const asUrl = p => _sb.storage.from(AS_BUCKET).getPublicUrl(p).data.publicUrl;
