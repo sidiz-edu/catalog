@@ -2412,7 +2412,31 @@
             padding: 4px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap;
         }
         .guest-print-btn:active { background: rgba(255,255,255,0.35); }
-        body.guest-mode .page-wrapper { padding-top: calc(64px + 36px); }
+        body.guest-mode:not(.guest-sale) .page-wrapper { padding-top: 0; }
+        body.guest-mode #products { padding-top: 24px; }
+        body.guest-mode #compare .chip-group-divider { display: none; }
+        html.share-link #mTabBar, html.share-link #seMgmtBtn, html.share-link #promoBanner, html.share-link .hamburger,
+        html.share-link:not(.staff-in) .guest-print-btn, html.share-link .quote-b2b-btn { display: none !important; }
+        body.guest-mode #headerNav, body.guest-mode #catSeg, body.guest-mode .sku-copy-group { display: none !important; }
+        body.guest-mode .section { scroll-margin-top: 112px; }
+        #guestHead { padding: 92px max(20px, calc((100% - 1020px) / 2)) 18px; word-break: keep-all; }
+        #guestHead .gh-from { font-size: .84rem; font-weight: 700; color: #003EFF; margin-bottom: 6px; }
+        #guestHead .gh-title { font-size: 1.5rem; line-height: 1.3; font-weight: 800; color: #0f172a; margin: 0 0 6px; }
+        #guestHead .gh-sub { font-size: .92rem; line-height: 1.55; color: #475569; margin: 0; }
+        #guestHead .guest-print-btn { margin-top: 12px; background: #fff; border: 1px solid #cbd5e1; color: #334155; font-size: .78rem; padding: 7px 12px; }
+        #guestNav { position: sticky; top: 64px; z-index: 60; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px max(20px, calc((100% - 1020px) / 2)); background: rgba(255,255,255,.96); border-bottom: 1px solid #e2e8f0; }
+        #guestNav[hidden] { display: none; }
+        #guestNav button { flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #e2e8f0; background: #fff; color: #334155; font-size: .88rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+        #guestNav button.on { background: #003EFF; border-color: #003EFF; color: #fff; }
+        #guestCta { display: none; }
+        @media screen and (max-width: 768px) {
+            #guestCta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 410; display: flex; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #e2e8f0; }
+            #guestCta a { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid #cbd5e1; color: #1e293b; font-size: .95rem; font-weight: 700; text-decoration: none; }
+            #guestCta a.call { flex: 1.6; background: #003EFF; border-color: #003EFF; color: #fff; }
+            body.has-guest-cta, body.has-guest-cta #detail.active { padding-bottom: 90px !important; }
+        }
+        @media print { #guestHead, #guestNav, #guestCta { display: none !important; } }
+        .detail-hero > * { min-width: 0; }
 
         /* ══ 게스트 모드: 한 페이지 스크롤 뷰 ══ */
         body.guest-mode .section { display: block; }
@@ -2424,10 +2448,11 @@
             z-index: 400;
             overflow-y: auto;
             background: #f3f5fb;
-            padding-top: 100px;
+            padding-top: 0;
         }
         body.guest-mode #detail.active .back-link {
-            top: 100px;
+            top: 0;
+            margin: 0 -16px 16px;
             background: rgba(243,245,251,0.97);
             font-size: 1rem;
             font-weight: 700;
@@ -4070,10 +4095,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <!-- ══ 링크 생성 모달 ══ -->
 <!-- ══ 게스트 모드 배너 ══ -->
-<div class="guest-banner" id="guestBanner">
-    <span>📎 시디즈 매장에서 맞춤 안내 링크를 보내드렸습니다</span>
-    <button class="guest-print-btn" onclick="openCatalogPrintModal()">🖨 카탈로그 인쇄</button>
-</div>
+<div id="guestBanner" hidden></div>
 
 <!-- ══ 배포 모드 전용 페이지 ══ -->
 <div class="deploy-page" id="deployPage" style="display:none">
@@ -4226,7 +4248,17 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- ══ 카탈로그 인쇄 표지 (guest-mode print에서만 표시) ══ -->
 <div id="printCover"></div>
 
+<!-- 고객 공유 링크 머리말 -->
+<div id="guestHead" hidden>
+    <div class="gh-from" id="ghFrom"></div>
+    <h1 class="gh-title" id="ghTitle"></h1>
+    <p class="gh-sub" id="ghSub"></p>
+    <button class="guest-print-btn" onclick="openCatalogPrintModal()" title="로그인한 직원에게만 보입니다">🖨 카탈로그 인쇄 (직원용)</button>
+</div>
+<nav id="guestNav" hidden></nav>
 <div class="page-wrapper">
+
+
 
 <!-- HERO -->
 <script>/* 고객 공유 링크(카탈로그·장바구니)로 들어오면 SE용 첫 화면을 그리기 전에 숨긴다 */
@@ -6490,6 +6522,7 @@ const CAT_VIEWERS = ['sidiz_contact', 'sidiz_qa', 'sidiz_fi'];   // DB role=view
 const catIdOf = email => String(email || '').split('@')[0].toLowerCase();
 const _catSet = session => {
     const id = session && session.user ? catIdOf(session.user.email) : '';
+    document.documentElement.classList.toggle('staff-in', !!id);
     _catUser = id ? { id, role: id === 'hq' ? 'hq' : 'staff', store: null } : null;
     if (_catUser && id !== 'hq' && id !== 'staff') {
         _sb.from('catalog_staff').select('store_id').maybeSingle().then(({ data }) => {
@@ -6643,13 +6676,18 @@ async function hashString(str) {
 let _logoLongPressed = false;
 function goHome() {
     if (_logoLongPressed) return; // 롱프레스 완료 시 홈 이동 차단
-    if (document.body.classList.contains('guest-mode')) { location.href = location.pathname; return; } // 공유 링크 화면 → 카탈로그 첫 화면
+    if (document.body.classList.contains('guest-mode')) { // 직원은 카탈로그 첫 화면으로, 고객은 받은 화면 맨 위로
+        if (_catUser) { location.href = location.pathname; return; }
+        if (document.getElementById('detail').classList.contains('active')) closeDetailBack();
+        window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
     navigate('products', document.querySelector('.header-nav a:first-child'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // ── 편집 모드 롱프레스 (로고 3초) ──
 function startAdminPress() {
+    if (document.documentElement.classList.contains('share-link') && !_catUser) return; // 고객 화면에서는 직원 로그인 창을 띄우지 않는다
     _logoLongPressed = false;
     const logo = document.getElementById('adminTrigger');
     logo.classList.add('pressing');
@@ -7053,7 +7091,6 @@ function applyGuestParams() {
     if (!params.has('s') && !params.has('p') && !params.has('detail') && !params.has('st')) return;
 
     // 게스트 배너 표시
-    document.getElementById('guestBanner').classList.add('show');
     document.body.classList.add('guest-mode');
 
     const nav = document.getElementById('headerNav');
@@ -7100,7 +7137,6 @@ function applyGuestParams() {
         // displaySale 단독 허용 시: 데이터 로드 + 섹션 활성화
         if (allowedSections.includes('displaySale') && allowedSections.length === 1) {
             document.getElementById('heroSection').style.display = 'none';
-            document.getElementById('guestBanner').style.display = 'none';
             ['fabSEGuide','fabPromo','fabLineup','reportFab','seMgmtBtn'].forEach(id => {
                 const el = document.getElementById(id); if (el) el.style.display = 'none';
             });
@@ -7193,10 +7229,44 @@ function applyGuestParams() {
 
     // ── 시작 섹션/제품 상세 오버라이드 ──
     const detail = params.get('detail');
+    guestHeadRender(allowedSections, allowedProducts, storeParam);
     if (detail) {
         setTimeout(() => showDetail(detail), 100);
     }
 }
+// 고객 공유 화면: 누가 보냈고 무엇이 있는지 먼저 알려 주고, 섹션은 한 줄 메뉴로 오간다
+const GUEST_NAV = { products: '의자', compare: '비교', process: '구매 후 안내', posture: '올바른 사용법', care: '관리법' };
+function guestHeadRender(secs, prods, st) {
+    if (secs && secs.length === 1 && secs[0] === 'displaySale') { document.body.classList.add('guest-sale'); return; }
+    const stores = st && st !== 'all' ? storeData.filter(s => st.split(',').includes(s.id)) : [];
+    const one = stores.length === 1 ? stores[0] : null;
+    const n = prods ? prods.filter(id => products[id]).length : 0;
+    const has = k => !secs || secs.includes(k);
+    document.getElementById('ghFrom').textContent = (one ? one.name : '시디즈 매장') + '에서 보내드려요';
+    document.getElementById('ghTitle').textContent = !has('products') ? '시디즈 의자 안내' : n ? `고객님께 추천드리는 의자 ${n}개` : '시디즈 의자 둘러보기';
+    document.getElementById('ghSub').textContent = has('products') ? '의자를 누르면 색상, 가격, 기능을 자세히 볼 수 있어요.' : '필요할 때 언제든 다시 열어 보세요.';
+    document.getElementById('guestHead').hidden = false;
+    const items = (secs || ['products', 'compare']).filter(k => GUEST_NAV[k] && document.getElementById(k)).map(k => [k, GUEST_NAV[k] + (k === 'products' && n ? ` ${n}` : '')]);
+    if (st) items.push(['stores', '매장 안내']);
+    // 화면 순서대로 놓는다
+    items.sort((a, b) => document.getElementById(a[0]).compareDocumentPosition(document.getElementById(b[0])) & 4 ? -1 : 1);
+    const nav = document.getElementById('guestNav');
+    if (items.length > 1) {
+        nav.innerHTML = items.map(([k, l], i) => `<button data-s="${k}" class="${i ? '' : 'on'}" onclick="document.getElementById('${k}').scrollIntoView({ behavior: 'smooth' })">${l}</button>`).join('');
+        nav.hidden = false;
+        const sync = () => { let cur = items[0][0]; items.forEach(([k]) => { if (document.getElementById(k).getBoundingClientRect().top < 180) cur = k; });
+            if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = items[items.length - 1][0];
+            nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === cur)); };
+        addEventListener('scroll', sync, { passive: true });
+    }
+    if (one) { // 매장 하나를 골라 보냈으면 전화·길찾기를 늘 손 닿는 곳에
+        const bar = document.createElement('div'); bar.id = 'guestCta';
+        bar.innerHTML = `<a href="tel:${one.phone}" class="call">매장에 전화하기</a><a href="${one.naverUrl}" target="_blank" rel="noopener">길찾기</a>`;
+        document.body.appendChild(bar); document.body.classList.add('has-guest-cta');
+    }
+}
+// 휴대폰 '뒤로'를 눌렀을 때 링크 밖으로 나가지 않고 상세만 닫는다
+window.addEventListener('popstate', () => { const d = document.getElementById('detail'); if (document.body.classList.contains('guest-mode') && d.classList.contains('active')) closeDetailBack(true); });
 let generatedUrl = '';
 
 // ── 배포 프로모션 토글 미리보기 ──
@@ -10958,8 +11028,9 @@ function heroClear(focus = true) {
 
 // ── NAVIGATION ──
 let _savedScrollY = 0;
-function closeDetailBack() {
+function closeDetailBack(fromPop) {
     if (document.body.classList.contains('guest-mode')) {
+        if (fromPop !== true && history.state && history.state.gd) { history.back(); return; }
         document.getElementById('detail').classList.remove('active');
         setTimeout(() => window.scrollTo({ top: _savedScrollY, behavior: 'smooth' }), 50);
     } else {
@@ -11868,8 +11939,9 @@ function showDetail(productId) {
 
     // 화면 전환
     if (document.body.classList.contains('guest-mode')) {
-        _savedScrollY = window.scrollY;
-        document.getElementById('detail').classList.add('active');
+        const _dt = document.getElementById('detail');
+        if (!_dt.classList.contains('active')) { _savedScrollY = window.scrollY; if (!(history.state && history.state.gd)) history.pushState({ gd: 1 }, ''); }
+        _dt.classList.add('active'); _dt.scrollTop = 0;
         window.scrollTo({ top: 0, behavior: 'instant' });
     } else {
         document.getElementById('heroSection').style.display = 'none';
@@ -14877,7 +14949,25 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrModal
 #seSaveBtn.dirty{background:#C8FF00;animation:seSavePulse 1.4s infinite}
 @keyframes seSavePulse{0%{box-shadow:0 0 0 0 rgba(170,230,0,.75)}70%{box-shadow:0 0 0 10px rgba(170,230,0,0)}100%{box-shadow:0 0 0 0 rgba(170,230,0,0)}}
 .as-chip-sub{font-size:.66rem;color:#9a3412;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.asb-sw{display:inline-flex;background:#F1F5F9;border-radius:9px;padding:3px;margin-bottom:10px;gap:2px}
+.se-listtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#seListTools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#seListTools button,#seFltBtn{padding:7px 13px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;color:#334155;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+#seListTools button:hover,#seFltBtn:hover:not(:disabled){background:#F1F5F9}
+#seListTools button.main{background:#003EFF;border-color:#003EFF;color:#fff}
+#seListTools button.main:hover{background:#0033D6}
+#seFltBtn:disabled{cursor:default;color:#003EFF;border-color:#003EFF}
+body.se-asb #seListTools,body.se-nostore #seListTools{display:none}
+#seDragHint{font-size:.72rem;color:var(--se-muted);margin-left:auto}
+@media(max-width:768px){#seDispDocPick,#seReqDocPick,#recDocPick,#traDocPick,#audDocPick,#accDocPick{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:3px 0}
+#seDispDocPick>*,#seReqDocPick>*,#recDocPick>*,#traDocPick>*,#audDocPick>*,#accDocPick>*{flex:none}
+#seAccNote,#seDragHint{display:none!important}}
+.kb-h{font-size:.72rem;color:#475569;font-weight:700;min-width:52px}
+#seKindBar .kb-src{display:none;order:9}
+#seLinkBar{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+body.se-flt #seKindBar .kb-src,body.se-flt #seLinkBar{display:flex}
+#seUnmChip{padding:3px 10px;border-radius:999px;cursor:pointer;font-size:.72rem;font-weight:600;background:#fff;color:#b45309;border:1px solid var(--se-border);white-space:nowrap}
+#seUnmChip.on{background:#b45309;color:#fff;border-color:#b45309}
+.asb-sw{display:inline-flex;background:#F1F5F9;border-radius:9px;padding:3px;gap:2px}
 .asb-sw button{border:none;background:none;padding:6px 16px;border-radius:7px;font-size:.82rem;font-weight:700;color:#64748B;cursor:pointer;font-family:inherit}
 .asb-sw button.on{background:#fff;color:#0F172A;box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .asb-sw button span{color:#EA580C;margin-left:2px}
@@ -15202,16 +15292,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
             <div id="seDispDocPick" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:10px;"></div>
-            <div id="seViewSwitch" class="asb-sw"><button data-v="list" class="on" onclick="asBoardToggle(false)">전시품 목록</button><button data-v="as" onclick="asBoardToggle(true)">A/S 현황<span id="asbSwN"></span></button></div>
+            
+                <div class="se-listtop"><div id="seViewSwitch" class="asb-sw"><button data-v="list" class="on" onclick="asBoardToggle(false)">전시품 목록</button><button data-v="as" onclick="asBoardToggle(true)">A/S 현황<span id="asbSwN"></span></button></div>
+                <div id="seListTools">
+                    <span id="seReadonlyNote" style="display:none;font-size:0.78rem;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:5px 10px;">👀 다른 매장 — 보기 전용 (수정은 내 매장만)</span>
+                    <button id="seExportBtn" onclick="seExportExcel()" title="지금 표에 보이는 전시품(검색·필터 적용)을 엑셀로 내려받습니다">엑셀 받기</button>
+                    <button onclick="sePrintDisplayList()" title="지금 표에 보이는 전시품(모아 보기·필터·검색 적용)을 인쇄합니다">목록 인쇄</button>
+                    <button onclick="sePrintTagsOnSale()" title="소분류가 '판매 중'인 전시품 가격택을 모두 인쇄합니다">판매 중 가격택 인쇄</button>
+                    <button class="se-edit-only main" onclick="seOpenAddModal()">＋ 전시품 추가</button>
+                </div></div>
                 <div id="seAsBoard" style="display:none"></div>
             <div id="seStoreContent" style="display:none;">
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-                    <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--se-muted);">전시품 목록</div>
-                <div id="seDragHint" style="font-size:0.72rem;color:var(--se-muted);">행을 끌어 순서를 바꿀 수 있습니다</div>
-                    <button onclick="sePrintTagsOnSale()" style="margin-left:auto;background:transparent;border:1.5px solid var(--se-border);border-radius:8px;padding:7px 13px;color:var(--se-muted);font-size:0.78rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;" title="소분류가 '판매 중'인 전시품 가격택을 모두 인쇄합니다">🏷 판매중 전시품 가격택 모두 인쇄</button>
-                    <span id="seReadonlyNote" style="display:none;font-size:0.78rem;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:5px 10px;">👀 다른 매장 — 보기 전용 (수정은 내 매장만)</span>
-                    <button class="se-edit-only" onclick="seOpenAddModal()" style="background:#003EFF;border:none;border-radius:8px;padding:7px 15px;color:#fff;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;">＋ 전시 제품 추가</button>
-                </div>
                 <div id="seBatchBar" style="display:none;align-items:center;gap:8px;margin-bottom:8px;">
                     <span id="seSelCount" style="font-size:0.78rem;color:var(--se-muted);"></span>
                     <button onclick="seOpenMoveModal()" style="padding:5px 14px;border-radius:6px;border:none;background:#3b82f6;color:#fff;cursor:pointer;font-size:0.8rem;font-weight:600;">선택 이동</button>
@@ -15221,18 +15312,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 <!-- 판매됐는데 회수 보고서가 아직 없는 건 — 놓치면 미수금으로 남는다 -->
                 <div id="seRecoveryAlert" style="display:none;margin-bottom:10px;"></div>
                 
-                <div id="seKindBar" style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;"></div>
-                <!-- 매출외출고 요청서 연결 여부 -->
                 <div id="seSearchRow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
-                    <div id="seLinkBar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
                     <input id="seSearchInput" type="text" placeholder="제품명, 구분, 단품코드, 색상, 위치, 매출외 수주번호 검색..."
                         oninput="seSearchQuery=this.value;seRenderTable(seCurrentStore)"
-                        style="flex:1;min-width:220px;box-sizing:border-box;padding:6px 12px;border:1px solid var(--se-border);border-radius:6px;font-size:0.82rem;background:var(--se-raised);color:var(--se-text);font-family:'Outfit',sans-serif;">
-                    <button id="seExportBtn" onclick="seExportExcel()" title="지금 표에 보이는 전시품(검색·필터 적용)을 엑셀로 내려받습니다"
-                        style="padding:6px 13px;border-radius:6px;border:1.5px solid #16a34a;background:transparent;color:#16a34a;cursor:pointer;font-size:0.8rem;font-weight:700;white-space:nowrap;font-family:'Outfit',sans-serif;">📥 엑셀</button>
-                    <button onclick="sePrintDisplayList()" title="지금 표에 보이는 전시품(모아 보기·필터·검색 적용)을 인쇄합니다"
-                        style="padding:6px 13px;border-radius:6px;border:1.5px solid #0f172a;background:transparent;color:#0f172a;cursor:pointer;font-size:0.8rem;font-weight:700;white-space:nowrap;font-family:'Outfit',sans-serif;">🖨 인쇄</button>
+                        style="flex:1;min-width:200px;max-width:560px;box-sizing:border-box;padding:6px 12px;border:1px solid var(--se-border);border-radius:6px;font-size:0.82rem;background:var(--se-raised);color:var(--se-text);font-family:'Outfit',sans-serif;">
+                    <button id="seFltBtn" onclick="seFltToggle()" aria-expanded="false">상세 필터 ▾</button>
+                    <span id="seDragHint">행을 끌어 순서를 바꿀 수 있어요</span>
                 </div>
+                <div id="seKindBar" style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;"></div>
+                <div id="seLinkBar"></div>
+                <!-- 매출외출고 요청서 연결 여부 -->
+                
                 <div id="seLinkDesc" style="display:none;margin-bottom:8px;font-size:0.72rem;line-height:1.6;color:var(--se-muted);"></div>
                 <!-- 표가 상단 고정이라 아래에 두면 스크롤할 때 표 위를 지나가며 행을 잘라 보인다 -->
                 <div id="seUnmatchedRef" style="display:none;margin-bottom:8px;"></div>
@@ -16767,6 +16857,17 @@ function seRenderRecoveryFlat() {
 // '요청서 없음' 전시품을 볼 때, 반대편(요청서엔 있는데 전시품이 없는 품목)을 아래에 붙인다.
 // 둘은 같은 실물이 코드 오타로 갈라진 경우가 많아 나란히 봐야 짝이 보인다.
 let _seUnmOpen = false, _seUnmRows = [];
+// 조달·매출외출고 연결은 가끔 쓰는 필터라 접어 둔다. 걸려 있을 때는 숨기지 않는다
+let _seFltOpen = false;
+function seFltToggle() { _seFltOpen = !_seFltOpen; seFltSync(); }
+function seFltSync() {
+    const n = (/^src_/.test(seKindFilter) ? 1 : 0) + (seLinkFilter !== 'all' ? 1 : 0), open = _seFltOpen || n > 0;
+    const any = !!document.querySelector('#seKindBar .kb-src button, #seLinkBar button'), b = document.getElementById('seFltBtn');
+    document.body.classList.toggle('se-flt', open);
+    if (!b) return;
+    b.style.display = any ? '' : 'none'; b.disabled = n > 0; b.setAttribute('aria-expanded', open);
+    b.textContent = n ? `상세 필터 ${n}개 적용 중` : open ? '상세 필터 접기 ▴' : '상세 필터 ▾';
+}
 function seToggleUnmatched() { _seUnmOpen = !_seUnmOpen; seRenderUnmatchedRef(); }
 
 // 요청서 한 줄을 그대로 전시품으로 만든다. 요청서가 기준이므로 코드·색상·수량을
@@ -16861,7 +16962,13 @@ function seRenderUnmatchedRef() {
     rows.forEach(x => { x._need = qtyMode ? x.qty - (dispQty[x.sku] || 0) : x.qty; });
     _seUnmRows = rows;
 
-    box.style.display = '';
+    document.getElementById('seUnmChip')?.remove();
+    box.style.display = qtyMode || (rows.length && _seUnmOpen) ? '' : 'none';
+    if (rows.length && !qtyMode && !_seMulti) {
+        const bar = document.getElementById('seKindBar'); let t = bar && bar.querySelector('.kb-todo');
+        if (bar && !t) { bar.insertAdjacentHTML('beforeend', '<div class="kb-todo" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><span class="kb-h">확인 필요</span></div>'); t = bar.querySelector('.kb-todo'); }
+        if (t) t.insertAdjacentHTML('beforeend', `<button id="seUnmChip" class="${_seUnmOpen ? 'on' : ''}" onclick="seToggleUnmatched()" title="요청서에는 적혀 있는데 전시품으로 등록되지 않은 품목입니다">📄 요청서에만 있는 품목 (${rows.length}) ${_seUnmOpen ? '▴' : '▾'}</button>`);
+    }
     if (!rows.length) {
         box.innerHTML = `<div style="border:1px dashed var(--se-border);border-radius:10px;padding:5px 13px;color:#94a3b8;font-size:0.78rem;">
             ${qtyMode ? '수량이 다른 품목이 없습니다.' : '이 매장은 매출외출고 요청서의 품목이 전시품에 모두 등록돼 있습니다.'}</div>`;
@@ -17414,7 +17521,10 @@ function seRenderDocPick() {
     const many = row(seDocStores()), one = row(cur ? [cur] : []);
     [['seReqDocPick', many], ['recDocPick', many], ['traDocPick', many], ['seDispDocPick', many], ['audDocPick', one], ['accDocPick', one]].forEach(([id, h]) => {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = h;
+        if (!el) return;
+        const x = el.scrollLeft; el.innerHTML = h; el.scrollLeft = x;
+        const b = [...el.querySelectorAll('button')].find(v => /0, 62, 255/.test(v.style.backgroundColor)); // 휴대폰: 고른 매장이 보이게
+        if (b && el.scrollWidth > el.clientWidth) { const r = b.getBoundingClientRect(), p = el.getBoundingClientRect(); if (r.left < p.left || r.right > p.right) el.scrollLeft += r.left - p.left - p.width / 3; }
     });
     const z = document.getElementById('seZoneDocPick');
     if (z) {
@@ -19393,10 +19503,11 @@ function seLoadStore() { return (_seLoadQ = _seLoadQ.then(seLoadStoreNow, seLoad
 async function seLoadStoreNow() {
     seRenderDocPick();
     const picks = [..._seDocPick];
-    if (picks.length >= 2) return seLoadMulti(picks);
+    if (picks.length >= 2) { document.body.classList.remove('se-nostore'); return seLoadMulti(picks); }
     _seMulti = null;
     document.body.classList.remove('se-multi');
     const storeId = picks[0] || document.getElementById('seStoreSelect').value;
+    document.body.classList.toggle('se-nostore', !storeId);
     if (!storeId) {
         document.getElementById('seStoreContent').style.display = 'none';
         document.getElementById('seStorePlaceholder').style.display = '';
@@ -19541,6 +19652,7 @@ function seRenderMulti() {
     tbody.innerHTML = parts.join('');
     document.getElementById('seKindBar').innerHTML = seSumBars(kinds);
     document.getElementById('seLinkBar').innerHTML = seSumBars(links);
+    seFltSync();
     seExportRows = exp;
 }
 function seOpenOneStore(id) {
@@ -19779,6 +19891,7 @@ function seRenderTable(storeId) {
     const demoCount = seDisplayData.filter(r => !r.sold && isDemo(r)).length;
     const hasOpenIssue = row => asFor(row).some(seIssueOpen);
     const asCount  = seDisplayData.filter(hasOpenIssue).length;
+    seComputeNeedRecovery();   // 건수를 세기 전에 먼저 계산한다
     const recCount = seDisplayData.filter(seNeedsRecovery).length;
     seDisplayData.forEach(r => kc[kindOf(r)]++);
     // 해당 구분이 0건이면 버튼이 사라져 필터가 갇히므로 푼다
@@ -19791,31 +19904,11 @@ function seRenderTable(storeId) {
         : k === 'in' ? seDisplayData.filter(r => !r.sold && !seIsLost(r)).length
         : k === 'out' ? seDisplayData.filter(r =>  r.sold).length : kc[k];
     if (seKindFilter !== 'all' && !kindAvail(seKindFilter) && !_seMultiInner) seKindFilter = 'all';
-    seComputeNeedRecovery();
     const alertBox = document.getElementById('seRecoveryAlert');
     if (alertBox) {
-        const need = seDisplayData.filter(seNeedsRecovery);
-        alertBox.style.display = need.length ? '' : 'none';
-        if (need.length) {
-            const list = need.slice(0, 6).map(r => r.sku).join(', ') + (need.length > 6 ? ` 외 ${need.length - 6}건` : '');
-            const mix = Object.entries(need.reduce((a, r) => {
-                const e = seExitOf(r); const k = e ? seExitLabel(e) : '반출';
-                a[k] = (a[k] || 0) + 1; return a;
-            }, {})).map(([k, n]) => `${k} ${n}`).join(' · ');
-            // 표를 한 줄이라도 더 보여주려고 한 줄로 접었다 — 자세한 건 마우스를 올리면 뜬다
-            const tip = ('전시에서 빠졌는데 거래처 변경 협조전과 회수 및 처리결과 보고서가 아직 올라오지 않았습니다.'
-                + String.fromCharCode(10) + '등록하지 않으면 미수금(매출외)으로 남습니다.'
-                + String.fromCharCode(10) + String.fromCharCode(10)
-                + need.map(r => r.sku).join(String.fromCharCode(10))).replace(/"/g, '&quot;');
-            alertBox.innerHTML = `<div title="${tip}" style="display:flex;gap:8px;align-items:center;background:#fef2f2;border:1px solid #fca5a5;border-left:5px solid #dc2626;border-radius:9px;padding:6px 13px;">
-                <span style="font-size:0.95rem;line-height:1;flex-shrink:0;">🧾</span>
-                <b style="color:#b91c1c;font-size:0.82rem;white-space:nowrap;flex-shrink:0;">거래처 변경·회수보고서 필요 ${need.length}건</b>
-                <span style="color:#7f1d1d;font-size:0.74rem;white-space:nowrap;flex-shrink:0;">· ${mix}</span>
-                <span style="font-family:monospace;font-size:0.71rem;color:#b91c1c;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${list}</span>
-                <button onclick="seKindFilter='needrec';seRenderTable(seCurrentStore)"
-                    style="flex-shrink:0;background:#dc2626;border:none;border-radius:6px;padding:3px 11px;color:#fff;font-size:0.73rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;">해당 ${need.length}건만 보기</button>
-            </div>`;
-        }
+        const on = seKindFilter === 'needrec' && recCount > 0;   // 건수는 '확인 필요' 칩에 있다. 골랐을 때만 뜻을 풀어 준다
+        alertBox.style.display = on ? '' : 'none';
+        alertBox.innerHTML = on ? `<div style="background:#fef2f2;border-radius:8px;padding:8px 13px;font-size:0.78rem;color:#7f1d1d;line-height:1.6;"><b>전시에서 빠졌는데 거래처 변경 협조전과 회수보고서가 아직 없는 제품입니다.</b> 등록하지 않으면 미수금(매출외)으로 남습니다.</div>` : '';
     }
     const bar = document.getElementById('seKindBar');
     if (bar) {
@@ -19892,13 +19985,13 @@ function seRenderTable(storeId) {
                 ])}
                 ${group('lost', `위치 확인 불가 (${lostN})`, SE_MAJOR.lost[1], [])}
             </div>
-            ${(srcN.store || srcN.hq || _seMultiInner) ? `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-                <span style="font-size:0.68rem;color:var(--se-muted);font-weight:700;">조달</span>
+            ${(srcN.store || srcN.hq || _seMultiInner) ? `<div class="kb-src" style="gap:5px;align-items:center;flex-wrap:wrap;">
+                <span class="kb-h">조달</span>
                 ${[['src_store', `${SE_SOURCE.store[0]} (${srcN.store})`, SE_SOURCE.store[1]],
                    ['src_hq',    `${SE_SOURCE.hq[0]} (${srcN.hq})`,    SE_SOURCE.hq[1]]]
                   .filter(([k]) => avail(k)).map(plain).join('')}</div>` : ''}
-            ${extras.length ? `<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-                <span style="font-size:0.68rem;color:var(--se-muted);font-weight:700;">따로 보기</span>
+            ${extras.length ? `<div class="kb-todo" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                <span class="kb-h">확인 필요</span>
                 ${extras.map(plain).join('')}</div>` : ''}`;
     }
 
@@ -19988,7 +20081,7 @@ function seRenderTable(storeId) {
     const _lcShow = lc.unlinked || lc.qty || lc.moved || lc.direct || _seMultiInner;   // 모아 보기는 매장마다 더해야 해서 늘 그린다
     if (lbar) {
         lbar.innerHTML = !_lcShow ? '' :
-            `<span style="font-size:0.72rem;color:var(--se-muted);margin-right:2px;">매출외출고 연결</span>` + [
+            `<span class="kb-h">매출외출고 연결</span>` + [
             ['all', `전체 (${lc.linked + lc.qty + lc.moved + lc.direct + lc.unlinked})`, '#0f766e'],
             ['linked', `📄 연결됨 (${lc.linked})`, '#16a34a'],
             ['qty', `⚠ 수량 다름 (${lc.qty})`, '#b45309'],
@@ -20003,6 +20096,7 @@ function seRenderTable(storeId) {
                 style="padding:4px 11px;border-radius:6px;font-size:0.75rem;cursor:pointer;background:${on?fg:'var(--se-surface)'};color:${on?'#fff':fg};border:1px solid ${on?fg:'var(--se-border)'};">${label}</button>`;
         }).join('');
     }
+    if (!_seMultiInner) seFltSync();
     // 한 가지로 좁혀 놓았을 때만 그 뜻을 한 줄로 알려준다. 전체일 때는 칩 툴팁으로 충분하다.
     if (ldesc) {
         const LINK_LABEL = { linked: ['연결됨', '#16a34a'], qty: ['수량 다름', '#b45309'],
